@@ -17,7 +17,9 @@ import type {
   MaterialSettings,
   ProjectResult,
   ProjectTotals,
+  RoomModel,
   TileSpec,
+  WallSide,
   Warning,
 } from './types'
 
@@ -263,4 +265,81 @@ export function calculate(project: TileProject, options: EngineOptions = {}): Pr
   warnings.push(...adviseProject(project.areas, tileById, project.materials, areas))
 
   return { areas, totals, warnings }
+}
+
+/**
+ * Group a flat list of areas into the rooms they belong to.
+ *
+ * The walls of a room are all the same height, so the walls are grouped by
+ * their height and a floor joins the group of walls that matches it. A floor
+ * with no height of its own joins the largest group of walls, and anything
+ * left over is a room of its own.
+ */
+export function groupIntoRooms(areas: Area[]): RoomModel[] {
+  const enabled = areas.filter((a) => a.enabled)
+  const floors = enabled.filter((a) => a.kind === 'floor' || a.kind === 'shower')
+  const walls = enabled.filter(
+    (a) => (a.kind === 'wall' || a.kind === 'backsplash') && a.side,
+  )
+
+  // The walls, grouped by the height they are.
+  const wallGroups = new Map<number, Area[]>()
+  for (const wall of walls) {
+    const height = wall.heightMm ?? 0
+    const group = wallGroups.get(height)
+    if (group) group.push(wall)
+    else wallGroups.set(height, [wall])
+  }
+
+  const rooms: RoomModel[] = []
+  const claimed = new Set<number>()
+
+  for (const floor of floors) {
+    // The group of walls whose height is nearest to the floor's own.
+    let best: { height: number; group: Area[] } | null = null
+    for (const [height, group] of wallGroups) {
+      if (claimed.has(height)) continue
+      if (!best || group.length > best.group.length) best = { height, group }
+    }
+
+    if (best) {
+      claimed.add(best.height)
+      rooms.push({
+        id: `room-${floor.id}`,
+        name: floor.name,
+        floorAreaId: floor.id,
+        walls: best.group.map((w) => ({ side: w.side as WallSide, areaId: w.id })),
+        heightMm: best.height,
+        lengthMm: floor.lengthMm,
+        widthMm: floor.widthMm,
+      })
+    } else {
+      rooms.push({
+        id: `room-${floor.id}`,
+        name: floor.name,
+        floorAreaId: floor.id,
+        walls: [],
+        heightMm: floor.heightMm ?? 0,
+        lengthMm: floor.lengthMm,
+        widthMm: floor.widthMm,
+      })
+    }
+  }
+
+  // Any walls that no floor claimed are a room of their own.
+  for (const [height, group] of wallGroups) {
+    if (claimed.has(height)) continue
+    const first = group[0]
+    rooms.push({
+      id: `room-${first.id}`,
+      name: first.name,
+      floorAreaId: null,
+      walls: group.map((w) => ({ side: w.side as WallSide, areaId: w.id })),
+      heightMm: height,
+      lengthMm: first.lengthMm,
+      widthMm: first.widthMm,
+    })
+  }
+
+  return rooms
 }

@@ -39,6 +39,9 @@ export type PatternId =
 /** What part of the job an area is. */
 export type AreaKind = 'floor' | 'wall' | 'backsplash' | 'shower' | 'counter'
 
+/** Which side of a room a wall is on. */
+export type WallSide = 'north' | 'east' | 'south' | 'west'
+
 /**
  * Where the pattern starts.
  *
@@ -104,6 +107,13 @@ export interface Area {
   widthMm: number
   /** The height of the wall, mm. Only used for a wall. */
   heightMm?: number
+  /**
+   * Which side of the room this wall is on.
+   *
+   * It only matters for the room view, where the walls have to meet at the
+   * corners. A wall with no side is still laid out and counted.
+   */
+  side?: WallSide
   /** The tile laid here. */
   tileId: string
   /** The pattern laid here. */
@@ -118,6 +128,26 @@ export interface Area {
   cutouts: Cutout[]
   /** Whether this area is part of the job. */
   enabled: boolean
+}
+
+/**
+ * A room: a floor and the walls around it.
+ *
+ * The engine counts every area on its own. The room view needs to know that
+ * one floor and four walls belong together, and how tall the room is.
+ */
+export interface RoomModel {
+  id: string
+  name: string
+  /** The floor area of this room, if it has one. */
+  floorAreaId: string | null
+  /** The walls, by the side they are on. */
+  walls: { side: WallSide; areaId: string }[]
+  /** The height of the walls, mm. */
+  heightMm: number
+  /** The size of the floor, mm. */
+  lengthMm: number
+  widthMm: number
 }
 
 /** What is under the tile, which decides what has to go down first. */

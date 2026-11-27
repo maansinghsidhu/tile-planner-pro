@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculate, calculateArea, type TileProject } from './engine'
+import { calculate, calculateArea, groupIntoRooms, type TileProject } from './engine'
 import { tileFromPreset, TILE_PRESETS } from './tiles'
 import type { Area, MaterialSettings } from './types'
 
@@ -131,6 +131,70 @@ describe('calculateArea', () => {
     expect(result.lengthMm).toBe(3000)
     expect(result.widthMm).toBe(2400)
     expect(result.netAreaSqm).toBeCloseTo(7.2, 6)
+  })
+})
+
+describe('grouping the areas into rooms', () => {
+  const wall = (id: string, side: 'north' | 'east' | 'south' | 'west') => ({
+    id,
+    name: `${side} wall`,
+    kind: 'wall' as const,
+    lengthMm: 3000,
+    widthMm: 2400,
+    heightMm: 2400,
+    side,
+    tileId: twelveByTwentyFour.id,
+    patternId: 'stack' as const,
+    origin: 'corner' as const,
+    phaseMm: 0,
+    wastePct: 10,
+    cutouts: [],
+    enabled: true,
+  })
+
+  it('puts a floor and its walls in one room', () => {
+    const rooms = groupIntoRooms([
+      area({ id: 'floor' }),
+      wall('n', 'north'),
+      wall('e', 'east'),
+    ])
+    expect(rooms.length).toBe(1)
+    expect(rooms[0].floorAreaId).toBe('floor')
+    expect(rooms[0].walls.length).toBe(2)
+    expect(rooms[0].heightMm).toBe(2400)
+  })
+
+  it('says which side each wall is on', () => {
+    const rooms = groupIntoRooms([area({ id: 'floor' }), wall('n', 'north'), wall('w', 'west')])
+    const sides = rooms[0].walls.map((w) => w.side).sort()
+    expect(sides).toEqual(['north', 'west'])
+  })
+
+  it('leaves a wall on its own as a room of its own', () => {
+    const rooms = groupIntoRooms([wall('n', 'north')])
+    expect(rooms.length).toBe(1)
+    expect(rooms[0].floorAreaId).toBeNull()
+    expect(rooms[0].walls.length).toBe(1)
+  })
+
+  it('does not put a wall in two rooms', () => {
+    const rooms = groupIntoRooms([
+      area({ id: 'floor', heightMm: 2400 }),
+      area({ id: 'floor2', heightMm: 2000 }),
+      wall('n', 'north'),
+    ])
+    expect(rooms.length).toBe(2)
+    const allWalls = rooms.flatMap((r) => r.walls)
+    expect(allWalls.length).toBe(1)
+  })
+
+  it('leaves out the areas that are turned off', () => {
+    const rooms = groupIntoRooms([area({ id: 'floor' }), area({ id: 'off', enabled: false })])
+    expect(rooms.length).toBe(1)
+  })
+
+  it('has no rooms when there is nothing to do', () => {
+    expect(groupIntoRooms([])).toEqual([])
   })
 })
 

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tile Planner Pro - render preview</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #0b0d10;
+        color: #e8ecf2;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+      h2 {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8b95a6;
+        margin: 28px 0 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 14px;
+      }
+      .cell {
+        background: #161a21;
+        border: 1px solid #2a303b;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .cell canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .cell p {
+        margin: 0;
+        padding: 8px 10px;
+        font-size: 11px;
+        color: #8b95a6;
+      }
+      .wide {
+        max-width: 1100px;
+      }
+      .wide canvas {
+        width: 100%;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="out"></div>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>

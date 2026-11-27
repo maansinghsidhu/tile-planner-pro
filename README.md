@@ -11,7 +11,8 @@ grout the joints will take.
 
 ## What it does so far
 
-The calculation engine is done and tested. The app around it is not built yet.
+The calculation engine and the renderer are done and tested. The app around
+them is not built yet.
 
 - **A room is laid out, not divided.** The engine places every tile, works
   out which ones the walls cut, and counts what is left.
@@ -28,6 +29,12 @@ The calculation engine is done and tested. The app around it is not built yet.
   what the pattern throws away and adds your allowance on top.
 - **The advice runs on the device.** It costs nothing and it works with no
   signal.
+- **Thirteen tile designs, drawn not downloaded.** Marble, limestone, slate,
+  wood grain, subway, glazed brick, mosaic, penny round, hex, terrazzo,
+  concrete, chequer and a plain colour. No image files, so there is nothing
+  to license and nothing to fetch.
+- **A plan, a room and a sheet of paper.** The floor from above, the room
+  from the doorway, and a printable layout sheet with the cut list on it.
 
 ## The difference this makes
 
@@ -86,6 +93,58 @@ frame. Every tile that touches a wall is a triangle. The window the grid is
 generated in has to be worked out in the turned frame, not the room's own,
 or a quarter of the room ends up with nothing over it.
 
+## The renderer
+
+The renderer turns a result into something you can look at.
+
+![The designs](e2e/screenshots/render-0-the-designs.png)
+
+**The designs are drawn, not downloaded.** Marble, limestone, slate, wood
+grain, subway, glazed brick, mosaic, penny round, hex, terrazzo, concrete,
+chequer and a plain colour, all painted onto a canvas at the size of the tile
+they are for. There are no image files, so there is nothing to license and
+nothing to fetch, and the whole thing works with no signal.
+
+The noise underneath is **periodic**, which is the part that matters. A tile
+that comes from a slab has the same picture on every tile of the batch, and
+the floor has to meet itself at the edges. A picture whose left edge does not
+match its right edge puts a line down the middle of the floor, and that is
+the one thing that gives a tiled floor away.
+
+**The joint is not drawn.** The surface is filled with the grout colour first
+and the tiles are laid on top, so the gaps between them are the joint and the
+joint is always the right width, because the engine already put it there.
+
+**The room from the doorway** is one camera and one projection. Each surface
+is drawn flat and then warped onto the shape the camera sees it as, because a
+canvas cannot turn a picture onto a shape that is not a square. The shape is
+cut into a grid and each piece is drawn with its own turn, and with eight
+pieces across it cannot be told from the real thing.
+
+![The room](e2e/screenshots/render-2-the-room.png)
+
+**The layout sheet** is a piece of paper: the floor plan, the walls unrolled,
+the dimensions, and the cut list grouped by the size of the piece. It is drawn
+in vectors, so it prints at any size without going soft. This is the artefact
+a tiler takes on site.
+
+![The layout sheet](e2e/screenshots/render-3-the-layout-sheet.png)
+
+### Looking at it
+
+A procedural texture can look right in the code and be terrible on the screen,
+and no assertion catches that. So the renderer is checked by eye:
+
+```bash
+npm run dev
+node tools/preview/shoot.mjs
+```
+
+It renders every design, every pattern, the room and the layout sheet, and
+writes the pictures to `e2e/screenshots`, which is where the end-to-end suite
+keeps its own. The full Chromium build is used, because the headless shell has
+no PDF viewer and the sheet has to be looked at as well as the canvas work.
+
 ## The tests
 
 The claim this app rests on is that it is accurate, so that claim is a test
@@ -95,7 +154,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 119 unit tests (vitest)
+npm test               # 185 unit tests (vitest)
 ```
 
 The known-answer tests are the ones worked out by hand:
@@ -132,12 +191,24 @@ src/
     materials.ts grout, thinset, underlayment, waterproofing, trim
     engine.ts    the calculation itself
     advisor.ts   the advice, which runs on the device
+  render/        the drawing.
+    noise.ts     value noise, and the periodic kind that tiles seamlessly
+    geometry.ts  the camera, the map onto a shape, the maths. Pure.
+    scene.ts     the drawing described without a canvas. Pure.
+    textures.ts  the thirteen designs
+    canvas.ts    the plan, the elevations and the room
+    pdf.ts       the layout sheet
+  components/
+    TileCanvas.tsx  the canvas the app draws on
+tools/preview/  the render preview, for looking at it
 functions/       the Cloud Functions. Not written yet.
 ```
 
 The engine knows nothing about React or Firebase, which is why it is the part
-with the most tests. The AI sits behind an interface, so the app does not
-need to know whether an answer came from the phone or the cloud.
+with the most tests. The same goes for the renderer: the noise, the camera
+and the scene are pure and are tested in node, and only the drawing needs a
+canvas. The AI sits behind an interface, so the app does not need to know
+whether an answer came from the phone or the cloud.
 
 ## Firebase
 
@@ -186,6 +257,6 @@ node functions/scripts/list-models.mjs
 
 ## What is not built yet
 
-The renderer, the screens, the Cloud Functions, the camera, the account and
-the Android app. The engine is the part everything else stands on, and it is
-finished and tested.
+The screens, the Cloud Functions, the camera, the account and the Android app.
+The engine and the renderer are the parts everything else stands on, and they
+are finished and tested.
