@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#0b0d10"/>
+
+  <!-- A laid floor: four tiles with grout between them. -->
+  <g fill="#242a34">
+    <rect x="96" y="96" width="150" height="150" rx="10"/>
+    <rect x="262" y="96" width="150" height="150" rx="10"/>
+    <rect x="96" y="262" width="150" height="150" rx="10"/>
+    <rect x="262" y="262" width="150" height="150" rx="10"/>
+  </g>
+
+  <!-- The one tile that has been picked out. -->
+  <rect x="262" y="262" width="150" height="150" rx="10" fill="#e39b3d"/>
+
+  <!-- The grout joint, drawn as a cross over the whole floor. -->
+  <g stroke="#0b0d10" stroke-width="8" stroke-linecap="round">
+    <line x1="256" y1="84" x2="256" y2="428"/>
+    <line x1="84" y1="256" x2="428" y2="256"/>
+  </g>
+
+  <!-- A measuring rule along the top edge. -->
+  <g fill="#8b95a6">
+    <rect x="96" y="440" width="316" height="10" rx="5"/>
+    <rect x="96" y="440" width="10" height="34" rx="5"/>
+    <rect x="172" y="440" width="8" height="24" rx="4"/>
+    <rect x="249" y="440" width="8" height="24" rx="4"/>
+    <rect x="326" y="440" width="8" height="24" rx="4"/>
+    <rect x="402" y="440" width="10" height="34" rx="5"/>
+  </g>
+</svg>

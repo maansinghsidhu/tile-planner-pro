@@ -1,0 +1,26 @@
+{
+  "name": "tile-planner-functions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tile Planner Pro cloud functions",
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore,auth",
+    "deploy": "npm run build && firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "google-auth-library": "^9.15.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

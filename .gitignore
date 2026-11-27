@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Android / Capacitor build output
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+
+# Signing material and secrets - never commit these
+android/keystore/
+android/keystore.properties
+*.keystore
+*.jks
+service-account*.json
+*firebase-adminsdk*.json
+
+# Environment files. The example templates are safe to commit.
+*.env
+.env
+.env.*
+!.env.example
+!functions/.env.example
+
+# Firebase CLI scratch space
+.firebase/
+
+# Test output
+e2e/.artifacts/
+playwright-report/
+test-results/
+coverage/
+
+# Editor and OS noise
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.err
+*.pid
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*.tsbuildinfo

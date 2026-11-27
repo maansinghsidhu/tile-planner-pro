@@ -1,0 +1,22 @@
+{
+  "name": "Tile Planner Pro",
+  "short_name": "Tile Planner",
+  "description": "Accurate tile counts, layouts and materials for floor and wall tile. Multi-area, multi-tile, real patterns.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "categories": ["productivity", "utilities", "business"],
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New estimate", "url": "/#/calculator" },
+    { "name": "Saved projects", "url": "/#/projects" }
+  ]
+}
