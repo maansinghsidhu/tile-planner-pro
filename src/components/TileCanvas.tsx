@@ -1,12 +1,13 @@
-import { useEffect, useRef } from 'react'
-import { drawPlan, drawRoom, type RenderOptions } from '@/render'
+import { useEffect, useRef, useState } from 'react'
+import { drawPlan, drawRoom, onPhotoReady, type RenderOptions } from '@/render'
 import type { SceneRoom, SceneSurface } from '@/render'
 
 /**
  * A canvas that draws a surface or a room.
  *
  * It owns the canvas and draws it again whenever the drawing changes, which
- * is all the app needs from it.
+ * is all the app needs from it. A picture of the user's own tile arrives
+ * after the first draw, so it asks to be told when one is ready.
  */
 export function TileCanvas({
   surface,
@@ -24,9 +25,15 @@ export function TileCanvas({
   options?: RenderOptions
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [tick, setTick] = useState(0)
 
   // The options are an object, so they are compared by what is in them.
   const optionKey = JSON.stringify(options ?? {})
+
+  useEffect(() => {
+    const off = onPhotoReady(() => setTick((t) => t + 1))
+    return off
+  }, [])
 
   useEffect(() => {
     const canvas = ref.current
@@ -41,7 +48,7 @@ export function TileCanvas({
       drawPlan(ctx, surface, canvas.width, canvas.height, options)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surface, room, width, height, optionKey])
+  }, [surface, room, width, height, optionKey, tick])
 
   return (
     <canvas

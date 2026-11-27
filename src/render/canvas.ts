@@ -59,6 +59,39 @@ const DEFAULTS: Required<RenderOptions> = {
   cutAlpha: 0.32,
 }
 
+// ---------------------------------------------------------------- the tile photo
+
+const photoCache = new Map<string, HTMLImageElement>()
+const photoWaiters = new Set<() => void>()
+
+/**
+ * The picture of the user's own tile.
+ *
+ * A photo is loaded once and kept. It is not ready the first time it is
+ * asked for, so anyone drawing with it listens for it and draws again.
+ */
+export function photoFor(dataUrl: string): HTMLImageElement | undefined {
+  const existing = photoCache.get(dataUrl)
+  if (existing) {
+    return existing.complete && existing.naturalWidth > 0 ? existing : undefined
+  }
+  const image = new Image()
+  image.onload = () => {
+    for (const waiter of photoWaiters) waiter()
+  }
+  image.src = dataUrl
+  photoCache.set(dataUrl, image)
+  return undefined
+}
+
+/** Be told when a photo has finished loading. */
+export function onPhotoReady(fn: () => void): () => void {
+  photoWaiters.add(fn)
+  return () => {
+    photoWaiters.delete(fn)
+  }
+}
+
 function options(over: RenderOptions): Required<RenderOptions> {
   return { ...DEFAULTS, ...over }
 }
@@ -149,6 +182,7 @@ function drawSurfaceTiles(
 
   const texture = surface.designId === 'checker' ? null : designTexture(surface.designId, designOptions)
   const pattern = texture ? ctx.createPattern(texture.canvas, 'repeat') : null
+  const photo = surface.photoDataUrl ? photoFor(surface.photoDataUrl) : undefined
 
   const pitchX = surface.tileWidthMm + surface.groutMm
   const pitchY = surface.tileHeightMm + surface.groutMm
@@ -185,6 +219,19 @@ function drawSurfaceTiles(
       const dark = (column + row) % 2 === 0
       ctx.fillStyle = dark ? CHECKER_COLOURS.dark : CHECKER_COLOURS.light
       ctx.fill()
+    } else if (photo) {
+      // The user's own picture of the tile. It is drawn at the size of the
+      // tile, so a tile cut at the wall shows the right part of the picture
+      // and not a squashed version of it.
+      ctx.save()
+      ctx.clip()
+      ctx.translate(offsetX + tile.xMm * scale, offsetY + tile.yMm * scale)
+      ctx.scale(
+        (tile.widthMm * scale) / photo.naturalWidth,
+        (tile.heightMm * scale) / photo.naturalHeight,
+      )
+      ctx.drawImage(photo, 0, 0)
+      ctx.restore()
     } else if (pattern && texture) {
       // Every tile shows its own piece of the design, the way a real floor
       // does. A design with something at its edge keeps it at the edge.

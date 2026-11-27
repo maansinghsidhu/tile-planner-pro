@@ -11,8 +11,8 @@ grout the joints will take.
 
 ## What it does so far
 
-The calculation engine and the renderer are done and tested. The app around
-them is not built yet.
+The calculation engine, the renderer and the app are done and tested. The
+Cloud Functions, the camera, the AI features and the Android app are not.
 
 - **A room is laid out, not divided.** The engine places every tile, works
   out which ones the walls cut, and counts what is left.
@@ -32,9 +32,78 @@ them is not built yet.
 - **Thirteen tile designs, drawn not downloaded.** Marble, limestone, slate,
   wood grain, subway, glazed brick, mosaic, penny round, hex, terrazzo,
   concrete, chequer and a plain colour. No image files, so there is nothing
-  to license and nothing to fetch.
+  to license and nothing to fetch. A photo of your own tile can be used
+  instead.
 - **A plan, a room and a sheet of paper.** The floor from above, the room
   from the doorway, and a printable layout sheet with the cut list on it.
+- **Six screens.** Calculate, Layout, Materials, What if, Projects and
+  Account.
+- **A price guide with a source and a date on every price**, and the
+  user's own prices where they have set them.
+
+![The calculator](e2e/screenshots/app-01-calculator.png)
+
+## The screens
+
+| | |
+|---|---|
+| **Calculate** | every surface: its size, its tile, its pattern, the joint, and the spare you want |
+| **Layout** | the floor from above, the room from the doorway, and the printable layout sheet |
+| **Materials** | what the whole job needs, what it costs, and the price guide to change |
+| **What if** | the same room laid every way it can be, in one table |
+| **Projects** | the jobs you have saved, on this device and in the cloud |
+| **Account** | sign in, and see what the account is for |
+
+![The layout](e2e/screenshots/app-02-layout.png)
+
+### The panel the whole app rests on
+
+Every screen that shows a count also shows where it came from:
+
+| | |
+|---|---|
+| A plain division of the area says | 551 tiles |
+| Laying them out says | 635 tiles |
+| Of which the walls cut | 62 tiles |
+| What the layout throws away | 16.8% |
+| The allowance you asked for | 10% |
+
+The first number is not wrong. It is the answer to a different question, and
+it will leave you short. The second one knows which tiles the walls cut and
+which of those pieces can be used somewhere else.
+
+### What if
+
+The same room, laid every way it can be: every pattern against every starting
+point, in one table of tiles, boxes, cuts, waste and coverage. The row with the
+fewest tiles is marked, and it is not always the one that looks best, which is
+the point.
+
+## The price guide
+
+Every price is a **range with a source and the date it was read**, so the app
+can say when prices expire and the reader can go and check.
+
+| Source | What it prices | Read |
+|---|---|---|
+| [Easy Takeoffs](https://easytakeoffs.com/calculators/tile) | tile, thinset, grout, the waste by pattern, the trowel coverage | 19 November 2026 |
+| [Home Project Calculator](https://homeprojectcalculator.com/tile-cost-calculator/) | the tile cost per square foot by type, and the installed ranges | 22 February 2026 |
+| [CurrentCost.org](https://currentcost.org/backer-board-cost-per-square-foot-pricing-type-size) | backer board, waterproofing, fasteners | 17 June 2026 |
+
+Anything with no published source is marked **estimate** and is the user's to
+change. There are three: the epoxy grout, the levelling compound and the
+trim.
+
+Two things came out of reading those sources that were wrong before:
+
+- **The thinset coverage.** A fifty pound bag with a quarter inch notch
+  covers about **85** square feet, not the 33 the app used to say, and a
+  smaller notch goes further, not less. The app was going to tell people to
+  buy twice the mortar they need.
+- **The grout.** The app's joint arithmetic was already right: a hundred
+  square feet of twelve inch tile with an eighth inch joint comes to about
+  0.031 pounds a square foot, which is the 366 square feet a twenty five
+  pound bag covers that the guide quotes.
 
 ## The difference this makes
 
@@ -154,7 +223,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 185 unit tests (vitest)
+npm test               # 217 unit tests (vitest)
 ```
 
 The known-answer tests are the ones worked out by hand:
@@ -199,8 +268,19 @@ src/
     canvas.ts    the plan, the elevations and the room
     pdf.ts       the layout sheet
   components/
+    ui.tsx        the kit: cards, fields, buttons, tiles
     TileCanvas.tsx  the canvas the app draws on
+    TilePicker.tsx  the tile, the design and the joint
+    AreaCard.tsx    one surface's inputs
+    DesignSwatch.tsx  a small picture of a design
+    PriceBookCard.tsx  the guide, and the user's own prices
+  pages/         calculate, layout, materials, what if, projects, account
+  state/         the project
+  data/          the starting points, and the price guide
+  lib/           projects, the price book, the document, the shopping list
+  auth/          Firebase Auth
 tools/preview/  the render preview, for looking at it
+tools/appshot.mjs  the pictures of the app
 functions/       the Cloud Functions. Not written yet.
 ```
 
@@ -257,6 +337,28 @@ node functions/scripts/list-models.mjs
 
 ## What is not built yet
 
-The screens, the Cloud Functions, the camera, the account and the Android app.
-The engine and the renderer are the parts everything else stands on, and they
-are finished and tested.
+The Cloud Functions, the camera, the AI Studio features and the Android app.
+
+The engine, the renderer and the app are the parts everything else stands on,
+and they are finished and tested. The app is live at
+`https://app2-3b1ce.web.app`.
+
+## Running it
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+npm run build          # type check and build into dist/
+npm run preview        # serve the build on http://127.0.0.1:4173
+```
+
+The pictures of the app and of the renderer are taken with Playwright, and
+they land in `e2e/screenshots`:
+
+```bash
+node tools/preview/shoot.mjs    # the designs, the patterns, the room, the sheet
+node tools/appshot.mjs          # the app itself
+```
+
+The preview server has to be up for the second one, and the full Chromium
+build is used, because the headless shell has no PDF viewer.

@@ -11,6 +11,7 @@ import {
   underlaymentSheets,
   waterproofKits,
 } from './materials'
+import { sqmToSqft } from './units'
 import type {
   Area,
   AreaResult,
@@ -39,8 +40,13 @@ export interface TileProject {
 
 /** The things a tiler would like to know but that need a price book. */
 export interface EngineOptions {
-  /** What a box of tile costs, when the user has told us. */
-  pricePerBox?: number | null
+  /**
+   * What the tile costs, keyed by the price book id on the tile.
+   *
+   * The engine does not know what a tile is worth; it is told, and it works
+   * the cost out from the coverage.
+   */
+  tilePrices?: Record<string, { low: number; high: number }>
 }
 
 /**
@@ -58,6 +64,7 @@ export function calculateArea(
   area: Area,
   tile: TileSpec,
   materials: MaterialSettings,
+  options: EngineOptions = {},
 ): AreaResult {
   const warnings: Warning[] = []
   const rect = areaRect(area)
@@ -133,6 +140,17 @@ export function calculateArea(
   const tilesToBuy = Math.ceil(tilesFromLayout * (1 + totalWastePct / 100))
   const boxes = tile.tilesPerBox > 0 ? Math.ceil(tilesToBuy / tile.tilesPerBox) : 0
 
+  // What the tiles bought cover, and what that costs when a price is known.
+  const coverageSqm = tilesToBuy * tileAreaSqm
+
+  // Tile is sold in boxes, so what the customer pays for is the boxes, not
+  // the tiles. The last box is paid for in full even if it is half empty.
+  const boxCoverageSqm = boxes * tile.tilesPerBox * tileAreaSqm
+  const price = tile.priceId ? options.tilePrices?.[tile.priceId] : undefined
+  const boxSqft = sqmToSqft(boxCoverageSqm)
+  const tileCostLow = price ? boxSqft * price.low : null
+  const tileCostHigh = price ? boxSqft * price.high : null
+
   const result: AreaResult = {
     areaId: area.id,
     areaName: area.name,
@@ -161,8 +179,9 @@ export function calculateArea(
     tilesToBuy,
     boxes,
     tilesPerBox: tile.tilesPerBox,
-    coverageSqm: tilesToBuy * tileAreaSqm,
-    tileCost: null,
+    coverageSqm,
+    tileCostLow,
+    tileCostHigh,
     placements,
     warnings,
   }
@@ -192,7 +211,7 @@ export function calculate(project: TileProject, options: EngineOptions = {}): Pr
       })
       continue
     }
-    const result = calculateArea(area, tile, project.materials)
+    const result = calculateArea(area, tile, project.materials, options)
     areas.push(result)
     warnings.push(...result.warnings)
   }
@@ -211,8 +230,10 @@ export function calculate(project: TileProject, options: EngineOptions = {}): Pr
     waterproofKits: 0,
     perimeterM: areas.reduce((s, a) => s + perimeterMetres(a.lengthMm, a.widthMm), 0),
     trimPieces: 0,
-    tileCost: null,
-    totalCost: null,
+    tileCostLow: null,
+    tileCostHigh: null,
+    totalCostLow: null,
+    totalCostHigh: null,
   }
 
   // The mortar and the underlayment are worked out on the whole area, not
@@ -244,20 +265,14 @@ export function calculate(project: TileProject, options: EngineOptions = {}): Pr
   // The trim is measured along the edges of everything that is tiled.
   totals.trimPieces = trimPieces(totals.perimeterM)
 
-  if (options.pricePerBox != null && options.pricePerBox > 0) {
-    let cost = 0
-    let known = true
-    for (const area of areas) {
-      const tile = tileById.get(area.tileId)
-      if (!tile) {
-        known = false
-        break
-      }
-      cost += area.boxes * options.pricePerBox
-    }
+  if (options.tilePrices && areas.length > 0) {
+    // The tile cost is the sum of the areas, but only if every area has a
+    // price. A job with one unknown tile has no total, because half a price
+    // is worse than none.
+    const known = areas.every((a) => a.tileCostLow !== null && a.tileCostHigh !== null)
     if (known) {
-      totals.tileCost = cost
-      totals.totalCost = cost
+      totals.tileCostLow = areas.reduce((s, a) => s + (a.tileCostLow ?? 0), 0)
+      totals.tileCostHigh = areas.reduce((s, a) => s + (a.tileCostHigh ?? 0), 0)
     }
   }
 

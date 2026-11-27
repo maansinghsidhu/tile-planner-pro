@@ -94,6 +94,13 @@ export interface TileSpec {
   groutColor: string
   /** The grout joint width, mm. */
   groutWidthMm: number
+  /**
+   * Which entry in the price book prices this tile.
+   *
+   * The app sets it from the tile's material, so the engine does not have to
+   * know anything about prices.
+   */
+  priceId?: string
 }
 
 /** One surface to be tiled. */
@@ -154,7 +161,7 @@ export interface RoomModel {
 export type Underlayment = 'none' | 'cement-board' | 'levelling' | 'membrane' | 'plywood'
 
 /** The size of the notched trowel, which decides how much mortar a bag covers. */
-export type TrowelSize = '1/4x1/4' | '1/4x3/8' | '1/2x1/2' | '1/2x3/4'
+export type TrowelSize = '1/4x1/4' | '1/4x3/8' | '1/2x1/2' | '3/4x9/16'
 
 /** The materials the whole job needs. */
 export interface MaterialSettings {
@@ -265,8 +272,9 @@ export interface AreaResult {
   tilesPerBox: number
   /** What the tiles bought cover, m2. */
   coverageSqm: number
-  /** The cost of the tiles, when a price is known. */
-  tileCost: number | null
+  /** What the tiles cost, when a price is known. */
+  tileCostLow: number | null
+  tileCostHigh: number | null
 
   /** The layout, for the renderer and the cut list. */
   placements: TilePlacement[]
@@ -307,8 +315,10 @@ export interface ProjectTotals {
   perimeterM: number
   /** The trim pieces the edges need. */
   trimPieces: number
-  /** The cost of the tiles. */
-  tileCost: number | null
+  /** What the tiles cost, when a price is known. */
+  tileCostLow: number | null
+  tileCostHigh: number | null
   /** The cost of the whole job, when the prices are known. */
-  totalCost: number | null
+  totalCostLow: number | null
+  totalCostHigh: number | null
 }

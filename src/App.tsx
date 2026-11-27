@@ -1,0 +1,212 @@
+import { useEffect, useState } from 'react'
+import { useHashRoute, type Route } from '@/lib/router'
+import { useProject } from '@/state/ProjectContext'
+import { useAuth } from '@/auth/AuthContext'
+import { Badge } from '@/components/ui'
+import { CalculatorPage } from '@/pages/Calculator'
+import { LayoutPage } from '@/pages/Layout'
+import { MaterialsPage } from '@/pages/Materials'
+import { WhatIfPage } from '@/pages/WhatIf'
+import { ProjectsPage } from '@/pages/Projects'
+import { AccountPage } from '@/pages/Account'
+
+const TABS: { route: Route; label: string; icon: string }[] = [
+  {
+    route: 'calculator',
+    label: 'Calculate',
+    icon: 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z',
+  },
+  {
+    route: 'layout',
+    label: 'Layout',
+    icon: 'M3 5h18v14H3V5Zm2 2v10h14V7H5Zm3 2h8v2H8V9Zm0 4h5v2H8v-2Z',
+  },
+  {
+    route: 'materials',
+    label: 'Materials',
+    icon: 'M12 3 3 8v13h18V8l-9-5Zm0 2.3L18.2 8.7 12 13.4 5.8 8.7 12 5.3ZM5 10.2l6 3.9V19H5v-8.8Zm7 3.9 6-3.9V19h-6v-4.9Z',
+  },
+  {
+    route: 'whatif',
+    label: 'What if',
+    icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm1 4v5.6l4 2.3-1 1.7-5-2.9V7h2Z',
+  },
+  {
+    route: 'projects',
+    label: 'Projects',
+    icon: 'M3 5h18v4H3V5Zm0 6h18v8H3v-8Zm3 2v4h2v-4H6Z',
+  },
+  {
+    route: 'account',
+    label: 'Account',
+    icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z',
+  },
+]
+
+/**
+ * The name of every screen, including the ones that are not tabs.
+ *
+ * A screen reader still needs to say where it is.
+ */
+const PAGE_TITLES: Record<Route, string> = {
+  calculator: 'Calculate',
+  layout: 'Layout',
+  materials: 'Materials',
+  whatif: 'What if',
+  projects: 'Projects',
+  account: 'Account',
+}
+
+export default function App() {
+  const [route, navigate] = useHashRoute()
+  const { project, result, setUnits } = useProject()
+  const { user } = useAuth()
+  const [showResults, setShowResults] = useState(false)
+  const [shownRoute, setShownRoute] = useState(route)
+
+  // Reset the mobile results panel when the route changes. Adjusting state
+  // during render is React's documented pattern for reacting to a change, and
+  // it avoids the extra render pass an effect would cost.
+  if (route !== shownRoute) {
+    setShownRoute(route)
+    setShowResults(false)
+  }
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [route])
+
+  const tiles = result.totals.tiles
+
+  return (
+    <div className="min-h-dvh bg-ink-950">
+      {/* header */}
+      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => navigate('calculator')}
+            className="flex items-center gap-2 text-left"
+          >
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-clay-500 text-[#1c0f08]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8Z" />
+              </svg>
+            </span>
+            <span className="leading-tight">
+              <span className="block text-sm font-bold text-ink-100">Tile Planner</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-clay-500">
+                Pro
+              </span>
+            </span>
+          </button>
+
+          <div className="ml-auto flex items-center gap-2">
+            <div className="inline-flex rounded-lg border border-ink-700 bg-ink-850 p-0.5">
+              {(['imperial', 'metric'] as const).map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => setUnits(u)}
+                  aria-pressed={project.units === u}
+                  data-testid={u === 'imperial' ? 'unit-imperial' : 'unit-metric'}
+                  className={`rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
+                    project.units === u
+                      ? 'bg-ink-700 text-ink-100'
+                      : 'text-ink-400 hover:text-ink-200'
+                  }`}
+                >
+                  {u === 'imperial' ? 'ft/in' : 'm/mm'}
+                </button>
+              ))}
+            </div>
+
+            {user && <Badge tone="neutral">{user.email}</Badge>}
+
+            {/* desktop nav */}
+            <nav className="hidden items-center gap-1 md:flex">
+              {TABS.map((t) => (
+                <button
+                  key={t.route}
+                  type="button"
+                  onClick={() => navigate(t.route)}
+                  aria-current={route === t.route ? 'page' : undefined}
+                  data-testid={`nav-${t.route}`}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    route === t.route
+                      ? 'bg-ink-800 text-ink-100'
+                      : 'text-ink-400 hover:text-ink-200'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      {/* content */}
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:pb-12">
+        {route === 'calculator' && (
+          <>
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+              <div className="space-y-3">
+                <CalculatorPage onNavigate={(r: string) => navigate(r as Route)} />
+              </div>
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  className="btn btn-primary no-print w-full lg:hidden"
+                  data-testid="toggle-results"
+                  onClick={() => setShowResults((v) => !v)}
+                >
+                  {showResults ? 'Hide results' : `Show results (${tiles} tiles)`}
+                </button>
+                <div className={showResults ? 'block' : 'hidden lg:block'}>
+                  <MaterialsPage onNavigate={(r: string) => navigate(r as Route)} />
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {route === 'layout' && <LayoutPage onNavigate={(r: string) => navigate(r as Route)} />}
+        {route === 'materials' && <MaterialsPage onNavigate={(r: string) => navigate(r as Route)} />}
+        {route === 'whatif' && <WhatIfPage onNavigate={(r: string) => navigate(r as Route)} />}
+        {route === 'projects' && <ProjectsPage onNavigate={(r: string) => navigate(r as Route)} />}
+        {route === 'account' && <AccountPage />}
+      </main>
+
+      {/* mobile bottom nav */}
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        <div className="grid grid-cols-3">
+          {TABS.map((t) => {
+            const active = route === t.route
+            return (
+              <button
+                key={t.route}
+                type="button"
+                onClick={() => navigate(t.route)}
+                aria-current={active ? 'page' : undefined}
+                data-testid={`nav-mobile-${t.route}`}
+                className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[10px] font-semibold transition-colors ${
+                  active ? 'text-clay-400' : 'text-ink-400'
+                }`}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d={t.icon} />
+                </svg>
+                {t.label}
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+
+      {/* The name of the app, and the screen, for screen readers. */}
+      <h1 className="sr-only">Tile Planner Pro</h1>
+      <span className="sr-only">{PAGE_TITLES[route]}</span>
+    </div>
+  )
+}

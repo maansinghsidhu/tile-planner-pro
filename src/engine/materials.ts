@@ -17,8 +17,8 @@ export const GROUT_WASTE = 0.12
 /** The depth of the grout joint, beyond the tile. The thinset under it. */
 export const THINSET_UNDER_JOINT_MM = 1
 
-/** A bag of cement grout, kg. The big ones are 22 pounds. */
-export const GROUT_BAG_KG = 10
+/** A bag of cement grout, kg. The usual one is 25 pounds. */
+export const GROUT_BAG_KG = 11.4
 
 /** A bag of thinset, kg. Fifty pounds is the usual bag. */
 export const THINSET_BAG_KG = 22.7
@@ -27,18 +27,33 @@ export const THINSET_BAG_KG = 22.7
 export const LEVELLING_BAG_KG = 25
 
 /**
- * How much a bag of thinset covers, in square feet, for a reference tile of
- * twelve by twelve.
+ * How much a bag of thinset covers, in square feet, for a 50 pound bag.
  *
- * The notch decides it. A bigger notch lays more mortar but the trowel has
- * to go over the whole tile, so very large tiles get a bigger notch.
+ * The notch decides it, and the tile size decides the notch. A big tile needs
+ * a bigger comb, and it is usually back-buttered as well, which uses more
+ * mortar and so covers less.
+ *
+ * Source: Easy Takeoffs tile calculator (2026), from the published coverage
+ * charts of the mortar makers.
  */
 export const THINSET_COVERAGE_SQFT_PER_BAG: Record<TrowelSize, number> = {
-  '1/4x1/4': 33,
-  '1/4x3/8': 45,
-  '1/2x1/2': 50,
-  '1/2x3/4': 70,
+  '1/4x1/4': 85,
+  '1/4x3/8': 60,
+  '1/2x1/2': 45,
+  '3/4x9/16': 36,
 }
+
+/**
+ * How much less a bag covers when the tile is back-buttered.
+ *
+ * A big plank covers about 30 square feet a bag and a big square about 22,
+ * against 45 for the same notch without it.
+ */
+export const BACKBUTTER_PLANK_FACTOR = 0.67
+export const BACKBUTTER_SQUARE_FACTOR = 0.49
+
+/** The tile is large format when one of its edges is this long, in inches. */
+export const LARGE_FORMAT_INCHES = 15
 
 /** A cement board sheet. Three by five feet. */
 export const CEMENT_BOARD_SQFT = 15
@@ -61,15 +76,31 @@ export const TRIM_PIECE_LENGTH_MM = 300
 /**
  * The thinset coverage for this tile and trowel.
  *
- * A big tile needs a deeper comb, so it covers less.
+ * A big tile is back-buttered, which uses about a fifth more mortar and so
+ * covers less of the floor with a bag.
  */
 export function thinsetCoverageSqft(trowel: TrowelSize, tileLengthMm: number): number {
   const base = THINSET_COVERAGE_SQFT_PER_BAG[trowel]
   const inches = mmToIn(tileLengthMm)
-  if (inches >= 24) return base * 0.85
-  if (inches >= 18) return base * 0.92
+  if (inches >= LARGE_FORMAT_INCHES) {
+    return base * (inches >= 18 ? BACKBUTTER_SQUARE_FACTOR : BACKBUTTER_PLANK_FACTOR)
+  }
   if (inches <= 6) return base * 1.1
   return base
+}
+
+/**
+ * The notch to use for a tile of this size.
+ *
+ * The trowel is set by the tile: a small tile under a quarter inch comb, a
+ * middle one under three eighths, and a big one under half an inch.
+ */
+export function trowelForTile(tileLengthMm: number, tileWidthMm: number): TrowelSize {
+  const long = Math.max(mmToIn(tileLengthMm), mmToIn(tileWidthMm))
+  if (long >= 18) return '1/2x1/2'
+  if (long >= 15) return '1/2x1/2'
+  if (long >= 8) return '1/4x3/8'
+  return '1/4x1/4'
 }
 
 /**

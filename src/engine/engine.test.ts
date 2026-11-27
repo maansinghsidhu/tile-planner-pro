@@ -252,14 +252,18 @@ describe('calculate', () => {
   })
 
   it('adds up the cost when a price is known', () => {
-    const result = calculate(project(), { pricePerBox: 60 })
-    expect(result.totals.tileCost).toBeCloseTo(result.totals.boxes * 60, 6)
-    expect(result.totals.totalCost).toBeCloseTo(result.totals.boxes * 60, 6)
+    const priced = { ...twelveByTwentyFour, priceId: 'tile.porcelain' }
+    const result = calculate({ ...project(), tiles: [priced] }, {
+      tilePrices: { 'tile.porcelain': { low: 3, high: 12 } },
+    })
+    expect(result.totals.tileCostLow).not.toBeNull()
+    expect(result.totals.tileCostHigh).toBeGreaterThan(result.totals.tileCostLow ?? 0)
   })
 
   it('does not guess a cost when it does not know one', () => {
     const result = calculate(project())
-    expect(result.totals.tileCost).toBeNull()
+    expect(result.totals.tileCostLow).toBeNull()
+    expect(result.totals.tileCostHigh).toBeNull()
   })
 
   it('brings the warnings through', () => {

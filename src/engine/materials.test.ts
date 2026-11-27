@@ -15,12 +15,14 @@ import {
 } from './materials'
 
 describe('thinset', () => {
-  it('covers less with a smaller notch', () => {
-    expect(thinsetCoverageSqft('1/4x1/4', 304.8)).toBeLessThan(
+  it('covers more with a smaller notch', () => {
+    // A smaller notch lays less mortar, so a bag goes further. This is the
+    // opposite of what the numbers used to say.
+    expect(thinsetCoverageSqft('1/4x1/4', 304.8)).toBeGreaterThan(
       thinsetCoverageSqft('1/2x1/2', 304.8),
     )
-    expect(thinsetCoverageSqft('1/2x1/2', 304.8)).toBeLessThan(
-      thinsetCoverageSqft('1/2x3/4', 304.8),
+    expect(thinsetCoverageSqft('1/2x1/2', 304.8)).toBeGreaterThan(
+      thinsetCoverageSqft('3/4x9/16', 304.8),
     )
   })
 

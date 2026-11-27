@@ -26,7 +26,7 @@ service cloud.firestore {
       allow update: if isOwner(uid)
                     && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studio'])
                     && request.resource.data.diff(resource.data).affectedKeys()
-                       .hasOnly(['displayName', 'company', 'lastSeenAt', 'settings']);
+                       .hasOnly(['displayName', 'company', 'lastSeenAt', 'settings', 'priceBook']);
       allow delete: if isOwner(uid);
 
       // Saved projects.
