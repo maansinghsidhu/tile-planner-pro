@@ -22,7 +22,11 @@ service cloud.firestore {
     // never be able to set the entitlement.
     match /users/{uid} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid);
+      // The entitlement is guarded on create as well as on update. Guarding
+      // only the update leaves a way in: a client that creates its own
+      // document can put the entitlement in it from the start.
+      allow create: if isOwner(uid)
+                    && !('studio' in request.resource.data);
       allow update: if isOwner(uid)
                     && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studio'])
                     && request.resource.data.diff(resource.data).affectedKeys()

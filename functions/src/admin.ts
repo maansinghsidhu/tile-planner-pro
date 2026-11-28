@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
 import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore'
 
 /**
@@ -11,6 +12,7 @@ import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore'
 initializeApp()
 
 export const adminDb = getFirestore()
+export const adminAuth = getAuth()
 
 export const PROJECT_ID =
   process.env.GCLOUD_PROJECT ?? process.env.FIREBASE_PROJECT_ID ?? 'app2-3b1ce'

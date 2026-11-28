@@ -16,11 +16,17 @@ import { Callout, Card, TextField } from '@/components/ui'
 export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, loadProject } = useProject()
   const { user } = useAuth()
-  const { projects, syncState, syncsToCloud, load, remove } = useProjects()
+  const { projects, syncState, syncsToCloud, load, remove, projectLimit, atLimit } = useProjects()
   const [name, setName] = useState('')
   const [notice, setNotice] = useState('')
 
   const save = async () => {
+    if (atLimit) {
+      setNotice(
+        `You have ${projectLimit} projects on this device, which is as many as the free tier keeps. Delete one, or subscribe to keep as many as you like.`,
+      )
+      return
+    }
     const title = name.trim() || project.areas[0]?.name || 'Tile job'
     const saved: SavedProject = {
       id: `project-${Date.now().toString(36)}`,
@@ -74,11 +80,11 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
           onClick={save}
           data-testid="save-project"
         >
-          Save it
+          {atLimit ? 'At the limit' : 'Save it'}
         </button>
         {notice && (
           <div className="mt-3">
-            <Callout tone="good">{notice}</Callout>
+            <Callout tone="warn">{notice}</Callout>
           </div>
         )}
       </Card>
@@ -91,6 +97,15 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
           </span>
         }
       >
+        {user && !syncsToCloud && (
+          <div className="mb-3">
+            <Callout tone="info" title="The cloud is for subscribers">
+              The jobs below are on this device only. A subscriber's jobs follow the account to
+              every device.
+            </Callout>
+          </div>
+        )}
+
         {syncState === 'error' && (
           <div className="mb-3">
             <Callout tone="warn" title="The cloud is not available">

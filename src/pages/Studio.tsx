@@ -3,7 +3,6 @@ import { formatInches, formatLength } from '@/engine'
 import { TILE_PRESETS } from '@/engine/tiles'
 import { useProject } from '@/state/ProjectContext'
 import { useAuth } from '@/auth/AuthContext'
-import { ENTITLEMENTS } from '@/lib/entitlements'
 import { preparePhoto } from '@/lib/photo'
 import { catalogueForModel, DESIGN_NAMES } from '@/data/designs'
 import {
@@ -30,7 +29,7 @@ import { Badge, Callout, Card, SelectField } from '@/components/ui'
  */
 export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, updateArea, updateTile, addTile } = useProject()
-  const { user } = useAuth()
+  const { user, entitlement } = useAuth()
 
   const [roomPhoto, setRoomPhoto] = useState<string>('')
   const [tilePhoto, setTilePhoto] = useState<string>('')
@@ -185,7 +184,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       setError('The render needs a photo of your room.')
       return
     }
-    if (!ENTITLEMENTS.render) {
+    if (!entitlement.render) {
       setError('The render is not available on this account.')
       return
     }
@@ -213,12 +212,24 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
     }
   }
 
-  if (!ENTITLEMENTS.cloudAI) {
+  if (!entitlement.cloudAI) {
     return (
       <Card title="The Studio">
-        <Callout tone="info">
-          The Studio is not available on this account. The calculator and the drawing are.
+        <Callout tone="info" title="The Studio is for subscribers">
+          The design studio, the photorealistic render and the advisor are for subscribers.
+          The calculator, the drawing, the printable sheet and the counting the phone does
+          itself are free, and they stay free.
         </Callout>
+        <p className="mt-3 text-xs leading-relaxed text-ink-400">
+          It is not for sale yet, so there is nothing to buy. When there is, it will be here.
+        </p>
+        <button
+          type="button"
+          className="btn btn-ghost mt-3 w-full"
+          onClick={() => onNavigate('calculator')}
+        >
+          Back to the calculator
+        </button>
       </Card>
     )
   }

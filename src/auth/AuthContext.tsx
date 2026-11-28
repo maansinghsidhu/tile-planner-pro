@@ -19,12 +19,18 @@ import {
   type User,
 } from 'firebase/auth'
 import { auth } from '@/firebase'
+import { fetchEntitlement } from '@/lib/cloud'
+import { FREE_ENTITLEMENTS, type Entitlements } from '@/lib/entitlements'
 
 export interface AuthContextValue {
   user: User | null
   loading: boolean
   displayName: string
   email: string
+  /** What this account may do, decided by the server. */
+  entitlement: Entitlements
+  /** Ask the server again what this account may do. */
+  refreshEntitlement: () => Promise<void>
   signIn: (email: string, password: string) => Promise<void>
   signUp: (name: string, email: string, password: string) => Promise<void>
   signInWithGoogle: () => Promise<void>
@@ -37,11 +43,18 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [entitlement, setEntitlement] = useState<Entitlements>(FREE_ENTITLEMENTS)
+
+  const refreshEntitlement = useCallback(async () => {
+    setEntitlement(await fetchEntitlement())
+  }, [])
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u)
       setLoading(false)
+      // What the account may do follows the account.
+      void fetchEntitlement().then(setEntitlement)
     })
     // The calculator never needs an account, so a slow or stuck auth listener
     // must not hold the interface hostage. Give up waiting after a short
@@ -82,13 +95,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       displayName: user?.displayName ?? '',
       email: user?.email ?? '',
+      entitlement,
+      refreshEntitlement,
       signIn,
       signUp,
       signInWithGoogle,
       signOut,
       resetPassword,
     }),
-    [user, loading, signIn, signUp, signInWithGoogle, signOut, resetPassword],
+    [
+      user,
+      loading,
+      entitlement,
+      refreshEntitlement,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      signOut,
+      resetPassword,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

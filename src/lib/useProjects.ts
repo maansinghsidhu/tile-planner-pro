@@ -12,18 +12,20 @@ import {
 /**
  * The user's saved projects.
  *
- * The list lives on the device and, for a signed-in account, in the cloud.
- * The two are merged, newest copy wins, so a project saved on one device
- * shows up on the other.
+ * The list lives on the device and, for a signed-in account with the right
+ * entitlement, in the cloud. The two are merged, newest copy wins, so a
+ * project saved on one device shows up on the other.
  */
 
-export type SyncState = 'idle' | 'syncing' | 'error'
+export type SyncState = 'idle' | 'syncing' | 'error' | 'locked'
 
 export function useProjects() {
-  const { user } = useAuth()
+  const { user, entitlement } = useAuth()
   const [projects, setProjects] = useState<SavedProject[]>(() => listLocalProjects())
-  const [syncState, setSyncState] = useState<SyncState>(() => (user ? 'syncing' : 'idle'))
-  const syncsToCloud = user !== null
+  const [syncState, setSyncState] = useState<SyncState>(() =>
+    user && entitlement.syncAllowed ? 'syncing' : 'idle',
+  )
+  const syncsToCloud = user !== null && entitlement.syncAllowed
 
   const load = useCallback(async () => {
     if (!syncsToCloud || !user) {
@@ -37,8 +39,7 @@ export function useProjects() {
       setSyncState('idle')
     } catch {
       // The device copy still works. The cloud copy is not available right
-      // now, so say so rather than showing a stale list as if it were
-      // current.
+      // now, so say so rather than showing a stale list as if it were current.
       setProjects(listLocalProjects())
       setSyncState('error')
     }
@@ -79,5 +80,15 @@ export function useProjects() {
     [syncsToCloud, user],
   )
 
-  return { projects, syncState, syncsToCloud, load, remove }
+  return {
+    projects,
+    syncState,
+    syncsToCloud,
+    load,
+    remove,
+    /** How many projects may be kept on this device. */
+    projectLimit: entitlement.projectLimit,
+    /** How many are kept now. */
+    atLimit: projects.length >= entitlement.projectLimit,
+  }
 }

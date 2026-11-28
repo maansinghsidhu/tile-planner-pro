@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProject } from '@/state/ProjectContext'
-import { ENTITLEMENTS } from '@/lib/entitlements'
+import { useAuth } from '@/auth/AuthContext'
 import {
   buildContext,
   cloudAdvisor,
@@ -33,6 +33,7 @@ const STARTERS = [
 
 export function AdvisorPage() {
   const { project, result } = useProject()
+  const { entitlement } = useAuth()
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -44,11 +45,12 @@ export function AdvisorPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [turns])
 
-  if (!ENTITLEMENTS.cloudAI) {
+  if (!entitlement.cloudAI) {
     return (
       <Card title="The advisor">
-        <Callout tone="info">
-          The advisor is not available on this account. The calculator and the drawing are.
+        <Callout tone="info" title="The advisor is for subscribers">
+          The calculator, the drawing, the printable sheet and the counting the phone does
+          itself are free, and they stay free.
         </Callout>
       </Card>
     )

@@ -14,6 +14,7 @@
     "lint": "eslint src",
     "e2e": "npm run build && playwright test",
     "e2e:shots": "playwright test --project=screenshots",
+    "check:release": "node tools/check-release.mjs",
     "emulators": "firebase emulators:start --only auth,firestore,functions,hosting",
     "deploy:hosting": "npm run build && firebase deploy --only hosting",
     "deploy:functions": "npm --prefix functions run build && firebase deploy --only functions",

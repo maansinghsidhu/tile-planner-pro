@@ -7,6 +7,7 @@ import { designStudio } from './design'
 import { renderRoom } from './render'
 import { askAdvisor } from './advisor'
 import { claimAiCall } from './usage'
+import { entitlementFor, mayUseCloudAI } from './entitlement'
 
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 })
 
@@ -54,6 +55,22 @@ function budgetError(reason: string | undefined, what: string): HttpsError {
 }
 
 /**
+ * The gate.
+ *
+ * It runs before the budget claim and before the model, so a request that
+ * is not entitled costs nothing and does not use up the day's allowance
+ * either. In the free mode it never says no.
+ */
+async function requireCloudAI(request: { auth?: { uid: string } | null }): Promise<void> {
+  const allowed = await mayUseCloudAI(request.auth?.uid)
+  if (allowed) return
+  throw new HttpsError(
+    'permission-denied',
+    'The Studio is for subscribers. The calculator and the drawing are free.',
+  )
+}
+
+/**
  * Pull the mime type out of a data URL, and the bare base64 out of either.
  */
 function splitImage(dataUrl: string): { mimeType: string; data: string } {
@@ -72,6 +89,18 @@ export const health = onCall(async () => {
     project: PROJECT_ID,
     time: new Date().toISOString(),
   }
+})
+
+/**
+ * What this account may do.
+ *
+ * The client cannot read the tier's own document, so it is told. A signed-out
+ * account is told the free answer, because the calculator and the drawing do
+ * not need an account.
+ */
+export const getEntitlement = onCall(async (request) => {
+  const entitlement = await entitlementFor(request.auth?.uid)
+  return entitlement
 })
 
 /**
@@ -99,6 +128,7 @@ export const measureRoomCall = onCall(
       )
     }
 
+    await requireCloudAI(request)
     const claim = await claimAiCall('measure', addressOf(request))
     if (!claim.ok) throw budgetError(claim.reason, 'room measure')
 
@@ -141,6 +171,7 @@ export const identifyTileCall = onCall(
       )
     }
 
+    await requireCloudAI(request)
     const claim = await claimAiCall('photo', addressOf(request))
     if (!claim.ok) throw budgetError(claim.reason, 'tile tool')
 
@@ -183,6 +214,7 @@ export const designStudioCall = onCall(
       throw new HttpsError('invalid-argument', 'There is nothing to design with.')
     }
 
+    await requireCloudAI(request)
     const claim = await claimAiCall('design', addressOf(request))
     if (!claim.ok) throw budgetError(claim.reason, 'design studio')
 
@@ -219,6 +251,7 @@ export const renderRoomCall = onCall(
       throw new HttpsError('invalid-argument', 'That photo is too large. Try a smaller one.')
     }
 
+    await requireCloudAI(request)
     const claim = await claimAiCall('render', addressOf(request))
     if (!claim.ok) throw budgetError(claim.reason, 'render')
 
@@ -290,6 +323,7 @@ export const askAdvisorCall = onCall(
       throw new HttpsError('invalid-argument', 'That conversation is too long to follow.')
     }
 
+    await requireCloudAI(request)
     const claim = await claimAiCall('advisor', addressOf(request))
     if (!claim.ok) throw budgetError(claim.reason, 'advice')
 

@@ -189,6 +189,60 @@ herringbone:
 It read the 23.3% off the screen, and the 1/3 offset it recommends is the one
 the What if screen says takes 33 tiles where the herringbone takes 35.
 
+## The paid tier, and how it is switched on
+
+Everything is free today. When it is not, the switch is **a document, not a
+release**:
+
+```
+config/tier  ->  { mode: 'all-free' | 'subscribers' | 'staff-only' }
+```
+
+| Mode | What it means |
+|---|---|
+| `all-free` | Everything is free. **This is where it is today.** |
+| `subscribers` | The AI, the cloud sync and the extra projects are for subscribers. |
+| `staff-only` | For testing: only the staff accounts get the AI. |
+
+The mode is read by the Cloud Functions and it is set from a terminal:
+
+```bash
+node functions/scripts/set-mode.mjs subscribers
+node functions/scripts/set-mode.mjs show
+```
+
+A document that is missing or unreadable means everything is free. **Failing
+open matters**: a mistyped configuration must not lock everybody out of an app
+that worked a minute ago.
+
+| | free | subscriber |
+|---|---|---|
+| The calculator, the layout, the drawing, the PDF, the list | ✓ | ✓ |
+| The camera counting on the phone | ✓ | ✓ |
+| The AI: the studio, the render, the advisor, the measure, the identifier | — | ✓ |
+| Projects on the device | **3** | 100 |
+| Cloud sync | — | ✓ |
+
+**The server decides.** The entitlement is a field on the user's own document
+that only the Admin SDK writes, and the Firestore rules refuse to let the
+client write it — on update *and* on create, because a client that creates its
+own document could otherwise put the entitlement in it from the start. The app
+reads the entitlement to show what is locked; it never decides.
+
+The check runs **before** the budget claim and before the model, so a request
+that is not entitled costs nothing and does not use up the day's allowance
+either.
+
+Nothing about the physics is behind any of it. Every published tile calculator
+in this category is free, and the ones with the best numbers are the ones
+people trust, so the formulas stay free and the paid part sells the things
+that are genuinely hard to copy.
+
+The store has not been chosen, so the purchase flow is built against a
+`BillingService` interface with a mock that **never grants the entitlement**,
+and `npm run check:release` fails the build if the mock is ever in the
+release.
+
 ## The difference this makes
 
 A bathroom floor of 2.4 by 1.8 metres, in twelve by twenty four porcelain,
@@ -307,7 +361,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 260 unit tests (vitest)
+npm test               # 266 unit tests (vitest)
 ```
 
 The known-answer tests are the ones worked out by hand:
@@ -458,10 +512,11 @@ If it is not being used, the cap comes down.
 
 ## What is not built yet
 
-The camera, the entitlements switch and the Android app.
+The Android app, the end-to-end suite, and the store the paid tier will be
+sold through.
 
-The engine, the renderer and the app are the parts everything else stands on,
-and they are finished and tested. The app is live at
+The camera, the entitlements switch, the AI Studio and the app are the parts
+everything else stands on, and they are finished and tested. The app is live at
 `https://app2-3b1ce.web.app`.
 
 ## Running it
