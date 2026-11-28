@@ -1,4 +1,4 @@
-import type { Area, AreaKind, TileSpec } from '@/engine'
+import type { Area, TileSpec } from '@/engine'
 import { allPatterns } from '@/engine'
 import { TilePicker } from './TilePicker'
 import { LengthField, NumberField, SegmentedControl, SelectField, TextField } from './ui'
@@ -34,7 +34,12 @@ export function AreaCard({
     <div className="space-y-4">
       <div className="flex items-end gap-3">
         <div className="flex-1">
-          <TextField label="Name" value={area.name} onChange={(name) => onChange({ name })} />
+          <TextField
+            label="Name"
+            value={area.name}
+            onChange={(name) => onChange({ name })}
+            id={`area-name-${area.id}`}
+          />
         </div>
         {onRemove && (
           <button
@@ -48,7 +53,7 @@ export function AreaCard({
         )}
       </div>
 
-      <SelectField<AreaKind>
+      <SelectField
         label="What is this"
         value={area.kind}
         onChange={(kind) =>
@@ -65,6 +70,7 @@ export function AreaCard({
           { value: 'shower', label: 'Shower floor' },
           { value: 'counter', label: 'Counter' },
         ]}
+        id={`area-kind-${area.id}`}
       />
 
       <div className="grid grid-cols-2 gap-3">
@@ -73,6 +79,7 @@ export function AreaCard({
           canonicalMm={area.lengthMm}
           onChange={(mm) => onChange({ lengthMm: mm })}
           units={units}
+          id={`area-length-${area.id}`}
         />
         {isWall ? (
           <LengthField
@@ -80,6 +87,7 @@ export function AreaCard({
             canonicalMm={area.heightMm ?? 2400}
             onChange={(mm) => onChange({ heightMm: mm })}
             units={units}
+            id={`area-height-${area.id}`}
           />
         ) : (
           <LengthField
@@ -87,6 +95,7 @@ export function AreaCard({
             canonicalMm={area.widthMm}
             onChange={(mm) => onChange({ widthMm: mm })}
             units={units}
+            id={`area-width-${area.id}`}
           />
         )}
       </div>
@@ -106,6 +115,7 @@ export function AreaCard({
         onChange={(patternId) => onChange({ patternId })}
         options={allPatterns().map((p) => ({ value: p.id, label: p.name }))}
         hint={allPatterns().find((p) => p.id === area.patternId)?.blurb}
+        id={`area-pattern-${area.id}`}
       />
 
       <div>
@@ -133,6 +143,7 @@ export function AreaCard({
         min={0}
         max={50}
         step={1}
+        id={`area-waste-${area.id}`}
         hint="For breakage, mistakes and the tile you cut wrong. The app works out the waste the layout itself causes and adds this on top."
       />
     </div>

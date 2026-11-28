@@ -126,15 +126,22 @@ export function TilePicker({
               canonicalMm={customLength}
               onChange={setCustomLength}
               units={units}
+              id="custom-tile-length"
             />
             <SizeField
               label="Width"
               canonicalMm={customWidth}
               onChange={setCustomWidth}
               units={units}
+              id="custom-tile-width"
             />
           </div>
-          <button type="button" className="btn btn-primary mt-3 w-full" onClick={addCustom}>
+          <button
+            type="button"
+            className="btn btn-primary mt-3 w-full"
+            onClick={addCustom}
+            data-testid="add-tile-confirm"
+          >
             Add this tile
           </button>
         </div>
@@ -207,6 +214,7 @@ export function TilePicker({
               onChange={(mm) => onChangeTile(tile.id, { groutWidthMm: mm })}
               units={units}
               step={units === 'metric' ? 0.5 : 0.0625}
+              id={`grout-width-${tile.id}`}
             />
             <Labeled label="Grout colour">
               <input

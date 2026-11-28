@@ -52,6 +52,16 @@ export function AccountPage() {
             when you are. The counting itself needs nothing from the internet, and works with
             no signal.
           </p>
+          <button
+            type="button"
+            className="btn btn-ghost mt-3 w-full"
+            onClick={() => {
+              window.location.hash = '#/projects'
+            }}
+            data-testid="go-to-projects"
+          >
+            Your saved projects
+          </button>
         </Card>
       </div>
     )
@@ -143,9 +153,14 @@ export function AccountPage() {
           />
         </label>
 
-        <button type="submit" className="btn btn-primary w-full" disabled={busy}>
-          {busy ? 'Working...' : mode === 'signup' ? 'Create the account' : 'Sign in'}
-        </button>
+          <button
+            type="submit"
+            className="btn btn-primary w-full"
+            disabled={busy}
+            data-testid="sign-in-submit"
+          >
+            {busy ? 'Working...' : mode === 'signup' ? 'Create the account' : 'Sign in'}
+          </button>
       </form>
 
       <div className="my-4 flex items-center gap-3">
@@ -209,6 +224,17 @@ export function AccountPage() {
           An account syncs your projects and your price book. Nothing else needs one.
         </Callout>
       </div>
+
+      <button
+        type="button"
+        className="btn btn-ghost mt-4 w-full"
+        onClick={() => {
+          window.location.hash = '#/projects'
+        }}
+        data-testid="go-to-projects"
+      >
+        Your saved projects
+      </button>
     </Card>
   )
 }

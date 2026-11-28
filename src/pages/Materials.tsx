@@ -228,7 +228,12 @@ function AreaBreakdown({ area, units }: { area: AreaResult; units: 'imperial' | 
   return (
     <Card title={area.areaName}>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatTile label="Tiles" value={String(area.tilesToBuy)} sub={`${area.fullTiles} whole`} />
+        <StatTile
+          label="Tiles"
+          value={String(area.tilesToBuy)}
+          sub={`${area.fullTiles} whole`}
+          testId={`area-tiles-${area.areaId}`}
+        />
         <StatTile label="Boxes" value={String(area.boxes)} sub={`${area.tilesPerBox} to a box`} />
         <StatTile
           label="Area"

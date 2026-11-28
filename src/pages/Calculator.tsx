@@ -70,6 +70,7 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
         <Card
           key={area.id}
           title={area.name}
+          testId={`area-card-${area.id}`}
           action={
             <button
               type="button"

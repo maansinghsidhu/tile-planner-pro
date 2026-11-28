@@ -64,10 +64,12 @@ const TABS: { route: Route; label: string; icon: string }[] = [
 /**
  * The screens on a phone.
  *
- * Seven buttons across a phone is not a navigation, so the phone gets the
- * five that matter and the rest are reached from them.
+ * Seven buttons across a phone is not a navigation, so the phone gets five
+ * and the rest are reached from inside them: the materials are the results
+ * on the calculator, the what if is a button on the materials, the projects
+ * are a button on the layout, and the advisor is a button on the studio.
  */
-const MOBILE_TABS = ['calculator', 'layout', 'camera', 'projects', 'account'] as const
+const MOBILE_TABS = ['calculator', 'layout', 'camera', 'studio', 'account'] as const
 
 /**
  * The name of every screen, including the ones that are not tabs.

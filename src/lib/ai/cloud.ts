@@ -67,47 +67,65 @@ const advisorFn = httpsCallable<
   AdvisorAnswer
 >(functions, 'askAdvisorCall')
 
+/**
+ * Call the server, and try once more if it was not ready.
+ *
+ * A function that has just been deployed answers the first request with a
+ * plain failure while the instance starts. That is not the answer being
+ * wrong, so it is asked again once the instance is warm.
+ */
+async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
+  try {
+    return (await request()).data
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? ''
+    if (code !== 'functions/internal' && code !== 'functions/unavailable') throw e
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    return (await request()).data
+  }
+}
+
 /** Measure a room from a photograph. */
 export const cloudMeasure: RoomMeasurer = {
   async measure(input) {
-    const res = await measureFn(input)
-    return normaliseRoom(res.data)
+    return normaliseRoom(await call(() => measureFn(input)))
   },
 }
 
 /** Identify a tile from a photograph. */
 export const cloudIdentify: TileIdentifier = {
   async identify(input) {
-    const res = await identifyFn(input)
-    return normaliseTile(res.data)
+    return normaliseTile(await call(() => identifyFn(input)))
   },
 }
 
 /** Propose three designs for a room. */
 export const cloudDesign: Designer = {
   async design(input) {
-    const res = await designFn(input)
-    return normaliseDesign(res.data, tileIds(), patternIds())
+    const answer = await call(() => designFn(input))
+    return normaliseDesign(answer, tileIds(), patternIds())
   },
 }
 
 /** Draw the room with the new floor. */
 export const cloudRender: Renderer = {
   async render(input) {
-    const res = await renderFn(input)
-    return res.data ?? null
+    const answer = await call(() => renderFn(input))
+    return answer ?? null
   },
 }
 
 /** Ask the advisor about a room. */
 export const cloudAdvisor: Advisor = {
   async ask({ question, history, context }) {
-    const res = await advisorFn({
-      question,
-      history: capHistory(history) as AdvisorMessage[],
-      context,
-      tileIds: tileIds(),
-    })
-    return res.data
+    const answer = await call(() =>
+      advisorFn({
+        question,
+        history: capHistory(history) as AdvisorMessage[],
+        context,
+        tileIds: tileIds(),
+      }),
+    )
+    return answer
   },
 }

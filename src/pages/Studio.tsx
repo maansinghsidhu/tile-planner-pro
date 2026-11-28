@@ -531,13 +531,23 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           The waterproofing and the underlayment are set on the materials screen, because they
           are a job rather than a room.
         </p>
-        <button
-          type="button"
-          className="btn btn-ghost mt-3 w-full"
-          onClick={() => onNavigate('materials')}
-        >
-          Go to the materials
-        </button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => onNavigate('materials')}
+          >
+            Go to the materials
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => onNavigate('advisor')}
+            data-testid="go-to-advisor"
+          >
+            Ask the advisor
+          </button>
+        </div>
       </Card>
     </div>
   )

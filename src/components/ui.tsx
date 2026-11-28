@@ -15,14 +15,16 @@ export function Card({
   className = '',
   title,
   action,
+  testId,
 }: {
   children: ReactNode
   className?: string
   title?: string
   action?: ReactNode
+  testId?: string
 }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card ${className}`} data-testid={testId}>
       {(title || action) && (
         <header className="flex items-center justify-between gap-3 border-b border-ink-800 px-4 py-3">
           {title && <h2 className="text-sm font-semibold text-ink-100">{title}</h2>}

@@ -362,6 +362,39 @@ npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
 npm test               # 266 unit tests (vitest)
+npm --prefix functions test   # 27 tests in the functions
+npm run e2e            # 62 end to end tests (playwright)
+```
+
+The end-to-end suite drives the built app, exactly as it is served in
+production, at a desktop's size and a phone's size. It covers every screen,
+the numbers through the interface, the drawing read back as pixels, the whole
+journey from a room to a saved job, the account, and the AI.
+
+Two things it found that no unit test could have:
+
+- **On a phone, four screens were unreachable.** The bottom navigation had
+  five of the eight screens on it, so the Studio, the Advisor, the Materials
+  and the What if could not be opened on a phone at all. They are reachable
+  from inside the screens a phone does show now.
+- **The sign-in was not set up.** The new project had never had Auth
+  initialised, so the Account screen could not sign anybody in. The providers
+  are in `firebase.json` and the deploy turns them on.
+
+The account the suite signs in with is seeded with the Admin SDK, so the test
+does not depend on a signed-up account surviving:
+
+```bash
+node functions/scripts/e2e-account.mjs ensure <email> <password>
+```
+
+The AI tests cost a model call each, so they are left out unless they are
+asked for:
+
+```bash
+$env:E2E_AI = "1"
+$env:E2E_PASSWORD = "the seeded password"
+npm run e2e
 ```
 
 The known-answer tests are the ones worked out by hand:
@@ -384,6 +417,31 @@ One property turned out to be false, which is worth writing down. **A wider
 grout joint does not always mean more tiles.** The joint takes up room, so a
 wide joint can mean one tile fewer across. What does not change is that
 there is more joint to fill.
+
+### The end-to-end suite
+
+The unit tests prove the engine. The suite proves the **wiring**, which is
+where the mistakes actually are: the context, the pages, the canvas and the
+functions talking to each other.
+
+It reads the canvas back as a picture and checks its pixels, because a canvas
+is the one thing a DOM assertion cannot see. It types a room of ten tiles by
+five and checks the screen says the layout needs fifty, which is the same
+answer the engine's own tests give. It saves a job and loads it back.
+
+And it found two things that had been wrong all along:
+
+- **On a phone, four screens were unreachable.** The bottom navigation had
+  five of the eight screens on it, so the Studio, the Advisor, the Materials
+  and the What if could not be opened on a phone at all. They are reachable
+  from inside the screens a phone does show now.
+- **The sign-in was not set up.** The project had never had Auth
+  initialised, so the Account screen could not sign anybody in. The providers
+  are in `firebase.json` now, and the deploy turns them on.
+
+A function that has just been deployed answers the first request with a plain
+failure while the instance starts, so the app asks again once rather than
+showing the user an error that is not about their job.
 
 ## Where the code is
 
