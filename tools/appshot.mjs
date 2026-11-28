@@ -51,13 +51,21 @@ await page.click('[data-testid="nav-whatif"]')
 await page.waitForTimeout(800)
 await shot('04-whatif')
 
+await page.click('[data-testid="nav-studio"]')
+await page.waitForTimeout(800)
+await shot('05-studio')
+
+await page.click('[data-testid="nav-advisor"]')
+await page.waitForTimeout(800)
+await shot('06-advisor')
+
 await page.click('[data-testid="nav-projects"]')
 await page.waitForTimeout(600)
-await shot('05-projects')
+await shot('07-projects')
 
 await page.click('[data-testid="nav-account"]')
 await page.waitForTimeout(600)
-await shot('06-account')
+await shot('08-account')
 
 // The narrow screen, because the app has to work on a phone.
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 } })

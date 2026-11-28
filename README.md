@@ -105,6 +105,65 @@ Two things came out of reading those sources that were wrong before:
   0.031 pounds a square foot, which is the 366 square feet a twenty five
   pound bag covers that the guide quotes.
 
+## The AI Studio
+
+Five things a model can do that a calculator cannot. They all run without an
+account, and they are all free for now.
+
+![The Studio](e2e/screenshots/app-05-studio.png)
+
+| | |
+|---|---|
+| **Measure a room** | a photo of the room and one known measurement, and it gives the length, the width, the height and the openings |
+| **Identify a tile** | a photo of the tile, and the real size, which is usually a little under the size it was sold as |
+| **Three designs** | a photo and a brief, and three complete designs, each naming a tile the app can lay |
+| **The render** | your photo of the room, with the floor you chose drawn in it |
+| **The advisor** | the conversation and the whole project, and it argues with you about the estimate on screen |
+
+### A photograph cannot give scale
+
+So every photograph asks how long one thing in the picture is. The app offers
+the list — a UK door, a US door, a bath, a worktop, a credit card — and the
+user picks the thing they can see and know the size of. Without it the model
+is guessing, and the app says so rather than pretending.
+
+### The designs pick from the app's own catalogue
+
+The catalogue goes into the prompt, so a proposal says *"twelve by twenty
+four, white marble, herringbone, a ⅛ inch warm grey joint"* and the app can
+put that straight into the calculator. A proposal the app cannot use is never
+shown.
+
+### The render gets two pictures
+
+The room photo **and** the app's own drawing of the floor, so the model is
+told what the floor should look like rather than being asked to invent it.
+The picture is shown beside the app's drawing, never instead of it, because a
+model that redraws a room may redraw it badly.
+
+![The render](e2e/screenshots/render-test.png)
+
+### What the advisor said
+
+Given a bathroom floor of 2400 by 1800 mm, a twelve by twenty four tile and a
+herringbone:
+
+> A 12x24 tile in a 2400 x 1800 mm room laid in herringbone is workable, but
+> the 23.3% waste shown on your screen is very real. Because each tile is
+> nearly 600 mm long, you will only get three or four full tiles across the
+> room before hitting a wall, so almost every perimeter tile becomes an
+> offcut.
+>
+> Large format herringbone also makes lippage tricky to manage unless the
+> substrate is dead flat. If you want the herringbone look to read properly in
+> a room this size, dropping down to a smaller plank or subway tile will give
+> you better pattern definition and far less waste. If you keep the 12x24s,
+> switching to a 1/3 offset running bond will bring your waste down closer to
+> 10%.
+
+It read the 23.3% off the screen, and the 1/3 offset it recommends is the one
+the What if screen says takes 33 tiles where the herringbone takes 35.
+
 ## The difference this makes
 
 A bathroom floor of 2.4 by 1.8 metres, in twelve by twenty four porcelain,
@@ -223,7 +282,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 217 unit tests (vitest)
+npm test               # 244 unit tests (vitest)
 ```
 
 The known-answer tests are the ones worked out by hand:
@@ -274,14 +333,17 @@ src/
     AreaCard.tsx    one surface's inputs
     DesignSwatch.tsx  a small picture of a design
     PriceBookCard.tsx  the guide, and the user's own prices
-  pages/         calculate, layout, materials, what if, projects, account
+  pages/         calculate, layout, materials, what if, studio, advisor,
+                 projects, account
   state/         the project
-  data/          the starting points, and the price guide
+  data/          the starting points, the price guide, the designs
   lib/           projects, the price book, the document, the shopping list
+  lib/ai/        the AI: the interfaces, the pure parts, the cloud adapters
   auth/          Firebase Auth
 tools/preview/  the render preview, for looking at it
 tools/appshot.mjs  the pictures of the app
-functions/       the Cloud Functions. Not written yet.
+functions/       the Cloud Functions: the Gemini client, the budget, and the
+                 five things a model can do that a calculator cannot.
 ```
 
 The engine knows nothing about React or Firebase, which is why it is the part
@@ -289,6 +351,16 @@ with the most tests. The same goes for the renderer: the noise, the camera
 and the scene are pure and are tested in node, and only the drawing needs a
 canvas. The AI sits behind an interface, so the app does not need to know
 whether an answer came from the phone or the cloud.
+
+The functions have their own tests, which the sibling app does not have:
+
+```bash
+npm --prefix functions test       # the reading of the model's answers
+```
+
+That is where a bad number becomes a number somebody orders from, so it is
+worth testing: a room is not forty metres long, a tile is not two metres
+across, and a proposal that names a tile the app cannot lay is never shown.
 
 ## Firebase
 
@@ -329,15 +401,38 @@ GEMINI_MODEL=gemini-3.8-flash,gemini-3.5-flash,gemini-3.1-flash-lite
 GEMINI_IMAGE_MODEL=gemini-3.1-flash-image,gemini-nano-banana-2.1,gemini-3-pro-image
 ```
 
+The image model was checked with a picture in and a picture out: given a room
+and a floor to draw, it answers with a PNG, and the floor it draws is the
+herringbone marble that was asked for.
+
 The catalogue of what this project can reach is read with:
 
 ```bash
 node functions/scripts/list-models.mjs
 ```
 
+## What the AI costs, and what stops it running up a bill
+
+Nobody needs an account to use the AI, so the guards are the only thing
+between the internet and the Vertex AI bill. There are two layers, and they
+are checked **before** the model is called — Google does not charge for a
+request that does not answer with a 200, so every refusal is free.
+
+| | |
+|---|---|
+| **The daily budget** | 2,000 advisor calls, 400 tile tools, 200 room measures, 200 designs and 100 renders a day, across everyone. The hard ceiling. |
+| **The per-address allowance** | 40 advisor calls, 10 tile tools, 10 measures, 10 designs and 6 renders a day from one address. The address is salted and hashed, so the counters are not a list of visitors' addresses. |
+| **App Check** | Off until there is an App Check key. Turn it on with `AI_ENFORCE_APP_CHECK=1` and a request without a valid token is refused before the function runs, which costs nothing. |
+
+The counters live in Firestore and are incremented **in a transaction**, so two
+calls arriving together cannot both slip past the cap.
+
+The render is the expensive one, which is why it has the smallest allowance.
+If it is not being used, the cap comes down.
+
 ## What is not built yet
 
-The Cloud Functions, the camera, the AI Studio features and the Android app.
+The camera, the entitlements switch and the Android app.
 
 The engine, the renderer and the app are the parts everything else stands on,
 and they are finished and tested. The app is live at

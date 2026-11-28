@@ -7,6 +7,8 @@ import { CalculatorPage } from '@/pages/Calculator'
 import { LayoutPage } from '@/pages/Layout'
 import { MaterialsPage } from '@/pages/Materials'
 import { WhatIfPage } from '@/pages/WhatIf'
+import { StudioPage } from '@/pages/Studio'
+import { AdvisorPage } from '@/pages/Advisor'
 import { ProjectsPage } from '@/pages/Projects'
 import { AccountPage } from '@/pages/Account'
 
@@ -32,6 +34,16 @@ const TABS: { route: Route; label: string; icon: string }[] = [
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm1 4v5.6l4 2.3-1 1.7-5-2.9V7h2Z',
   },
   {
+    route: 'studio',
+    label: 'Studio',
+    icon: 'M12 2 9.8 8.8 3 11l6.8 2.2L12 20l2.2-6.8L21 11l-6.8-2.2L12 2Z',
+  },
+  {
+    route: 'advisor',
+    label: 'Advisor',
+    icon: 'M12 3a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h2v4h4v-4h2a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Zm-4 9H7v-2h1v2Zm0-4H7V6h1v2Zm5 4h-1v-2h1v2Zm0-4h-1V6h1v2Z',
+  },
+  {
     route: 'projects',
     label: 'Projects',
     icon: 'M3 5h18v4H3V5Zm0 6h18v8H3v-8Zm3 2v4h2v-4H6Z',
@@ -44,6 +56,14 @@ const TABS: { route: Route; label: string; icon: string }[] = [
 ]
 
 /**
+ * The screens on a phone.
+ *
+ * Seven buttons across a phone is not a navigation, so the phone gets the
+ * five that matter and the rest are reached from them.
+ */
+const MOBILE_TABS = ['calculator', 'layout', 'studio', 'projects', 'account'] as const
+
+/**
  * The name of every screen, including the ones that are not tabs.
  *
  * A screen reader still needs to say where it is.
@@ -53,6 +73,8 @@ const PAGE_TITLES: Record<Route, string> = {
   layout: 'Layout',
   materials: 'Materials',
   whatif: 'What if',
+  studio: 'The Studio',
+  advisor: 'The advisor',
   projects: 'Projects',
   account: 'Account',
 }
@@ -174,14 +196,16 @@ export default function App() {
         {route === 'layout' && <LayoutPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'materials' && <MaterialsPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'whatif' && <WhatIfPage onNavigate={(r: string) => navigate(r as Route)} />}
+        {route === 'studio' && <StudioPage onNavigate={(r: string) => navigate(r as Route)} />}
+        {route === 'advisor' && <AdvisorPage />}
         {route === 'projects' && <ProjectsPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'account' && <AccountPage />}
       </main>
 
       {/* mobile bottom nav */}
       <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <div className="grid grid-cols-3">
-          {TABS.map((t) => {
+        <div className="grid grid-cols-5">
+          {TABS.filter((t) => (MOBILE_TABS as readonly string[]).includes(t.route)).map((t) => {
             const active = route === t.route
             return (
               <button
