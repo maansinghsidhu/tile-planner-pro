@@ -9,6 +9,7 @@ import { MaterialsPage } from '@/pages/Materials'
 import { WhatIfPage } from '@/pages/WhatIf'
 import { StudioPage } from '@/pages/Studio'
 import { AdvisorPage } from '@/pages/Advisor'
+import { CameraPage } from '@/pages/Camera'
 import { ProjectsPage } from '@/pages/Projects'
 import { AccountPage } from '@/pages/Account'
 
@@ -32,6 +33,11 @@ const TABS: { route: Route; label: string; icon: string }[] = [
     route: 'whatif',
     label: 'What if',
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm1 4v5.6l4 2.3-1 1.7-5-2.9V7h2Z',
+  },
+  {
+    route: 'camera',
+    label: 'Camera',
+    icon: 'M4 6h4l2-2h4l2 2h4v13H4V6Zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
   },
   {
     route: 'studio',
@@ -61,7 +67,7 @@ const TABS: { route: Route; label: string; icon: string }[] = [
  * Seven buttons across a phone is not a navigation, so the phone gets the
  * five that matter and the rest are reached from them.
  */
-const MOBILE_TABS = ['calculator', 'layout', 'studio', 'projects', 'account'] as const
+const MOBILE_TABS = ['calculator', 'layout', 'camera', 'projects', 'account'] as const
 
 /**
  * The name of every screen, including the ones that are not tabs.
@@ -73,6 +79,7 @@ const PAGE_TITLES: Record<Route, string> = {
   layout: 'Layout',
   materials: 'Materials',
   whatif: 'What if',
+  camera: 'The camera',
   studio: 'The Studio',
   advisor: 'The advisor',
   projects: 'Projects',
@@ -196,6 +203,7 @@ export default function App() {
         {route === 'layout' && <LayoutPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'materials' && <MaterialsPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'whatif' && <WhatIfPage onNavigate={(r: string) => navigate(r as Route)} />}
+        {route === 'camera' && <CameraPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'studio' && <StudioPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'advisor' && <AdvisorPage />}
         {route === 'projects' && <ProjectsPage onNavigate={(r: string) => navigate(r as Route)} />}

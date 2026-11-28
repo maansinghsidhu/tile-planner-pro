@@ -36,8 +36,8 @@ Cloud Functions, the camera, the AI features and the Android app are not.
   instead.
 - **A plan, a room and a sheet of paper.** The floor from above, the room
   from the doorway, and a printable layout sheet with the cut list on it.
-- **Six screens.** Calculate, Layout, Materials, What if, Projects and
-  Account.
+- **Eight screens.** Calculate, Layout, Materials, What if, Camera, Studio,
+  Advisor, Projects and Account.
 - **A price guide with a source and a date on every price**, and the
   user's own prices where they have set them.
 
@@ -51,6 +51,9 @@ Cloud Functions, the camera, the AI features and the Android app are not.
 | **Layout** | the floor from above, the room from the doorway, and the printable layout sheet |
 | **Materials** | what the whole job needs, what it costs, and the price guide to change |
 | **What if** | the same room laid every way it can be, in one table |
+| **Camera** | the size of a room out of a photograph, counted on the phone or read by the AI |
+| **Studio** | the five things a model can do that a calculator cannot |
+| **Advisor** | the conversation, against the estimate on the screen |
 | **Projects** | the jobs you have saved, on this device and in the cloud |
 | **Account** | sign in, and see what the account is for |
 
@@ -104,6 +107,28 @@ Two things came out of reading those sources that were wrong before:
   square feet of twelve inch tile with an eighth inch joint comes to about
   0.031 pounds a square foot, which is the 366 square feet a twenty five
   pound bag covers that the guide quotes.
+
+## The camera
+
+![The camera](e2e/screenshots/app-09-camera.png)
+
+A photograph cannot give scale on its own, so everything here asks how long
+one thing in the picture is — a UK door, a US door, a bath, a worktop, a credit
+card — and the user confirms whatever comes back.
+
+**The phone counts the joints itself**, which is free and works with no signal.
+A tiled wall is a set of evenly spaced vertical grout lines, and the lines are
+the strongest edges of one direction, so counting them is arithmetic rather
+than a question for a model. It reports the count, how far apart the joints
+are, and how sure it is, from the evenness of the spacing.
+
+It was checked against a picture with ten joints in it and found ten, about
+thirty two pixels apart, which is exactly half the sixty four in the
+original, because the picture is scaled down before it is read.
+
+**Or ask the AI**, which reads the whole picture and can find the room's edges
+and the openings in it. It costs a model call and it needs the same known
+length.
 
 ## The AI Studio
 
@@ -282,7 +307,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 244 unit tests (vitest)
+npm test               # 260 unit tests (vitest)
 ```
 
 The known-answer tests are the ones worked out by hand:
@@ -337,7 +362,8 @@ src/
                  projects, account
   state/         the project
   data/          the starting points, the price guide, the designs
-  lib/           projects, the price book, the document, the shopping list
+  lib/           projects, the price book, the document, the shopping list,
+                 the tile counter, the scale arithmetic
   lib/ai/        the AI: the interfaces, the pure parts, the cloud adapters
   auth/          Firebase Auth
 tools/preview/  the render preview, for looking at it

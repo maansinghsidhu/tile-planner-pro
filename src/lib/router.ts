@@ -5,6 +5,7 @@ export type Route =
   | 'layout'
   | 'materials'
   | 'whatif'
+  | 'camera'
   | 'studio'
   | 'advisor'
   | 'projects'
@@ -15,6 +16,7 @@ const ROUTES: Route[] = [
   'layout',
   'materials',
   'whatif',
+  'camera',
   'studio',
   'advisor',
   'projects',

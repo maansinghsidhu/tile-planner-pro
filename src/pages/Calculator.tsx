@@ -50,6 +50,14 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className="btn btn-ghost mt-3 w-full"
+          onClick={() => onNavigate('camera')}
+          data-testid="measure-from-photo"
+        >
+          Measure it from a photo instead
+        </button>
       </Card>
 
       {project.areas.length === 0 && (
