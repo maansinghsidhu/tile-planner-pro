@@ -42,10 +42,8 @@ function db() {
   // otherwise.
   const app = getApps().length
     ? getApps()[0]
-    : process.env.GOOGLE_APPLICATION_CREDENTIALS
-      ? initializeApp()
-      : initializeApp({ credential: cert(loadCredentials()) })
-  return getFirestore(app)
+    : initializeApp({ credential: cert(loadCredentials()) })
+  return getFirestore(app, 'tile')
 }
 
 const MODES = ['all-free', 'subscribers', 'staff-only']

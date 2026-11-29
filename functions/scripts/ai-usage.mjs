@@ -33,7 +33,7 @@ async function main() {
   const app = getApps().length
     ? getApps()[0]
     : initializeApp({ credential: loadCredentials() })
-  const db = getFirestore(app)
+  const db = getFirestore(app, 'tile')
 
   const today = new Date().toISOString().slice(0, 10)
   const which = day ?? today

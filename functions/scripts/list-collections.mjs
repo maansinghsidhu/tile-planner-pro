@@ -4,11 +4,25 @@
  * Usage:
  *   GOOGLE_APPLICATION_CREDENTIALS=path\to\service-account.json node scripts/list-collections.mjs
  */
-import { initializeApp } from 'firebase-admin/app'
+import { initializeApp, cert } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
+import { createRequire } from 'node:module'
 
-initializeApp()
-const db = getFirestore()
+const require = createRequire(import.meta.url)
+
+function loadCredentials() {
+  const path = process.env.FIREBASE_ADMIN_KEY_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS
+  if (!path) throw new Error('Set GOOGLE_APPLICATION_CREDENTIALS to the service account json.')
+  const serviceAccount = require(path)
+  return cert({
+    projectId: serviceAccount.project_id,
+    clientEmail: serviceAccount.client_email,
+    privateKey: serviceAccount.private_key,
+  })
+}
+
+const app = initializeApp({ credential: loadCredentials() })
+const db = getFirestore(app, 'tile')
 
 const collections = await db.listCollections()
 for (const c of collections) {

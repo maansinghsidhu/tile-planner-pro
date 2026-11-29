@@ -48,7 +48,9 @@ test.describe('the account', () => {
 test.describe('the AI', () => {
   // The model takes a while to answer, and a function that has just been
   // deployed answers the first request with a plain failure while it starts.
-  test.setTimeout(180_000)
+  // The test has to outlast the wait it asks for, or the wait is cut short
+  // and the test fails before the answer arrives.
+  test.setTimeout(300_000)
 
   test('proposes three designs that the app can lay', async ({ page }) => {
     test.skip(
