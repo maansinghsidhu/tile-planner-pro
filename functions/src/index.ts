@@ -83,7 +83,7 @@ function splitImage(dataUrl: string): { mimeType: string; data: string } {
 /**
  * Liveness check.
  */
-export const health = onCall(async () => {
+export const tileHealth = onCall(async () => {
   return {
     ok: true,
     project: PROJECT_ID,
@@ -98,7 +98,7 @@ export const health = onCall(async () => {
  * account is told the free answer, because the calculator and the drawing do
  * not need an account.
  */
-export const getEntitlement = onCall(async (request) => {
+export const tileGetEntitlement = onCall(async (request) => {
   const entitlement = await entitlementFor(request.auth?.uid)
   return entitlement
 })
@@ -109,7 +109,7 @@ export const getEntitlement = onCall(async (request) => {
  * Anyone can ask. The budget and the per-address allowance are what keep it
  * affordable.
  */
-export const measureRoomCall = onCall(
+export const tileMeasureRoomCall = onCall(
   { timeoutSeconds: 300, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const imageBase64 = request.data?.imageBase64
@@ -152,7 +152,7 @@ export const measureRoomCall = onCall(
 /**
  * Identify a tile from a photograph.
  */
-export const identifyTileCall = onCall(
+export const tileIdentifyTileCall = onCall(
   { timeoutSeconds: 300, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const imageBase64 = request.data?.imageBase64
@@ -198,7 +198,7 @@ export const identifyTileCall = onCall(
 /**
  * Propose three designs for a room.
  */
-export const designStudioCall = onCall(
+export const tileDesignStudioCall = onCall(
   { timeoutSeconds: 540, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const brief = request.data?.brief
@@ -240,7 +240,7 @@ export const designStudioCall = onCall(
 /**
  * Draw the room with the new floor.
  */
-export const renderRoomCall = onCall(
+export const tileRenderRoomCall = onCall(
   { timeoutSeconds: 540, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const roomImageBase64 = request.data?.roomImageBase64
@@ -288,7 +288,7 @@ export const renderRoomCall = onCall(
 /**
  * Ask the advisor about a room.
  */
-export const askAdvisorCall = onCall(
+export const tileAskAdvisorCall = onCall(
   { timeoutSeconds: 300, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const question = request.data?.question

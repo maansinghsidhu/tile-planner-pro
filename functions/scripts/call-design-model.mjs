@@ -10,7 +10,7 @@
  */
 import { GoogleAuth } from 'google-auth-library'
 
-const PROJECT_ID = process.env.GCLOUD_PROJECT ?? process.env.FIREBASE_PROJECT_ID ?? 'app2-3b1ce'
+const PROJECT_ID = process.env.GCLOUD_PROJECT ?? process.env.FIREBASE_PROJECT_ID ?? 'maani-apps'
 const LOCATION = process.env.VERTEX_LOCATION ?? 'global'
 const MODELS = (process.env.GEMINI_MODEL ?? 'gemini-3.8-flash,gemini-3.5-flash,gemini-3.1-flash-lite')
   .split(',')

@@ -9,7 +9,7 @@ import { entitlementsFrom, FREE_ENTITLEMENTS, type Entitlements } from './entitl
  * response shapes live in one place.
  */
 
-const entitlementFn = httpsCallable<Record<string, never>, unknown>(functions, 'getEntitlement')
+const entitlementFn = httpsCallable<Record<string, never>, unknown>(functions, 'tileGetEntitlement')
 
 /**
  * What this account may do.

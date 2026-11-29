@@ -9,6 +9,9 @@
  *   node scripts/e2e-account.mjs ensure <email> <password>
  *   node scripts/e2e-account.mjs delete <email>
  *
+ * The account is made in this app's tenant, so it belongs to this app's user
+ * pool and not to the other apps that share the project.
+ *
  * Every command prints one JSON object on stdout.
  */
 import { createRequire } from 'node:module'
@@ -16,6 +19,9 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { cert, getApps, initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
+
+/** The tenant that holds this app's accounts. */
+const TENANT_ID = process.env.FIREBASE_TENANT_ID ?? 'tile-planner-r1hsz'
 
 function loadCredentials() {
   const path = process.env.FIREBASE_ADMIN_KEY_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS
@@ -38,7 +44,9 @@ function auth() {
     : process.env.GOOGLE_APPLICATION_CREDENTIALS
       ? initializeApp()
       : initializeApp({ credential: cert(loadCredentials()) })
-  return getAuth(app)
+  // The tenant is this app's own pool of users. Without it the account would
+  // be made in the parent project, where the app would never find it.
+  return getAuth(app).tenantManager().authForTenant(TENANT_ID)
 }
 
 async function main() {

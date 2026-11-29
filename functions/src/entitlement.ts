@@ -1,4 +1,4 @@
-import { adminDb, adminAuth } from './admin'
+import { adminDb, tenantAuth } from './admin'
 import { limitsFor, readMode, type TierMode } from './tier'
 
 /**
@@ -53,7 +53,7 @@ export async function mayUseCloudAI(uid: string | undefined): Promise<boolean> {
 
   if (mode === 'staff-only') {
     try {
-      const user = await adminAuth.getUser(uid)
+      const user = await tenantAuth.getUser(uid)
       const staff = user.customClaims?.staff
       return staff === true || staff === 'true'
     } catch {

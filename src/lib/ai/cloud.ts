@@ -27,12 +27,12 @@ import type {
 const measureFn = httpsCallable<
   { imageBase64: string; referenceMm: number; reference: string },
   RoomReading
->(functions, 'measureRoomCall')
+>(functions, 'tileMeasureRoomCall')
 
 const identifyFn = httpsCallable<
   { imageBase64: string; referenceMm: number; reference: string; nominalInches?: string },
   TileReading
->(functions, 'identifyTileCall')
+>(functions, 'tileIdentifyTileCall')
 
 const designFn = httpsCallable<
   {
@@ -43,7 +43,7 @@ const designFn = httpsCallable<
     catalogue: { id: string; name: string; size: string; design: string }[]
   },
   DesignAnswer
->(functions, 'designStudioCall')
+>(functions, 'tileDesignStudioCall')
 
 const renderFn = httpsCallable<
   {
@@ -55,7 +55,7 @@ const renderFn = httpsCallable<
     groutWidthMm: number
   },
   RenderResult
->(functions, 'renderRoomCall')
+>(functions, 'tileRenderRoomCall')
 
 const advisorFn = httpsCallable<
   {
@@ -65,7 +65,7 @@ const advisorFn = httpsCallable<
     tileIds: string[]
   },
   AdvisorAnswer
->(functions, 'askAdvisorCall')
+>(functions, 'tileAskAdvisorCall')
 
 /**
  * Call the server, and try once more if it was not ready.
