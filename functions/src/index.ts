@@ -355,3 +355,11 @@ export const tileAskAdvisorCall = onCall(
     }
   },
 )
+
+/**
+ * A purchase was made.
+ *
+ * The purchase the store made is checked here, and only then is the Studio
+ * turned on for the account. The client cannot grant it to itself.
+ */
+export { tileVerifyPurchase } from './purchase'

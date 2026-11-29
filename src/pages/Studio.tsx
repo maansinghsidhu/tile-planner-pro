@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatInches, formatLength } from '@/engine'
 import { TILE_PRESETS } from '@/engine/tiles'
 import { useProject } from '@/state/ProjectContext'
@@ -16,6 +16,7 @@ import {
   type TileReading,
 } from '@/lib/ai'
 import { Badge, Callout, Card, SelectField } from '@/components/ui'
+import { buyStudio, connectStore, restoreStudio, studioProduct } from '@/lib/billing/verify'
 
 /**
  * The AI Studio.
@@ -29,7 +30,7 @@ import { Badge, Callout, Card, SelectField } from '@/components/ui'
  */
 export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, updateArea, updateTile, addTile } = useProject()
-  const { user, entitlement } = useAuth()
+  const { user, entitlement, refreshEntitlement } = useAuth()
 
   const [roomPhoto, setRoomPhoto] = useState<string>('')
   const [tilePhoto, setTilePhoto] = useState<string>('')
@@ -37,6 +38,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [product, setProduct] = useState<{ price: string } | null>(null)
 
   const [reading, setReading] = useState<RoomReading | null>(null)
   const [tileReading, setTileReading] = useState<TileReading | null>(null)
@@ -50,6 +52,70 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
   const area = project.areas[0]
   const refMm = SCALE_REFERENCES.find((r) => r.id === reference)?.mm ?? 762
   const refLabel = SCALE_REFERENCES.find((r) => r.id === reference)?.label ?? 'something'
+
+  // ---- the store ----
+  //
+  // The price is read when the page opens, so the button can say what it
+  // costs before it is pressed.
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const ready = await connectStore()
+      if (!ready || cancelled) return
+      const found = await studioProduct()
+      if (cancelled) return
+      setProduct(found ? { price: found.price } : null)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  /**
+   * Buy the Studio.
+   *
+   * The purchase is made in the store, and then the server is told about it.
+   * The server checks it with Google, and only then does the Studio open.
+   */
+  const buy = async () => {
+    setBusy('buy')
+    setError('')
+    setNotice('')
+    try {
+      await buyStudio()
+      setNotice('The Studio is yours. Thank you.')
+      await refreshEntitlement()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The purchase did not go through.')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  /**
+   * Give back a purchase made before.
+   *
+   * The purchase follows the account, so a phone that has never seen it can
+   * still find it.
+   */
+  const restore = async () => {
+    setBusy('restore')
+    setError('')
+    setNotice('')
+    try {
+      const found = await restoreStudio()
+      if (found) {
+        setNotice('The Studio is yours. Thank you.')
+        await refreshEntitlement()
+      } else {
+        setNotice('There is no purchase on this account.')
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The purchase could not be found.')
+    } finally {
+      setBusy('')
+    }
+  }
 
   const takePhoto = async (file: File) => {
     try {
@@ -221,8 +287,38 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           itself are free, and they stay free.
         </Callout>
         <p className="mt-3 text-xs leading-relaxed text-ink-400">
-          It is not for sale yet, so there is nothing to buy. When there is, it will be here.
+          One payment, and it is yours for good. There is no subscription and nothing to
+          renew.
         </p>
+        {user ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-primary mt-3 w-full"
+              onClick={buy}
+              disabled={busy === 'buy' || !product}
+            >
+              {busy === 'buy'
+                ? 'Opening the store...'
+                : `Buy the Studio${product?.price ? ` — ${product.price}` : ''}`}
+            </button>
+            {error && <p className="mt-2 text-sm text-alert-400">{error}</p>}
+            {notice && <p className="mt-2 text-sm text-ink-300">{notice}</p>}
+            <button
+              type="button"
+              className="btn btn-ghost mt-2 w-full"
+              onClick={restore}
+              disabled={busy === 'restore'}
+            >
+              {busy === 'restore' ? 'Looking...' : 'I bought this already'}
+            </button>
+          </>
+        ) : (
+          <p className="mt-3 text-xs leading-relaxed text-ink-400">
+            Sign in first, so the purchase belongs to your account and follows you to
+            another phone.
+          </p>
+        )}
         <button
           type="button"
           className="btn btn-ghost mt-3 w-full"

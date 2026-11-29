@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@capacitor/core": "^7.6.10",
+    "@revenuecat/purchases-capacitor": "^11.3.3",
     "firebase": "^13.4.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
