@@ -509,27 +509,38 @@ across, and a proposal that names a tile the app cannot lay is never shown.
 
 ## Firebase
 
-Project `app2-3b1ce` (number `605333703962`).
+Project `maani-apps` (number `873321321204`). It is shared with Fence Planner
+Pro and Footprint, and this app has its own resources inside it.
 
 | | |
 |---|---|
-| Web app | `1:605333703962:web:ff624619ad1166f3b070a3` |
-| Web API key | `AIzaSyBIZ8YIK0KCWrtlTNDETyAKq8aqr2_5-UM` |
-| Android app | `1:605333703962:android:65ef5a43597b92f2b070a3` |
-| Android API key | `AIzaSyBE1cAe-fIgLqV7GCTCxNvg_7BpvJubB3Q` |
-| Hosting | `https://app2-3b1ce.web.app` |
-| Firestore | `nam5` |
+| Hosting site | `tile-planner` — https://tile-planner.web.app |
+| Firestore database | `tile` |
+| Auth tenant | `tile-planner-r1hsz` |
+| Functions codebase | `tile` |
+| Web app | `1:873321321204:web:a41be633048c8f2d21c4a1` |
+| Web API key | `AIzaSyAdnsM_DTl-pDqzGB0AnvA-mMAvdH2DgmQ` |
+| Android app | `1:873321321204:android:ea189c12f113045921c4a1` |
 
 The web API key is restricted to the Firebase APIs this app calls and to the
 origins it is served from. The Android key is restricted to the package name
 and the signing certificate, because a key that any Android app can use is a
-key anybody can lift. The service account key in `Downloads` is what the
-Firebase CLI authenticates with, so there is no browser sign-in to do:
+key anybody can lift.
+
+The tenant is what gives this app its own accounts. A user made in Fence
+Planner Pro is not a user here, and the rules refuse a token from another
+tenant even if it somehow reached this database.
+
+The service account key in `Downloads` is what the Firebase CLI authenticates
+with, so there is no browser sign-in to do:
 
 ```bash
-$env:GOOGLE_APPLICATION_CREDENTIALS = "path\to\app2-3b1ce-firebase-adminsdk-fbsvc-94920ae71e.json"
-firebase deploy --only firestore:rules
+$env:GOOGLE_APPLICATION_CREDENTIALS = "path\to\maani-apps-firebase-adminsdk-fbsvc.json"
+firebase deploy --only firestore:tile
 ```
+
+The rules go to the named database, so the filter names it:
+`--only firestore:tile` rather than `--only firestore:rules`.
 
 ## The Gemini models
 
@@ -584,7 +595,7 @@ If it is not being used, the cap comes down.
 The store the paid tier will be sold through. Everything else is finished and
 tested: the engine, the renderer, the app, the Cloud Functions, the camera,
 the entitlements switch, the AI Studio, the end-to-end suite and the Android
-app. The app is live at `https://app2-3b1ce.web.app` and the Android bundle
+app. The app is live at `https://tile-planner.web.app` and the Android bundle
 is built and ready to upload.
 
 ## The Android app
