@@ -41,9 +41,7 @@ function loadCredentials() {
 function auth() {
   const app = getApps().length
     ? getApps()[0]
-    : process.env.GOOGLE_APPLICATION_CREDENTIALS
-      ? initializeApp()
-      : initializeApp({ credential: cert(loadCredentials()) })
+    : initializeApp({ credential: cert(loadCredentials()) })
   // The tenant is this app's own pool of users. Without it the account would
   // be made in the parent project, where the app would never find it.
   return getAuth(app).tenantManager().authForTenant(TENANT_ID)
