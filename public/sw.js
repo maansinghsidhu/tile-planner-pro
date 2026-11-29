@@ -10,7 +10,7 @@
  * built files have hashed names that change with every build, so they are
  * found in the html rather than listed here.
  */
-const VERSION = 'tpp-v1'
+const VERSION = 'tpp-__BUILD_ID__'
 const SHELL = `${VERSION}-shell`
 const RUNTIME = `${VERSION}-runtime`
 
@@ -75,10 +75,10 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.includes('googleapis.com')) return
 
   if (req.mode === 'navigate') {
-    // The app opens from the cache and updates behind itself, so a page
-    // with no signal opens at once instead of waiting for the network to
-    // time out.
-    const refresh = fetch(req)
+    // The app opens from the cache when there is no signal, but when there is
+    // a signal the fresh html is worth a short wait: a cached page would keep
+    // the old build on screen after an update.
+    const fresh = fetch(req)
       .then(async (res) => {
         if (res.ok) {
           const cache = await caches.open(SHELL)
@@ -87,16 +87,18 @@ self.addEventListener('fetch', (event) => {
         return res
       })
       .catch(() => null)
-    event.waitUntil(refresh)
 
     event.respondWith(
       (async () => {
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 2500))
+        const res = await Promise.race([fresh, timeout])
+        if (res) return res
+
         const cache = await caches.open(SHELL)
         const cached = (await cache.match('/index.html')) ?? (await cache.match('/'))
         if (cached) return cached
-        const fresh = await refresh
         // Nothing cached and no network: let the browser say so.
-        return fresh ?? Response.error()
+        return (await fresh) ?? Response.error()
       })(),
     )
     return

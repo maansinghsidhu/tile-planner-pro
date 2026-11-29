@@ -445,9 +445,11 @@ export function StatTile({
 export function Badge({
   children,
   tone = 'neutral',
+  className = '',
 }: {
   children: ReactNode
   tone?: 'neutral' | 'warn' | 'good'
+  className?: string
 }) {
   const tones = {
     neutral: 'border-ink-700 bg-ink-800 text-ink-300',
@@ -456,7 +458,7 @@ export function Badge({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tones[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tones[tone]} ${className}`}
     >
       {children}
     </span>

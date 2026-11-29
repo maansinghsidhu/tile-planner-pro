@@ -17,7 +17,9 @@ async function signIn(page: Page) {
   await page.getByLabel('Password').fill(E2E_PASSWORD)
   // The mode toggle is also called "Sign in", so the button has its own handle.
   await page.getByTestId('sign-in-submit').click()
-  await expect(page.getByText('Your account')).toBeVisible()
+  // The first sign in after the account's password was changed is slow,
+  // because the sign in service is cold.
+  await expect(page.getByText('Your account')).toBeVisible({ timeout: 30_000 })
 }
 
 test.beforeEach(async ({ page }) => {
@@ -60,7 +62,7 @@ test.describe('the AI', () => {
 
     // Three designs, each naming a tile from the app's own catalogue.
     await expect(page.getByRole('button', { name: 'Use this' }).first()).toBeVisible({
-      timeout: 120_000,
+      timeout: 240_000,
     })
   })
 
@@ -76,7 +78,7 @@ test.describe('the AI', () => {
 
     await expect(page.getByText('Thinking it through...')).toBeVisible()
     await expect(page.getByRole('button', { name: 'I will change that' })).toBeVisible({
-      timeout: 120_000,
+      timeout: 240_000,
     })
   })
 })

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tile Planner</string>
+    <string name="title_activity_main">Tile Planner</string>
+    <string name="package_name">app.tileplanner.pro</string>
+    <string name="custom_url_scheme">app.tileplanner.pro</string>
+</resources>

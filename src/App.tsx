@@ -117,7 +117,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate('calculator')}
-            className="flex items-center gap-2 text-left"
+            className="flex shrink-0 items-center gap-2 text-left"
           >
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-clay-500 text-[#1c0f08]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -125,8 +125,10 @@ export default function App() {
               </svg>
             </span>
             <span className="leading-tight">
-              <span className="block text-sm font-bold text-ink-100">Tile Planner</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-clay-500">
+              <span className="block whitespace-nowrap text-sm font-bold text-ink-100">
+                Tile Planner
+              </span>
+              <span className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-clay-500 sm:block">
                 Pro
               </span>
             </span>
@@ -152,7 +154,11 @@ export default function App() {
               ))}
             </div>
 
-            {user && <Badge tone="neutral">{user.email}</Badge>}
+            {user && (
+              <Badge tone="neutral" className="max-w-28 sm:max-w-none">
+                <span className="min-w-0 truncate">{user.email}</span>
+              </Badge>
+            )}
 
             {/* desktop nav */}
             <nav className="hidden items-center gap-1 md:flex">

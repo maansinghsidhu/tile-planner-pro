@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's palette, matching the web build's dark theme. -->
+    <color name="colorPrimary">#d96f4a</color>
+    <color name="colorPrimaryDark">#b8552f</color>
+    <color name="colorAccent">#f0a07c</color>
+    <color name="splashBackground">#0b0d10</color>
+</resources>

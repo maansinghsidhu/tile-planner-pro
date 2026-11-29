@@ -110,7 +110,7 @@ export const getEntitlement = onCall(async (request) => {
  * affordable.
  */
 export const measureRoomCall = onCall(
-  { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
+  { timeoutSeconds: 300, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const imageBase64 = request.data?.imageBase64
     if (typeof imageBase64 !== 'string' || imageBase64.length < 100) {
@@ -153,7 +153,7 @@ export const measureRoomCall = onCall(
  * Identify a tile from a photograph.
  */
 export const identifyTileCall = onCall(
-  { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
+  { timeoutSeconds: 300, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const imageBase64 = request.data?.imageBase64
     if (typeof imageBase64 !== 'string' || imageBase64.length < 100) {
@@ -199,7 +199,7 @@ export const identifyTileCall = onCall(
  * Propose three designs for a room.
  */
 export const designStudioCall = onCall(
-  { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
+  { timeoutSeconds: 540, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const brief = request.data?.brief
     if (typeof brief !== 'string' || brief.trim().length < 5) {
@@ -241,7 +241,7 @@ export const designStudioCall = onCall(
  * Draw the room with the new floor.
  */
 export const renderRoomCall = onCall(
-  { timeoutSeconds: 180, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
+  { timeoutSeconds: 540, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const roomImageBase64 = request.data?.roomImageBase64
     if (typeof roomImageBase64 !== 'string' || roomImageBase64.length < 100) {
@@ -289,7 +289,7 @@ export const renderRoomCall = onCall(
  * Ask the advisor about a room.
  */
 export const askAdvisorCall = onCall(
-  { timeoutSeconds: 90, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
+  { timeoutSeconds: 300, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK },
   async (request) => {
     const question = request.data?.question
     if (typeof question !== 'string' || question.trim().length < 10) {

@@ -11,8 +11,9 @@ grout the joints will take.
 
 ## What it does so far
 
-The calculation engine, the renderer and the app are done and tested. The
-Cloud Functions, the camera, the AI features and the Android app are not.
+The calculation engine, the renderer, the app, the Cloud Functions, the
+camera, the AI features, the end-to-end suite and the Android app are done
+and tested.
 
 - **A room is laid out, not divided.** The engine places every tile, works
   out which ones the walls cut, and counts what is left.
@@ -40,6 +41,9 @@ Cloud Functions, the camera, the AI features and the Android app are not.
   Advisor, Projects and Account.
 - **A price guide with a source and a date on every price**, and the
   user's own prices where they have set them.
+- **It runs on a phone.** The Android app is the same build, signed with its
+  own key and given its own Firebase key, so it installs from the Play Store
+  and works with no signal.
 
 ![The calculator](e2e/screenshots/app-01-calculator.png)
 
@@ -478,8 +482,11 @@ src/
                  the tile counter, the scale arithmetic
   lib/ai/        the AI: the interfaces, the pure parts, the cloud adapters
   auth/          Firebase Auth
+android/         the native project, the signing and the release build
+store/play/      the Play listing, the screenshots and the publishing steps
 tools/preview/  the render preview, for looking at it
 tools/appshot.mjs  the pictures of the app
+tools/make-android-icons.py  the launcher icon, the adaptive icon, the splash
 functions/       the Cloud Functions: the Gemini client, the budget, and the
                  five things a model can do that a calculator cannot.
 ```
@@ -507,12 +514,16 @@ Project `app2-3b1ce` (number `605333703962`).
 | | |
 |---|---|
 | Web app | `1:605333703962:web:ff624619ad1166f3b070a3` |
-| Web API key | `AIzaSyBIZ8YIK0KCWtrlTNDETyAKq8aqr2_5-UM` |
+| Web API key | `AIzaSyBIZ8YIK0KCWrtlTNDETyAKq8aqr2_5-UM` |
+| Android app | `1:605333703962:android:65ef5a43597b92f2b070a3` |
+| Android API key | `AIzaSyBE1cAe-fIgLqV7GCTCxNvg_7BpvJubB3Q` |
 | Hosting | `https://app2-3b1ce.web.app` |
 | Firestore | `nam5` |
 
 The web API key is restricted to the Firebase APIs this app calls and to the
-origins it is served from. The service account key in `Downloads` is what the
+origins it is served from. The Android key is restricted to the package name
+and the signing certificate, because a key that any Android app can use is a
+key anybody can lift. The service account key in `Downloads` is what the
 Firebase CLI authenticates with, so there is no browser sign-in to do:
 
 ```bash
@@ -570,12 +581,93 @@ If it is not being used, the cap comes down.
 
 ## What is not built yet
 
-The Android app, the end-to-end suite, and the store the paid tier will be
-sold through.
+The store the paid tier will be sold through. Everything else is finished and
+tested: the engine, the renderer, the app, the Cloud Functions, the camera,
+the entitlements switch, the AI Studio, the end-to-end suite and the Android
+app. The app is live at `https://app2-3b1ce.web.app` and the Android bundle
+is built and ready to upload.
 
-The camera, the entitlements switch, the AI Studio and the app are the parts
-everything else stands on, and they are finished and tested. The app is live at
-`https://app2-3b1ce.web.app`.
+## The Android app
+
+The same app, wrapped in Capacitor and signed with its own key. It is not a
+separate codebase: the web build is copied into the native project and the
+Android shell runs it.
+
+```
+capacitor.config.ts     the app id, the scheme and the edge-to-edge setting
+android/                the native project
+  app/build.gradle      the signing, which only applies when the keystore
+                        properties file is there
+  app/google-services.json  the Android half of the Firebase setup
+  keystore.properties   the keystore details. Not in git.
+  keystore/             the keystore itself. Not in git.
+  build-release.cmd     builds the bundle and the APK
+tools/make-android-icons.py  draws the launcher icon, the adaptive icon and
+                        the splash from the same artwork as the web icon
+store/play/             the Play listing, the screenshots and the steps
+```
+
+### Building it
+
+```bash
+android\build-release.cmd
+```
+
+That builds the web app, copies it into the native project and produces both
+the Play bundle and a signed APK that can be installed by hand:
+
+```
+android\app\build\outputs\bundle\release\app-release.aab
+android\app\build\outputs\apk\release\app-release.apk
+```
+
+The keystore lives in `android/keystore/` and its details in
+`android/keystore.properties`. Both are left out of git. Without that file
+the release build still works, it just is not signed, which is the right
+answer for somebody who has not made a key yet.
+
+The signing certificate is what the Android API key is restricted to, so the
+two have to stay together:
+
+```
+SHA-1: 19:DF:6E:02:7A:94:92:4E:DF:FD:A9:27:B1:04:60:EB:E2:BB:77:63
+```
+
+### The API key
+
+The web key is restricted to the origins the web app is served from, so an
+Android app cannot use it. The Android app has its own key, restricted to the
+package name and to the certificate above:
+
+```
+AIzaSyBE1cAe-fIgLqV7GCTCxNvg_7BpvJubB3Q
+```
+
+A request from any other app, or from this app signed with any other
+certificate, is refused by Google before it reaches Firebase.
+
+### Running it on a phone or an emulator
+
+```bash
+adb start-server
+emulator -avd fpp35
+adb install -r android\app\build\outputs\apk\release\app-release.apk
+```
+
+The adb server has to be running before the emulator starts, or the device
+sits at `offline` and refuses to install anything.
+
+### Two things about the native app that are not obvious
+
+- **Android 15 draws the app edge to edge.** Capacitor is told to keep the
+  WebView clear of the status and navigation bars
+  (`adjustMarginsForEdgeToEdge`), and the theme is the dark one, so the bars
+  match the app instead of showing white behind the clock.
+- **There is no service worker in the native app.** The native shell already
+  carries the whole app, so it opens with no signal without one. A worker
+  left over from an earlier install is taken away on the next launch,
+  because a cached worker goes on serving the build it was installed with and
+  the app would never look like it had been updated.
 
 ## Running it
 
