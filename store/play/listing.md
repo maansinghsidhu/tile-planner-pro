@@ -13,7 +13,7 @@ folder are 1080x1920, which is the 9:16 phone format Play asks for.
 | Category | Tools or House & Home (Tools suits it best) |
 | Content rating | Everyone |
 | Ads | None |
-| In-app purchases | None |
+| In-app purchases | One: `studio_lifetime`, a one-time purchase. No subscription. |
 | Target audience | 13+ |
 | Contact email | *your address* |
 | Privacy policy URL | *your address* |
@@ -68,7 +68,10 @@ and your price book between devices.
 Every number the app gives shows where it came from, so you can see the
 difference between a quick division and a laid-out floor.
 
-Free to use.
+The calculator, the layout, the drawing, the printable sheet and the counting
+the phone does itself are free, and they stay free. The Studio, the render
+and the Advisor are one payment, and it is yours for good: there is no
+subscription and nothing to renew.
 ```
 
 ## Release notes
@@ -92,10 +95,12 @@ First release.
 2. **Data safety form.** Play asks what the app collects and what it shares.
    For this app: the account email address and the name you type are stored
    in Firebase, and the projects and price book you save are stored there too
-   if you are signed in. Nothing is shared with anybody else and nothing is
-   sold. Mark data as encrypted in transit (it is) and as deletable (the user
-   can delete their projects in the app, and the account can be deleted from
-   the Google account that holds it).
+   if you are signed in. The purchase is made through Google Play and is
+   handled by RevenueCat, which sees the purchase and the Firebase uid that
+   made it, and nothing else. Nothing is shared with anybody else for
+   advertising and nothing is sold. Mark data as encrypted in transit (it is)
+   and as deletable (the user can delete their projects in the app, and the
+   account can be deleted from the Google account that holds it).
 3. **Content rating questionnaire.** Nobody under 13 is targeted, there is no
    user interaction that needs a rating, and there are no ads.
 4. **App access.** All of it works without a sign in, so the credentials

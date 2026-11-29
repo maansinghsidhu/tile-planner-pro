@@ -242,10 +242,38 @@ in this category is free, and the ones with the best numbers are the ones
 people trust, so the formulas stay free and the paid part sells the things
 that are genuinely hard to copy.
 
-The store has not been chosen, so the purchase flow is built against a
-`BillingService` interface with a mock that **never grants the entitlement**,
-and `npm run check:release` fails the build if the mock is ever in the
-release.
+The store is **Google Play**, through [RevenueCat](https://www.revenuecat.com),
+which does the purchase flow and checks the receipt with Google. One payment,
+and it is yours for good: there is no subscription and nothing to renew.
+
+The purchase **follows the account**. The Firebase uid is the RevenueCat app
+user id, so the purchase is the same one on another phone, and the Studio page
+has an "I bought this already" button that finds it.
+
+**The app never grants the entitlement.** The purchase is made in the store,
+and then the server is told about it. The server asks Google whether the
+purchase was paid for, and only then writes the entitlement through the
+Admin SDK. The rules refuse to let the client write the field, on update
+*and* on create.
+
+To set the store up:
+
+1. **The product.** In the Play Console, create the in-app product
+   `studio_lifetime` and **publish** it. A draft product cannot be bought and
+   `queryProductDetails` returns nothing for it.
+2. **The key.** Put the app's **public** key from the RevenueCat dashboard in
+   `VITE_REVENUECAT_API_KEY` in `.env`. It is a public key: it is in the app
+   by design, and it only lets the app ask the store what it costs. The
+   secret key stays on the server and `npm run check:release` fails the build
+   if it is ever in the app.
+3. **The entitlement.** In RevenueCat, attach `studio_lifetime` to an
+   entitlement called `studio`.
+4. **The service account.** Play Console → Users and permissions → Invite
+   users — `firebase-adminsdk-fbsvc@maani-apps.iam.gserviceaccount.com` with
+   **View financial data** and **Manage orders and subscriptions**. The
+   server needs it to check the purchase.
+5. **The product in the Play Console** and in RevenueCat have to be the same
+   product id.
 
 ## The difference this makes
 
