@@ -21,7 +21,7 @@ const { cert, getApps, initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
 
 /** The tenant that holds this app's accounts. */
-const TENANT_ID = process.env.FIREBASE_TENANT_ID ?? 'tile-planner-r1hsz'
+const TENANT_ID = process.env.APP_TENANT_ID ?? 'tile-planner-r1hsz'
 
 function loadCredentials() {
   const path = process.env.FIREBASE_ADMIN_KEY_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS

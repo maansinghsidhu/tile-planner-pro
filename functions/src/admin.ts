@@ -19,7 +19,7 @@ export const adminAuth = getAuth(app)
  * The project is shared with the other two apps, and each app has its own
  * tenant, so a user lookup has to say which pool it is looking in.
  */
-export const TENANT_ID = process.env.FIREBASE_TENANT_ID ?? 'tile-planner-r1hsz'
+export const TENANT_ID = process.env.APP_TENANT_ID ?? 'tile-planner-r1hsz'
 
 /** The Auth for this app's own users. */
 export const tenantAuth = adminAuth.tenantManager().authForTenant(TENANT_ID)
