@@ -2,6 +2,10 @@ rules_version = '2';
 
 // Tile Planner Pro - Firestore rules.
 //
+// These rules are for the `tile` database, which is this app's own store in
+// the shared project. The other two apps have their own databases with their
+// own rules, so nothing here governs their data.
+//
 // Everything a user owns lives under their own uid. A user can read and write
 // only their own documents. The Studio entitlement is never writable from the
 // client: it is set by a Cloud Function using the Admin SDK, which bypasses
@@ -11,7 +15,11 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isSignedIn() {
-      return request.auth != null;
+      // The account has to belong to this app's tenant. The project is shared
+      // with two other apps, each with its own pool of users, and only this
+      // app's users may use this app's data.
+      return request.auth != null
+             && request.auth.token.firebase.tenant == 'tile-planner-r1hsz';
     }
 
     function isOwner(uid) {

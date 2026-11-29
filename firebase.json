@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "app2-3b1ce",
+    "site": "tile-planner",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "cleanUrls": true,
@@ -29,18 +29,19 @@
       "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "Tile Planner",
-        "supportEmail": "support@app2-3b1ce.firebaseapp.com"
+        "supportEmail": "support@maani-apps.firebaseapp.com"
       }
     }
   },
   "firestore": {
+    "database": "tile",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
   "functions": [
     {
       "source": "functions",
-      "codebase": "default",
+      "codebase": "tile",
       "runtime": "nodejs22",
       "ignore": ["node_modules", ".git", "*.log"],
       "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]
