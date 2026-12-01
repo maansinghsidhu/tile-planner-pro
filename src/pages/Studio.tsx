@@ -30,7 +30,7 @@ import { buyStudio, connectStore, restoreStudio, studioProduct } from '@/lib/bil
  */
 export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, updateArea, updateTile, addTile } = useProject()
-  const { user, entitlement, refreshEntitlement } = useAuth()
+  const { user, entitlement, tierPreview, setTierPreview, refreshEntitlement } = useAuth()
 
   const [roomPhoto, setRoomPhoto] = useState<string>('')
   const [tilePhoto, setTilePhoto] = useState<string>('')
@@ -318,6 +318,16 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             Sign in first, so the purchase belongs to your account and follows you to
             another phone.
           </p>
+        )}
+        {tierPreview === 'free' && (
+          <button
+            type="button"
+            className="btn btn-primary mt-3 w-full"
+            data-testid="switch-pro-preview"
+            onClick={() => setTierPreview('pro')}
+          >
+            Test locally: Switch to Studio preview
+          </button>
         )}
         <button
           type="button"

@@ -1,7 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { GoogleAuth } from 'google-auth-library'
 import { setStudio } from './entitlement'
-import { adminDb } from './admin'
+import { TENANT_ID, adminDb } from './admin'
 
 /**
  * The purchase is checked here, and the entitlement is granted here.
@@ -76,6 +76,9 @@ async function verifyWithGoogle(purchase: Purchase): Promise<boolean> {
 export const tileVerifyPurchase = onCall(async (request) => {
   if (!request.auth) {
     throw new HttpsError('unauthenticated', 'Sign in to buy the Studio.')
+  }
+  if (request.auth.token.firebase?.tenant !== TENANT_ID) {
+    throw new HttpsError('permission-denied', 'Account belongs to a different tenant.')
   }
 
   const purchase = request.data as Partial<Purchase> | undefined

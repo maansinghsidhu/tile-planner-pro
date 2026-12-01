@@ -85,6 +85,7 @@ export interface Entitlement {
   projectLimit: number
   syncAllowed: boolean
   cloudAI: boolean
+  render: boolean
 }
 
 /**
@@ -97,7 +98,14 @@ export async function entitlementFor(uid: string | undefined): Promise<Entitleme
   const mode = await getMode()
   const limits = limitsFor(mode)
   if (mode === 'all-free') {
-    return { mode, studio: true, projectLimit: limits.projectLimit, syncAllowed: true, cloudAI: true }
+    return {
+      mode,
+      studio: true,
+      projectLimit: limits.projectLimit,
+      syncAllowed: true,
+      cloudAI: true,
+      render: true,
+    }
   }
   if (!uid) {
     return {
@@ -106,14 +114,16 @@ export async function entitlementFor(uid: string | undefined): Promise<Entitleme
       projectLimit: limits.projectLimit,
       syncAllowed: false,
       cloudAI: false,
+      render: false,
     }
   }
   const studio = await mayUseCloudAI(uid)
   return {
     mode,
     studio,
-    projectLimit: limits.projectLimit,
-    syncAllowed: studio && limits.syncAllowed,
+    projectLimit: studio ? 100 : limits.projectLimit,
+    syncAllowed: studio || limits.syncAllowed,
     cloudAI: studio,
+    render: studio,
   }
 }

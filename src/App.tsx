@@ -91,7 +91,7 @@ const PAGE_TITLES: Record<Route, string> = {
 export default function App() {
   const [route, navigate] = useHashRoute()
   const { project, result, setUnits } = useProject()
-  const { user } = useAuth()
+  const { user, tierPreview } = useAuth()
   const [showResults, setShowResults] = useState(false)
   const [shownRoute, setShownRoute] = useState(route)
 
@@ -110,26 +110,26 @@ export default function App() {
   const tiles = result.totals.tiles
 
   return (
-    <div className="min-h-dvh bg-ink-950">
+    <div className="min-h-dvh">
       {/* header */}
-      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
+      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <button
             type="button"
             onClick={() => navigate('calculator')}
             className="flex shrink-0 items-center gap-2 text-left"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-clay-500 text-[#1c0f08]">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-clay-500 text-white shadow-xs">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8Z" />
               </svg>
             </span>
             <span className="leading-tight">
-              <span className="block whitespace-nowrap text-sm font-bold text-ink-100">
+              <span className="block whitespace-nowrap font-mono text-sm font-bold tracking-tight text-ink-100">
                 Tile Planner
               </span>
-              <span className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-clay-500 sm:block">
-                Pro
+              <span className="hidden whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-widest text-clay-400 sm:block">
+                Blueprint Pro
               </span>
             </span>
           </button>
@@ -154,8 +154,9 @@ export default function App() {
               ))}
             </div>
 
+            {tierPreview === 'free' && <Badge tone="neutral">Free preview</Badge>}
             {user && (
-              <Badge tone="neutral" className="max-w-28 sm:max-w-none">
+              <Badge tone="neutral" className="hidden max-w-28 sm:inline-flex sm:max-w-none">
                 <span className="min-w-0 truncate">{user.email}</span>
               </Badge>
             )}
@@ -219,7 +220,7 @@ export default function App() {
       </main>
 
       {/* mobile bottom nav */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="grid grid-cols-5">
           {TABS.filter((t) => (MOBILE_TABS as readonly string[]).includes(t.route)).map((t) => {
             const active = route === t.route

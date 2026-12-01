@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { formatInches, formatLength } from '@/engine'
 import { useProject } from '@/state/ProjectContext'
+import { useAuth } from '@/auth/AuthContext'
 import { preparePhoto } from '@/lib/photo'
 import { countTiles, type TileCount } from '@/lib/tileCount'
 import { confidencePercent, KNOWN_LENGTHS, lengthFromCount, sizeFromCount } from '@/lib/scale'
@@ -19,6 +20,7 @@ import { Badge, Callout, Card, NumberField, SelectField } from '@/components/ui'
  */
 export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, updateArea, updateTile } = useProject()
+  const { entitlement, tierPreview, setTierPreview } = useAuth()
 
   const [photo, setPhoto] = useState('')
   const [busy, setBusy] = useState('')
@@ -290,12 +292,29 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           The AI reads the whole picture, so it can find the room's edges and the openings in
           it. It costs a model call and it needs the same known length.
         </p>
+        {!entitlement.cloudAI && (
+          <div className="mt-3 space-y-2">
+            <Callout tone="info" title="Cloud AI is for subscribers">
+              On-device joint counting above stays free and offline. Cloud AI room measurement and
+              tile identification require Studio.
+            </Callout>
+            {tierPreview === 'free' && (
+              <button
+                type="button"
+                className="btn btn-primary w-full"
+                onClick={() => setTierPreview('pro')}
+              >
+                Test locally: Switch to Studio preview
+              </button>
+            )}
+          </div>
+        )}
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
             className="btn btn-ghost"
             onClick={askTheAi}
-            disabled={busy !== '' || !photo}
+            disabled={!entitlement.cloudAI || busy !== '' || !photo}
             data-testid="measure-with-ai"
           >
             Measure the room
@@ -304,7 +323,7 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             type="button"
             className="btn btn-ghost"
             onClick={identifyTheTile}
-            disabled={busy !== '' || !photo}
+            disabled={!entitlement.cloudAI || busy !== '' || !photo}
             data-testid="identify-with-ai"
           >
             Identify the tile

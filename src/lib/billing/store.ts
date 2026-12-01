@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import {
   Purchases,
   LOG_LEVEL,
@@ -49,7 +50,7 @@ function apiKey(): string {
  * The browser has no store, so the purchase flow is only on the phone.
  */
 function isNative(): boolean {
-  return import.meta.env.VITE_CAPACITOR_NATIVE === 'true'
+  return Capacitor.isNativePlatform()
 }
 
 /** What a purchase looks like to the rest of the app. */
@@ -125,7 +126,7 @@ export const storeBilling: BillingService = {
     } catch (e) {
       // The user closed the sheet. That is not an error to shout about.
       if (isUserCancelled(e)) {
-        throw new Error('The purchase was cancelled.')
+        throw new Error('The purchase was cancelled.', { cause: e })
       }
       throw e
     }

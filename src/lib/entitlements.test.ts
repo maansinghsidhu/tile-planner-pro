@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { entitlementsFrom, FREE_ENTITLEMENTS } from './entitlements'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  FREE_ENTITLEMENTS,
+  TIER_PREVIEW_STORAGE_KEY,
+  applyTierPreview,
+  entitlementsFrom,
+  readStoredTierPreview,
+  writeStoredTierPreview,
+} from './entitlements'
 
 describe('reading what the server said', () => {
   it('takes a good answer as it is', () => {
@@ -13,6 +20,7 @@ describe('reading what the server said', () => {
     })
     expect(entitlement.mode).toBe('subscribers')
     expect(entitlement.cloudAI).toBe(true)
+    expect(entitlement.render).toBe(true)
     expect(entitlement.projectLimit).toBe(3)
     expect(entitlement.syncAllowed).toBe(true)
   })
@@ -47,5 +55,64 @@ describe('the free answer', () => {
     expect(FREE_ENTITLEMENTS.cloudAI).toBe(true)
     expect(FREE_ENTITLEMENTS.render).toBe(true)
     expect(FREE_ENTITLEMENTS.projectLimit).toBeGreaterThan(0)
+  })
+})
+
+describe('local tier preview', () => {
+  const store = new Map<string, string>()
+
+  beforeEach(() => {
+    store.clear()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v)
+      },
+      removeItem: (k: string) => {
+        store.delete(k)
+      },
+    })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('defaults to live server entitlements', () => {
+    expect(readStoredTierPreview()).toBe('live')
+    expect(applyTierPreview(FREE_ENTITLEMENTS, 'live')).toBe(FREE_ENTITLEMENTS)
+  })
+
+  it('locks AI, render, sync, and limits to 3 projects in free preview', () => {
+    const free = applyTierPreview(FREE_ENTITLEMENTS, 'free')
+    expect(free).toEqual({
+      mode: 'subscribers',
+      cloudAI: false,
+      render: false,
+      studio: false,
+      projectLimit: 3,
+      syncAllowed: false,
+    })
+  })
+
+  it('unlocks Studio, render, sync, and 100 projects in pro preview', () => {
+    const lockedServer = applyTierPreview(FREE_ENTITLEMENTS, 'free')
+    const pro = applyTierPreview(lockedServer, 'pro')
+    expect(pro).toEqual({
+      mode: 'subscribers',
+      cloudAI: true,
+      render: true,
+      studio: true,
+      projectLimit: 100,
+      syncAllowed: true,
+    })
+  })
+
+  it('persists and restores preview selection', () => {
+    writeStoredTierPreview('free')
+    expect(store.get(TIER_PREVIEW_STORAGE_KEY)).toBe('free')
+    expect(readStoredTierPreview()).toBe('free')
+    writeStoredTierPreview('live')
+    expect(readStoredTierPreview()).toBe('live')
   })
 })

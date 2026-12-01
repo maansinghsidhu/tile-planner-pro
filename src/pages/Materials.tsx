@@ -1,9 +1,31 @@
-import { formatArea, formatLength, formatMass, type AreaResult } from '@/engine'
+import {
+  formatArea,
+  formatLength,
+  formatMass,
+  type AreaResult,
+  type TrowelSize,
+  type Underlayment,
+} from '@/engine'
 import { useProject } from '@/state/ProjectContext'
 import { priceFor, priceIdForMaterial } from '@/data/prices'
 import { downloadBlob, downloadText, fileNameFor } from '@/lib/download'
 import { PriceBookCard } from '@/components/PriceBookCard'
-import { Card, Callout, StatTile } from '@/components/ui'
+import { Card, Callout, SelectField, StatTile, Toggle } from '@/components/ui'
+
+const TROWEL_OPTIONS: { value: TrowelSize; label: string }[] = [
+  { value: '1/4x1/4', label: '1/4" x 1/4" notch (small tile)' },
+  { value: '1/4x3/8', label: '1/4" x 3/8" notch (medium tile)' },
+  { value: '1/2x1/2', label: '1/2" x 1/2" notch (large format)' },
+  { value: '3/4x9/16', label: '3/4" x 9/16" U-notch (extra deep)' },
+]
+
+const UNDERLAYMENT_OPTIONS: { value: Underlayment; label: string }[] = [
+  { value: 'none', label: 'None (straight onto concrete)' },
+  { value: 'cement-board', label: 'Cement backer board' },
+  { value: 'levelling', label: 'Self-levelling compound' },
+  { value: 'membrane', label: 'Uncoupling membrane' },
+  { value: 'plywood', label: 'Plywood subfloor' },
+]
 
 /**
  * The numbers, and the materials.
@@ -13,7 +35,7 @@ import { Card, Callout, StatTile } from '@/components/ui'
  * between this app and every other one.
  */
 export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void }) {
-  const { project, result } = useProject()
+  const { project, result, setMaterials } = useProject()
   const totals = result.totals
   const units = project.units
 
@@ -126,6 +148,41 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
         <AreaBreakdown key={area.areaId} area={area} units={units} />
       ))}
 
+      <Card title="How it is laid">
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <SelectField
+              id="materials-trowel"
+              label="Notched trowel"
+              value={project.materials.trowel}
+              onChange={(trowel) => setMaterials({ trowel })}
+              options={TROWEL_OPTIONS}
+              hint="Sets how much thinset mortar each bag covers."
+            />
+            <SelectField
+              id="materials-underlayment"
+              label="Underlayment"
+              value={project.materials.underlayment}
+              onChange={(underlayment) => setMaterials({ underlayment })}
+              options={UNDERLAYMENT_OPTIONS}
+              hint="What goes under floor and shower tiles."
+            />
+          </div>
+          <Toggle
+            label="Waterproofing membrane"
+            checked={project.materials.waterproof}
+            onChange={(waterproof) => setMaterials({ waterproof })}
+            hint="For showers and wet rooms. Counts membrane and kits across wet floors."
+          />
+          <Toggle
+            label="Edge trim or bullnose"
+            checked={project.materials.edgeTrim}
+            onChange={(edgeTrim) => setMaterials({ edgeTrim })}
+            hint="Counts trim pieces along the exposed edges of every tiled surface."
+          />
+        </div>
+      </Card>
+
       <Card title="What the whole job needs">
         <div className="space-y-2 text-sm">
           <MaterialLine
@@ -153,21 +210,41 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
           {totals.underlaymentSheets > 0 && (
             <MaterialLine
               label="Underlayment"
-              priceId="underlayment.cementboard"
+              priceId={
+                project.materials.underlayment === 'cement-board'
+                  ? 'underlayment.cementboard'
+                  : undefined
+              }
               qtyText={`${totals.underlaymentSheets} sheets, ${formatArea(
                 totals.underlaymentSqm,
                 units,
               )}`}
             />
           )}
+          {project.materials.underlayment === 'membrane' && totals.underlaymentSqm > 0 && (
+            <MaterialLine
+              label="Underlayment"
+              qtyText={`${formatArea(totals.underlaymentSqm, units)} of uncoupling membrane`}
+            />
+          )}
+          {totals.levellingBags > 0 && (
+            <MaterialLine
+              label="Levelling compound"
+              priceId="underlayment.levelling"
+              qtyText={`${totals.levellingBags} bags of 25 kg`}
+            />
+          )}
           {totals.waterproofSqm > 0 && (
             <MaterialLine
               label="Waterproofing"
               priceId="waterproofing.membrane"
-              qtyText={`${formatArea(totals.waterproofSqm, units)} of membrane`}
+              qtyText={`${totals.waterproofKits} kit${totals.waterproofKits === 1 ? '' : 's'}, ${formatArea(
+                totals.waterproofSqm,
+                units,
+              )} of membrane`}
             />
           )}
-          {totals.trimPieces > 0 && (
+          {project.materials.edgeTrim && totals.trimPieces > 0 && (
             <MaterialLine
               label="Trim"
               priceId="trim.bullnose"
@@ -263,12 +340,12 @@ function MaterialLine({
   priceText,
 }: {
   label: string
-  priceId: string
+  priceId?: string
   qtyText: string
   /** The price to show instead of the price book's entry for this line. */
   priceText?: string
 }) {
-  const price = priceFor(priceId)
+  const price = priceId ? priceFor(priceId) : undefined
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-ink-800/70 pb-2">
       <span className="text-ink-100">{label}</span>

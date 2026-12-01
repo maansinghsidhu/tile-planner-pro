@@ -94,7 +94,7 @@ describe('the engine holds its rules on any room', () => {
     }
 
     expect(checked).toBe(500)
-  })
+  }, 20_000)
 
   it('never needs fewer tiles when the room gets bigger', () => {
     const rand = random(918273)

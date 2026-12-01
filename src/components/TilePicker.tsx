@@ -39,11 +39,10 @@ export function TilePicker({
   const addCustom = () => {
     const newTile: TileSpec = {
       id: `tile-custom-${Date.now().toString(36)}`,
-      name: `${formatInches(customLength, units, { withUnit: false })}" x ${formatInches(
-        customWidth,
-        units,
-        { withUnit: false },
-      )}"`,
+      name:
+        units === 'metric'
+          ? `${formatInches(customLength, units, { withUnit: false })} x ${formatInches(customWidth, units)}`
+          : `${formatInches(customLength, units)} x ${formatInches(customWidth, units)}`,
       lengthMm: customLength,
       widthMm: customWidth,
       thicknessMm: 9.5,
@@ -214,6 +213,7 @@ export function TilePicker({
               onChange={(mm) => onChangeTile(tile.id, { groutWidthMm: mm })}
               units={units}
               step={units === 'metric' ? 0.5 : 0.0625}
+              min={0}
               id={`grout-width-${tile.id}`}
             />
             <Labeled label="Grout colour">

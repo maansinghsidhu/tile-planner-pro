@@ -1,6 +1,6 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { setGlobalOptions } from 'firebase-functions/v2'
-import { PROJECT_ID } from './admin'
+import { PROJECT_ID, TENANT_ID } from './admin'
 import { measureRoom } from './measure'
 import { identifyTile } from './identify'
 import { designStudio } from './design'
@@ -61,8 +61,12 @@ function budgetError(reason: string | undefined, what: string): HttpsError {
  * is not entitled costs nothing and does not use up the day's allowance
  * either. In the free mode it never says no.
  */
-async function requireCloudAI(request: { auth?: { uid: string } | null }): Promise<void> {
-  const allowed = await mayUseCloudAI(request.auth?.uid)
+async function requireCloudAI(request: {
+  auth?: { uid: string; token?: { firebase?: { tenant?: string } } } | null
+}): Promise<void> {
+  const tenant = request.auth?.token?.firebase?.tenant
+  const uid = request.auth && (!tenant || tenant === TENANT_ID) ? request.auth.uid : undefined
+  const allowed = await mayUseCloudAI(uid)
   if (allowed) return
   throw new HttpsError(
     'permission-denied',
@@ -99,6 +103,10 @@ export const tileHealth = onCall(async () => {
  * not need an account.
  */
 export const tileGetEntitlement = onCall(async (request) => {
+  const tenant = request.auth?.token?.firebase?.tenant
+  if (request.auth && tenant && tenant !== TENANT_ID) {
+    throw new HttpsError('permission-denied', 'Account belongs to a different tenant.')
+  }
   const entitlement = await entitlementFor(request.auth?.uid)
   return entitlement
 })

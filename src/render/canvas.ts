@@ -48,10 +48,10 @@ export interface RenderOptions {
 }
 
 const DEFAULTS: Required<RenderOptions> = {
-  accent: '#e39b3d',
+  accent: '#2563eb',
   paper: '#f7f5f0',
-  ink: '#1d222b',
-  muted: '#6b7280',
+  ink: '#0f172a',
+  muted: '#475569',
   annotations: true,
   scale: 0,
   margin: 28,

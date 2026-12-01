@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '@/auth/AuthContext'
-import { Callout, Card, SegmentedControl } from '@/components/ui'
+import { Badge, Callout, Card, SegmentedControl } from '@/components/ui'
 
 /**
  * The account.
@@ -9,8 +9,21 @@ import { Callout, Card, SegmentedControl } from '@/components/ui'
  * about the counting needs an account, so nothing asks for one.
  */
 export function AccountPage() {
-  const { user, loading, displayName, email, signIn, signUp, signInWithGoogle, signOut, resetPassword } =
-    useAuth()
+  const {
+    user,
+    loading,
+    displayName,
+    email,
+    entitlement,
+    tierPreview,
+    setTierPreview,
+    signIn,
+    signUp,
+    signInWithGoogle,
+    signOut,
+    resetPassword,
+    deleteAccount,
+  } = useAuth()
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [name, setName] = useState('')
   const [emailBox, setEmailBox] = useState('')
@@ -18,12 +31,65 @@ export function AccountPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true)
+    setError('')
+    setNotice('')
+    try {
+      await deleteAccount()
+      setConfirmDelete(false)
+      setNotice('Your account and synced cloud data have been deleted.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete the account.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const tierPreviewCard = (
+    <Card
+      title="Tier preview (local testing)"
+      action={
+        <Badge tone={entitlement.cloudAI ? 'good' : 'neutral'}>
+          {tierPreview === 'live'
+            ? 'Live server'
+            : tierPreview === 'pro'
+              ? 'Studio preview'
+              : 'Free preview'}
+        </Badge>
+      }
+    >
+      <div className="space-y-3">
+        <p className="text-xs leading-relaxed text-ink-300">
+          Test Free (3 local projects, no Cloud AI/sync) vs Studio Pro locally without Play Console
+          or RevenueCat. Core layout, cuts, materials, PDF sheet, and on-device tile counting stay
+          free in every mode.
+        </p>
+        <SegmentedControl
+          label="Active tier"
+          value={tierPreview}
+          onChange={setTierPreview}
+          options={[
+            { value: 'live', label: 'Live server' },
+            { value: 'free', label: 'Free (3 max)' },
+            { value: 'pro', label: 'Studio Pro' },
+          ]}
+        />
+      </div>
+    </Card>
+  )
 
   if (loading) {
     return (
-      <Card title="Account">
-        <p className="text-sm text-ink-300">Loading...</p>
-      </Card>
+      <div className="space-y-3">
+        <Card title="Account">
+          <p className="text-sm text-ink-300">Loading...</p>
+        </Card>
+        {tierPreviewCard}
+      </div>
     )
   }
 
@@ -41,9 +107,62 @@ export function AccountPage() {
               <dd className="text-ink-100">{email}</dd>
             </div>
           </dl>
-          <button type="button" className="btn btn-ghost mt-4 w-full" onClick={() => void signOut()}>
-            Sign out
-          </button>
+          <div className="mt-4 flex flex-col gap-2">
+            <button type="button" className="btn btn-ghost w-full" onClick={() => void signOut()}>
+              Sign out
+            </button>
+            {!confirmDelete ? (
+              <button
+                type="button"
+                className="btn btn-ghost w-full text-alert-400"
+                data-testid="delete-account-start"
+                onClick={() => {
+                  setError('')
+                  setConfirmDelete(true)
+                }}
+              >
+                Delete account
+              </button>
+            ) : (
+              <div className="space-y-2 rounded-xl border border-alert-600/40 bg-alert-600/10 p-3">
+                <p className="text-xs leading-relaxed text-ink-200">
+                  Delete your account and all synced cloud projects and price book overrides? Local
+                  projects on this device stay untouched.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-ghost flex-1 text-alert-400"
+                    data-testid="delete-account-confirm"
+                    disabled={deleting}
+                    onClick={() => void handleDeleteAccount()}
+                  >
+                    {deleting ? 'Deleting...' : 'Yes, delete'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost flex-1"
+                    disabled={deleting}
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+          {error && (
+            <div className="mt-3">
+              <Callout tone="error">
+                <span data-testid="account-error">{error}</span>
+              </Callout>
+            </div>
+          )}
+          {notice && (
+            <div className="mt-3">
+              <Callout tone="good">{notice}</Callout>
+            </div>
+          )}
         </Card>
 
         <Card title="What the account is for">
@@ -63,6 +182,8 @@ export function AccountPage() {
             Your saved projects
           </button>
         </Card>
+
+        {tierPreviewCard}
       </div>
     )
   }
@@ -104,54 +225,55 @@ export function AccountPage() {
   }
 
   return (
-    <Card title="Sign in">
-      <SegmentedControl
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: 'signin', label: 'Sign in' },
-          { value: 'signup', label: 'Create account' },
-        ]}
-      />
+    <div className="space-y-3">
+      <Card title="Sign in">
+        <SegmentedControl
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'signin', label: 'Sign in' },
+            { value: 'signup', label: 'Create account' },
+          ]}
+        />
 
-      <form onSubmit={submit} className="mt-4 space-y-3">
-        {mode === 'signup' && (
+        <form onSubmit={submit} className="mt-4 space-y-3">
+          {mode === 'signup' && (
+            <label className="block">
+              <span className="label">Name</span>
+              <input
+                className="field"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+          )}
+
           <label className="block">
-            <span className="label">Name</span>
+            <span className="label">Email</span>
             <input
               className="field"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              type="email"
+              autoComplete="email"
+              required
+              value={emailBox}
+              onChange={(e) => setEmailBox(e.target.value)}
             />
           </label>
-        )}
 
-        <label className="block">
-          <span className="label">Email</span>
-          <input
-            className="field"
-            type="email"
-            autoComplete="email"
-            required
-            value={emailBox}
-            onChange={(e) => setEmailBox(e.target.value)}
-          />
-        </label>
-
-        <label className="block">
-          <span className="label">Password</span>
-          <input
-            className="field"
-            type="password"
-            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
+          <label className="block">
+            <span className="label">Password</span>
+            <input
+              className="field"
+              type="password"
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
           <button
             type="submit"
@@ -161,81 +283,86 @@ export function AccountPage() {
           >
             {busy ? 'Working...' : mode === 'signup' ? 'Create the account' : 'Sign in'}
           </button>
-      </form>
+        </form>
 
-      <div className="my-4 flex items-center gap-3">
-        <div className="h-px flex-1 border-t border-ink-800" />
-        <span className="text-xs text-ink-400">or</span>
-        <div className="h-px flex-1 border-t border-ink-800" />
-      </div>
+        <div className="my-4 flex items-center gap-3">
+          <div className="h-px flex-1 border-t border-ink-800" />
+          <span className="text-xs text-ink-400">or</span>
+          <div className="h-px flex-1 border-t border-ink-800" />
+        </div>
 
-      <button
-        type="button"
-        className="btn btn-ghost w-full"
-        onClick={() => {
-          setError('')
-          void signInWithGoogle().catch(() => setError('Google sign in did not finish.'))
-        }}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="#4285F4"
-            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.08-1.92 3.27-4.74 3.27-8.09Z"
-          />
-          <path
-            fill="#34A853"
-            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
-          />
-          <path
-            fill="#FBBC05"
-            d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9l3.66-2.84Z"
-          />
-          <path
-            fill="#EA4335"
-            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
-          />
-        </svg>
-        Continue with Google
-      </button>
+        <button
+          type="button"
+          className="btn btn-ghost w-full"
+          onClick={() => {
+            setError('')
+            void signInWithGoogle().catch((e) =>
+              setError(e instanceof Error ? e.message : 'Google sign in did not finish.'),
+            )
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.08-1.92 3.27-4.74 3.27-8.09Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9l3.66-2.84Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
+            />
+          </svg>
+          Continue with Google
+        </button>
 
-      {error && (
-        <div className="mt-3">
-          <Callout tone="error" data-testid="account-error">
-            {error}
+        {error && (
+          <div className="mt-3">
+            <Callout tone="error">
+              <span data-testid="account-error">{error}</span>
+            </Callout>
+          </div>
+        )}
+        {notice && (
+          <div className="mt-3">
+            <Callout tone="good">{notice}</Callout>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="mt-4 w-full text-xs text-ink-400 underline hover:text-ink-300"
+          onClick={() => void sendReset()}
+        >
+          Forgot your password?
+        </button>
+
+        <div className="mt-4">
+          <Callout tone="info">
+            An account syncs your projects and your price book. Nothing else needs one.
           </Callout>
         </div>
-      )}
-      {notice && (
-        <div className="mt-3">
-          <Callout tone="good">{notice}</Callout>
-        </div>
-      )}
 
-      <button
-        type="button"
-        className="mt-4 w-full text-xs text-ink-400 underline hover:text-ink-300"
-        onClick={() => void sendReset()}
-      >
-        Forgot your password?
-      </button>
+        <button
+          type="button"
+          className="btn btn-ghost mt-4 w-full"
+          onClick={() => {
+            window.location.hash = '#/projects'
+          }}
+          data-testid="go-to-projects"
+        >
+          Your saved projects
+        </button>
+      </Card>
 
-      <div className="mt-4">
-        <Callout tone="info">
-          An account syncs your projects and your price book. Nothing else needs one.
-        </Callout>
-      </div>
-
-      <button
-        type="button"
-        className="btn btn-ghost mt-4 w-full"
-        onClick={() => {
-          window.location.hash = '#/projects'
-        }}
-        data-testid="go-to-projects"
-      >
-        Your saved projects
-      </button>
-    </Card>
+      {tierPreviewCard}
+    </div>
   )
 }
 

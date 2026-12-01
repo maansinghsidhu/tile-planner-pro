@@ -1,5 +1,9 @@
 import { useId, type ReactNode } from 'react'
-import { toCanonicalMm, type UnitSystem } from '@/engine'
+import { ftToMm, inToMm, mmToFt, mmToIn, mmToM, toCanonicalMm, type UnitSystem } from '@/engine'
+
+function roundDisplay(value: number): number {
+  return Math.round(value * 10000) / 10000
+}
 
 /**
  * The kit.
@@ -176,17 +180,17 @@ export function LengthField({
   id?: string
 }) {
   const metric = units === 'metric'
-  const display = metric ? canonicalMm / 1000 : canonicalMm / 25.4
+  const display = roundDisplay(metric ? mmToM(canonicalMm) : mmToFt(canonicalMm))
   const unit = metric ? 'm' : 'ft'
   return (
     <NumberField
       id={id}
       label={label}
       value={display}
-      onChange={(v) => onChange(toCanonicalMm(v, units))}
+      onChange={(v) => onChange(metric ? toCanonicalMm(v, 'metric') : ftToMm(v))}
       unit={unit}
       hint={hint}
-      min={min}
+      min={min ?? 0}
       max={max}
       step={step ?? (metric ? 0.1 : 0.5)}
       disabled={disabled}
@@ -224,16 +228,16 @@ export function SizeField({
   id?: string
 }) {
   const metric = units === 'metric'
-  const display = metric ? canonicalMm : canonicalMm / 25.4
+  const display = roundDisplay(metric ? canonicalMm : mmToIn(canonicalMm))
   return (
     <NumberField
       id={id}
       label={label}
       value={display}
-      onChange={(v) => onChange(metric ? v : v * 25.4)}
+      onChange={(v) => onChange(metric ? v : inToMm(v))}
       unit={metric ? 'mm' : '"'}
       hint={hint}
-      min={min}
+      min={min ?? 0}
       max={max}
       step={step ?? (metric ? 1 : 0.25)}
       disabled={disabled}
@@ -361,7 +365,7 @@ export function SegmentedControl<T extends string>({
                 size === 'sm' ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-sm'
               } ${
                 active
-                  ? 'bg-clay-500 text-[#1c0f08]'
+                  ? 'bg-clay-500 text-white'
                   : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100'
               }`}
             >
@@ -405,7 +409,7 @@ export function Toggle({
         }`}
       >
         <span
-          className={`absolute left-1 top-1 h-6 w-6 rounded-full bg-white transition-transform ${
+          className={`absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow-xs transition-transform ${
             checked ? 'translate-x-3' : 'translate-x-0'
           }`}
         />

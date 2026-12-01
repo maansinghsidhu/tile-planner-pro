@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         // draws its own plain window and the app's mark never appears while
         // the app loads.
         SplashScreen.installSplashScreen(this);
+        registerPlugin(GoogleSignInPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

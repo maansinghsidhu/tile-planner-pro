@@ -33,7 +33,7 @@ const STARTERS = [
 
 export function AdvisorPage() {
   const { project, result } = useProject()
-  const { entitlement } = useAuth()
+  const { entitlement, tierPreview, setTierPreview } = useAuth()
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -52,6 +52,16 @@ export function AdvisorPage() {
           The calculator, the drawing, the printable sheet and the counting the phone does
           itself are free, and they stay free.
         </Callout>
+        {tierPreview === 'free' && (
+          <button
+            type="button"
+            className="btn btn-primary mt-3 w-full"
+            data-testid="switch-pro-preview"
+            onClick={() => setTierPreview('pro')}
+          >
+            Test locally: Switch to Studio preview
+          </button>
+        )}
       </Card>
     )
   }

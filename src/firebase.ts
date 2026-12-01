@@ -59,12 +59,14 @@ export const app: FirebaseApp = initializeApp(firebaseConfig)
  * waiting until the user actually taps "Continue with Google".
  */
 const resolverClass = browserPopupRedirectResolver as unknown as {
-  prototype: Record<string, unknown>
+  prototype?: Record<string, unknown>
 }
-Object.defineProperty(resolverClass.prototype, '_shouldInitProactively', {
-  get: () => false,
-  configurable: true,
-})
+if (resolverClass?.prototype) {
+  Object.defineProperty(resolverClass.prototype, '_shouldInitProactively', {
+    get: () => false,
+    configurable: true,
+  })
+}
 
 export const auth: Auth = getAuth(app)
 

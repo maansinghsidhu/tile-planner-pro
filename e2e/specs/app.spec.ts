@@ -224,6 +224,34 @@ test.describe('the account', () => {
     await expect(page.getByLabel('Password')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
   })
+
+  test('can preview free vs studio pro locally without billing', async ({ page }) => {
+    await page.goto('/#/account')
+    await page.getByRole('radio', { name: 'Free (3 max)' }).click()
+    await expect(page.getByText('Free preview').first()).toBeVisible()
+
+    // Core calculator and on-device camera remain free, while Studio/Advisor show paywall.
+    await page.goto('/#/studio')
+    await expect(page.getByText('The Studio is for subscribers')).toBeVisible()
+    await page.goto('/#/advisor')
+    await expect(page.getByText('The advisor is for subscribers')).toBeVisible()
+    await page.goto('/#/camera')
+    await expect(page.getByTestId('measure-with-ai')).toBeDisabled()
+
+    // Projects enforce the 3-project free limit.
+    await page.goto('/#/projects')
+    for (let i = 1; i <= 3; i++) {
+      await page.getByLabel('Name').fill(`Free job ${i}`)
+      await page.getByTestId('save-project').click()
+    }
+    await expect(page.getByTestId('save-project')).toContainText('At the limit')
+
+    // Switching back to Studio Pro restores full access and 100-project limit.
+    await page.goto('/#/account')
+    await page.getByRole('radio', { name: 'Studio Pro' }).click()
+    await page.goto('/#/studio')
+    await expect(page.getByTestId('design-brief')).toBeVisible()
+  })
 })
 
 test.describe('navigation', () => {

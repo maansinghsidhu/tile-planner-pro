@@ -1,24 +1,26 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink-950: #0b0d10;
-  --color-ink-900: #11141a;
-  --color-ink-850: #161a21;
-  --color-ink-800: #1d222b;
-  --color-ink-700: #2a303b;
-  --color-ink-600: #3a424f;
-  --color-ink-400: #8b95a6;
-  --color-ink-300: #b3bcc9;
-  --color-ink-100: #e8ecf2;
+  --color-ink-950: #edf2f7;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #f8fafc;
+  --color-ink-800: #e2e8f0;
+  --color-ink-700: #cbd5e1;
+  --color-ink-600: #94a3b8;
+  --color-ink-500: #64748b;
+  --color-ink-400: #475569;
+  --color-ink-300: #334155;
+  --color-ink-200: #1e293b;
+  --color-ink-100: #0f172a;
 
-  --color-clay-400: #f0a07c;
-  --color-clay-500: #d96f4a;
-  --color-clay-600: #b8552f;
+  --color-clay-400: #1d4ed8;
+  --color-clay-500: #2563eb;
+  --color-clay-600: #1e40af;
 
-  --color-meadow-400: #4ade80;
+  --color-meadow-400: #15803d;
   --color-meadow-600: #16a34a;
 
-  --color-alert-400: #f87171;
+  --color-alert-400: #b91c1c;
   --color-alert-600: #dc2626;
 
   --font-sans:
@@ -28,7 +30,7 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
@@ -39,6 +41,10 @@
   body {
     margin: 0;
     background-color: var(--color-ink-950);
+    background-image:
+      linear-gradient(to right, rgb(148 163 184 / 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(148 163 184 / 0.1) 1px, transparent 1px);
+    background-size: 24px 24px;
     color: var(--color-ink-100);
     font-family: var(--font-sans);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
@@ -81,7 +87,8 @@
   .card {
     background-color: var(--color-ink-900);
     border: 1px solid var(--color-ink-800);
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
   }
 
   .field {
@@ -101,7 +108,7 @@
 
   .field:focus {
     border-color: var(--color-clay-500);
-    box-shadow: 0 0 0 3px rgb(217 111 74 / 0.18);
+    box-shadow: 0 0 0 3px rgb(37 99 235 / 0.16);
   }
 
   .field:disabled {
@@ -144,11 +151,11 @@
 
   .btn-primary {
     background-color: var(--color-clay-500);
-    color: #1c0f08;
+    color: #ffffff;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--color-clay-400);
+    background-color: var(--color-clay-600);
   }
 
   .btn-ghost {

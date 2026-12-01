@@ -266,7 +266,7 @@ export function affineFromTriangles(s: Point[], dest: Point[]): Affine {
   // second and the third onto the fourth.
   const a = (u1 * y2 - u2 * y1) / determinant
   const c = (x1 * u2 - x2 * u1) / determinant
-  const b = (u1 * x2 - u2 * x1) / determinant
+  const b = (v1 * y2 - v2 * y1) / determinant
   const d = (x1 * v2 - x2 * v1) / determinant
 
   return {

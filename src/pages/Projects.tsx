@@ -46,7 +46,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
     saveLocalProject(saved)
     setName('')
     setNotice(`Saved "${title}".`)
-    if (user) {
+    if (syncsToCloud && user) {
       try {
         await saveCloudProject(user.uid, saved)
       } catch {
@@ -129,7 +129,8 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
                 <p className="truncate text-sm font-medium text-ink-100">{p.name}</p>
                 <p className="text-xs text-ink-400 tnum">
                   {p.summary.tiles} tiles in {p.summary.boxes} boxes ·{' '}
-                  {formatArea(p.summary.areaSqm, project.units)} · {p.summary.pattern.replace('-', ' ')}
+                  {formatArea(p.summary.areaSqm, p.input?.units ?? project.units)} ·{' '}
+                  {p.summary.pattern.replace('-', ' ')}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">

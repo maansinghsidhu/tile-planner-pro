@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "lint": "eslint src",
+    "lint": "eslint src e2e",
     "e2e": "npm run build && playwright test",
     "e2e:shots": "playwright test --project=screenshots",
     "check:release": "node tools/check-release.mjs",

@@ -168,6 +168,43 @@ describe('the turn that goes with each piece of a picture', () => {
     expect(affine.e).toBeCloseTo(0, 9)
     expect(affine.f).toBeCloseTo(0, 9)
   })
+
+  it('maps a non-axis-aligned, rotated, scaled, and sheared triangle accurately', () => {
+    const source: Point[] = [
+      { x: 10, y: 20 },
+      { x: 45, y: 35 },
+      { x: 25, y: 75 },
+    ]
+    const destination: Point[] = [
+      { x: 100, y: 50 },
+      { x: 185, y: 120 },
+      { x: 60, y: 210 },
+    ]
+    const affine = affineFromTriangles(source, destination)
+    const at = (p: Point): Point => ({
+      x: affine.a * p.x + affine.c * p.y + affine.e,
+      y: affine.b * p.x + affine.d * p.y + affine.f,
+    })
+
+    for (let i = 0; i < 3; i++) {
+      const mapped = at(source[i])
+      expect(mapped.x).toBeCloseTo(destination[i].x, 9)
+      expect(mapped.y).toBeCloseTo(destination[i].y, 9)
+    }
+
+    // Barycentric preservation: the source centroid maps onto the destination centroid.
+    const srcCentroid: Point = {
+      x: (source[0].x + source[1].x + source[2].x) / 3,
+      y: (source[0].y + source[1].y + source[2].y) / 3,
+    }
+    const dstCentroid: Point = {
+      x: (destination[0].x + destination[1].x + destination[2].x) / 3,
+      y: (destination[0].y + destination[1].y + destination[2].y) / 3,
+    }
+    const mappedCentroid = at(srcCentroid)
+    expect(mappedCentroid.x).toBeCloseTo(dstCentroid.x, 9)
+    expect(mappedCentroid.y).toBeCloseTo(dstCentroid.y, 9)
+  })
 })
 
 describe('the cells of a grid', () => {
