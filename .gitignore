@@ -12,9 +12,16 @@ android/build/
 android/.gradle/
 android/local.properties
 android/app/src/main/assets/public/
+android/app/src/foss/assets/public/
+android/app/src/play/assets/public/
 android/app/src/main/assets/capacitor.config.json
 android/app/src/main/assets/capacitor.plugins.json
+android/app/src/foss/assets/capacitor.plugins.json
+android/app/src/play/assets/capacitor.plugins.json
+android/app/src/play/google-services.json
 android/app/src/main/res/xml/config.xml
+maestro-artifacts/
+graphify-out/
 
 # Signing material and secrets - never commit these
 android/keystore/

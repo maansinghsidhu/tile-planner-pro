@@ -30,7 +30,7 @@ import { buyStudio, connectStore, restoreStudio, studioProduct } from '@/lib/bil
  */
 export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, updateArea, updateTile, addTile } = useProject()
-  const { user, entitlement, tierPreview, setTierPreview, refreshEntitlement } = useAuth()
+  const { user, flavor, entitlement, refreshEntitlement } = useAuth()
 
   const [roomPhoto, setRoomPhoto] = useState<string>('')
   const [tilePhoto, setTilePhoto] = useState<string>('')
@@ -212,13 +212,14 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   const applyProposal = (proposal: DesignProposal) => {
     if (!area) return
-    const tileId = proposal.tileId
-    if (!project.tiles.some((t) => t.id === tileId)) {
-      // The proposal names a tile the job does not have yet, so it is added.
-      const preset = TILE_PRESETS.find((p) => p.id === tileId)
+    const existingTile = project.tiles.find((t) => t.id === proposal.tileId)
+    const targetTileId = existingTile ? existingTile.id : `tile-${proposal.tileId}`
+
+    if (!existingTile) {
+      const preset = TILE_PRESETS.find((p) => p.id === proposal.tileId)
       const tile = {
-        id: `tile-${tileId}`,
-        name: preset?.name ?? tileId,
+        id: targetTileId,
+        name: preset?.name ?? proposal.tileId,
         lengthMm: preset?.lengthMm ?? 304.8,
         widthMm: preset?.widthMm ?? 304.8,
         thicknessMm: preset?.thicknessMm ?? 9.5,
@@ -231,15 +232,14 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         groutWidthMm: proposal.groutWidthMm,
       }
       addTile(tile)
-    }
-    updateArea(area.id, { tileId, patternId: proposal.patternId as never })
-    const tile = project.tiles.find((t) => t.id === tileId)
-    if (tile) {
-      updateTile(tile.id, {
+    } else {
+      updateTile(existingTile.id, {
         groutColor: proposal.groutColor,
         groutWidthMm: proposal.groutWidthMm,
       })
     }
+
+    updateArea(area.id, { tileId: targetTileId, patternId: proposal.patternId as never })
     setNotice(`"${proposal.name}" is in the calculator. Check the numbers before you order.`)
     onNavigate('calculator')
   }
@@ -278,17 +278,35 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
     }
   }
 
+  if (flavor === 'foss') {
+    return (
+      <Card title="The Studio">
+        <Callout tone="info" title="Offline FOSS Edition">
+          Cloud AI design proposals and room photo rendering are excluded from the offline FOSS
+          edition. Use the on-device tile layout calculator, 3D room view, cut lists, and camera
+          grout-joint counter anytime without a network connection.
+        </Callout>
+        <button
+          type="button"
+          className="btn btn-primary mt-3 w-full"
+          onClick={() => onNavigate('calculator')}
+        >
+          Back to the calculator
+        </button>
+      </Card>
+    )
+  }
+
   if (!entitlement.cloudAI) {
     return (
       <Card title="The Studio">
         <Callout tone="info" title="The Studio is for subscribers">
-          The design studio, the photorealistic render and the advisor are for subscribers.
+          The design studio, the photorealistic render and the advisor are included in Studio Pro.
           The calculator, the drawing, the printable sheet and the counting the phone does
           itself are free, and they stay free.
         </Callout>
         <p className="mt-3 text-xs leading-relaxed text-ink-400">
-          One payment, and it is yours for good. There is no subscription and nothing to
-          renew.
+          Choose Monthly, Yearly, or a single Lifetime Studio unlock on Google Play.
         </p>
         {user ? (
           <>
@@ -310,25 +328,26 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               onClick={restore}
               disabled={busy === 'restore'}
             >
-              {busy === 'restore' ? 'Looking...' : 'I bought this already'}
+              {busy === 'restore' ? 'Looking...' : 'Restore purchases'}
             </button>
           </>
         ) : (
-          <p className="mt-3 text-xs leading-relaxed text-ink-400">
-            Sign in first, so the purchase belongs to your account and follows you to
-            another phone.
-          </p>
-        )}
-        {tierPreview === 'free' && (
           <button
             type="button"
-            className="btn btn-primary mt-3 w-full"
-            data-testid="switch-pro-preview"
-            onClick={() => setTierPreview('pro')}
+            className="btn btn-ghost mt-3 w-full"
+            onClick={() => onNavigate('login')}
           >
-            Test locally: Switch to Studio preview
+            Sign in to link purchases across devices
           </button>
         )}
+        <button
+          type="button"
+          className="btn btn-primary mt-3 w-full"
+          data-testid="view-studio-plans"
+          onClick={() => onNavigate('subscription')}
+        >
+          View Studio Pro plans
+        </button>
         <button
           type="button"
           className="btn btn-ghost mt-3 w-full"
@@ -375,7 +394,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             if (url) setRoomPhoto(url)
           }}
         />
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             className="btn btn-ghost"
@@ -477,7 +496,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             if (url) setTilePhoto(url)
           }}
         />
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"
             className="btn btn-ghost"
@@ -637,7 +656,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           The waterproofing and the underlayment are set on the materials screen, because they
           are a job rather than a room.
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
             className="btn btn-ghost"

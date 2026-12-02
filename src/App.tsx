@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { useHashRoute, type Route } from '@/lib/router'
 import { useProject } from '@/state/ProjectContext'
 import { useAuth } from '@/auth/AuthContext'
+import { usePreferences } from '@/state/PreferencesContext'
+import { triggerHaptic } from '@/lib/haptics'
 import { Badge } from '@/components/ui'
+import { ModalSheet } from '@/components/BrandHero'
 import { CalculatorPage } from '@/pages/Calculator'
 import { LayoutPage } from '@/pages/Layout'
 import { MaterialsPage } from '@/pages/Materials'
@@ -12,6 +15,8 @@ import { AdvisorPage } from '@/pages/Advisor'
 import { CameraPage } from '@/pages/Camera'
 import { ProjectsPage } from '@/pages/Projects'
 import { AccountPage } from '@/pages/Account'
+import { LoginPage } from '@/pages/Login'
+import { SubscriptionPage } from '@/pages/Subscription'
 
 const TABS: { route: Route; label: string; icon: string }[] = [
   {
@@ -56,48 +61,36 @@ const TABS: { route: Route; label: string; icon: string }[] = [
   },
   {
     route: 'account',
-    label: 'Account',
+    label: 'Settings',
     icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z',
   },
 ]
 
-/**
- * The screens on a phone.
- *
- * Seven buttons across a phone is not a navigation, so the phone gets five
- * and the rest are reached from inside them: the materials are the results
- * on the calculator, the what if is a button on the materials, the projects
- * are a button on the layout, and the advisor is a button on the studio.
- */
 const MOBILE_TABS = ['calculator', 'layout', 'camera', 'studio', 'account'] as const
 
-/**
- * The name of every screen, including the ones that are not tabs.
- *
- * A screen reader still needs to say where it is.
- */
 const PAGE_TITLES: Record<Route, string> = {
   calculator: 'Calculate',
   layout: 'Layout',
   materials: 'Materials',
   whatif: 'What if',
-  camera: 'The camera',
+  camera: 'Camera',
   studio: 'The Studio',
   advisor: 'The advisor',
   projects: 'Projects',
-  account: 'Account',
+  account: 'Settings',
+  login: 'Sign in',
+  subscription: 'Studio Pro Plan',
 }
 
 export default function App() {
   const [route, navigate] = useHashRoute()
   const { project, result, setUnits } = useProject()
-  const { user, tierPreview } = useAuth()
+  const { user, flavor, tierPreview } = useAuth()
+  const { hapticsEnabled } = usePreferences()
   const [showResults, setShowResults] = useState(false)
   const [shownRoute, setShownRoute] = useState(route)
+  const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | null>(null)
 
-  // Reset the mobile results panel when the route changes. Adjusting state
-  // during render is React's documented pattern for reacting to a change, and
-  // it avoids the extra render pass an effect would cost.
   if (route !== shownRoute) {
     setShownRoute(route)
     setShowResults(false)
@@ -108,18 +101,23 @@ export default function App() {
   }, [route])
 
   const tiles = result.totals.tiles
+  const visibleTabs = flavor === 'foss' ? TABS.filter((t) => t.route !== 'studio' && t.route !== 'advisor') : TABS
+  const visibleMobileTabs =
+    flavor === 'foss'
+      ? (['calculator', 'layout', 'camera', 'projects', 'account'] as const)
+      : MOBILE_TABS
 
   return (
     <div className="min-h-dvh">
       {/* header */}
       <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-3">
           <button
             type="button"
             onClick={() => navigate('calculator')}
-            className="flex shrink-0 items-center gap-2 text-left"
+            className="flex min-w-0 shrink-0 items-center gap-2 text-left"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-clay-500 text-white shadow-xs">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-clay-500 text-white shadow-xs">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8Z" />
               </svg>
@@ -140,7 +138,10 @@ export default function App() {
                 <button
                   key={u}
                   type="button"
-                  onClick={() => setUnits(u)}
+                  onClick={() => {
+                    triggerHaptic(hapticsEnabled)
+                    setUnits(u)
+                  }}
                   aria-pressed={project.units === u}
                   data-testid={u === 'imperial' ? 'unit-imperial' : 'unit-metric'}
                   className={`rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
@@ -154,59 +155,72 @@ export default function App() {
               ))}
             </div>
 
-            {tierPreview === 'free' && <Badge tone="neutral">Free preview</Badge>}
-            {user && (
-              <Badge tone="neutral" className="hidden max-w-28 sm:inline-flex sm:max-w-none">
-                <span className="min-w-0 truncate">{user.email}</span>
+            {flavor === 'play' && tierPreview === 'free' && (
+              <Badge tone="neutral" className="hidden sm:inline-flex">
+                Free preview
               </Badge>
+            )}
+            {user && (
+              <button
+                type="button"
+                onClick={() => navigate('account')}
+                className="hidden max-w-36 sm:inline-flex"
+              >
+                <Badge tone="good">
+                  <span className="min-w-0 truncate">{user.email}</span>
+                </Badge>
+              </button>
             )}
 
             {/* desktop nav */}
-            <nav className="hidden items-center gap-1 md:flex">
-              {TABS.map((t) => (
-                <button
-                  key={t.route}
-                  type="button"
-                  onClick={() => navigate(t.route)}
-                  aria-current={route === t.route ? 'page' : undefined}
-                  data-testid={`nav-${t.route}`}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                    route === t.route
-                      ? 'bg-ink-800 text-ink-100'
-                      : 'text-ink-400 hover:text-ink-200'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
+            <nav className="hidden flex-wrap items-center gap-1 md:flex">
+              {visibleTabs.map((t) => {
+                const isActive =
+                  route === t.route ||
+                  (t.route === 'account' && (route === 'login' || route === 'subscription'))
+                return (
+                  <button
+                    key={t.route}
+                    type="button"
+                    onClick={() => navigate(t.route)}
+                    aria-current={isActive ? 'page' : undefined}
+                    data-testid={`nav-${t.route}`}
+                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-ink-800 text-ink-100'
+                        : 'text-ink-400 hover:text-ink-200'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                )
+              })}
             </nav>
           </div>
         </div>
       </header>
 
       {/* content */}
-      <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:pb-12">
+      <main className="mx-auto max-w-6xl px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 md:pb-12">
         {route === 'calculator' && (
-          <>
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-              <div className="space-y-3">
-                <CalculatorPage onNavigate={(r: string) => navigate(r as Route)} />
-              </div>
-              <div className="space-y-3">
-                <button
-                  type="button"
-                  className="btn btn-primary no-print w-full lg:hidden"
-                  data-testid="toggle-results"
-                  onClick={() => setShowResults((v) => !v)}
-                >
-                  {showResults ? 'Hide results' : `Show results (${tiles} tiles)`}
-                </button>
-                <div className={showResults ? 'block' : 'hidden lg:block'}>
-                  <MaterialsPage onNavigate={(r: string) => navigate(r as Route)} />
-                </div>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+            <div className="space-y-3">
+              <CalculatorPage onNavigate={(r: string) => navigate(r as Route)} />
+            </div>
+            <div className="space-y-3">
+              <button
+                type="button"
+                className="btn btn-primary no-print w-full lg:hidden"
+                data-testid="toggle-results"
+                onClick={() => setShowResults((v) => !v)}
+              >
+                {showResults ? 'Hide results' : `Show results (${tiles} tiles)`}
+              </button>
+              <div className={showResults ? 'block' : 'hidden lg:block'}>
+                <MaterialsPage onNavigate={(r: string) => navigate(r as Route)} />
               </div>
             </div>
-          </>
+          </div>
         )}
 
         {route === 'layout' && <LayoutPage onNavigate={(r: string) => navigate(r as Route)} />}
@@ -214,16 +228,23 @@ export default function App() {
         {route === 'whatif' && <WhatIfPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'camera' && <CameraPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'studio' && <StudioPage onNavigate={(r: string) => navigate(r as Route)} />}
-        {route === 'advisor' && <AdvisorPage />}
+        {route === 'advisor' && <AdvisorPage onNavigate={(r: string) => navigate(r as Route)} />}
         {route === 'projects' && <ProjectsPage onNavigate={(r: string) => navigate(r as Route)} />}
-        {route === 'account' && <AccountPage />}
+        {route === 'account' && <AccountPage onNavigate={navigate} />}
+        {route === 'login' && <LoginPage onNavigate={navigate} />}
+        {route === 'subscription' && (
+          <SubscriptionPage onNavigate={navigate} onOpenLegal={(doc) => setLegalDoc(doc)} />
+        )}
       </main>
 
       {/* mobile bottom nav */}
       <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="grid grid-cols-5">
-          {TABS.filter((t) => (MOBILE_TABS as readonly string[]).includes(t.route)).map((t) => {
-            const active = route === t.route
+          {visibleMobileTabs.map((tabRoute) => {
+            const t = TABS.find((item) => item.route === tabRoute)!
+            const active =
+              route === t.route ||
+              (t.route === 'account' && (route === 'login' || route === 'subscription'))
             return (
               <button
                 key={t.route}
@@ -238,14 +259,50 @@ export default function App() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d={t.icon} />
                 </svg>
-                {t.label}
+                <span className="max-w-full truncate">{t.label}</span>
               </button>
             )
           })}
         </div>
       </nav>
 
-      {/* The name of the app, and the screen, for screen readers. */}
+      {/* Legal modal accessible from Subscription screen */}
+      <ModalSheet
+        open={legalDoc !== null}
+        title={legalDoc === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
+        onClose={() => setLegalDoc(null)}
+      >
+        {legalDoc === 'privacy' ? (
+          <div className="space-y-3 text-xs leading-relaxed text-ink-200">
+            <p>
+              <strong>Local-first calculator:</strong> All tile counts, layout plans, cut lists,
+              PDF sheets, and saved jobs work completely offline on your device.
+            </p>
+            <p>
+              <strong>Optional Cloud Sync:</strong> When you sign in, only your email, display
+              name, saved projects, and supplier price overrides are stored in an isolated Firebase
+              database dedicated solely to Tile Planner Pro.
+            </p>
+            <p>
+              <strong>Account deletion:</strong> Delete your account and cloud data anytime from{' '}
+              <strong>Settings → Account &amp; Cloud Sync → Delete account</strong>.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3 text-xs leading-relaxed text-ink-200">
+            <p>
+              <strong>Field estimating guide:</strong> Tile Planner Pro provides layout counts, cut
+              lists, mortar/grout quantities, and dated price guides. Always verify box counts,
+              dye lots, and supplier quotes before ordering.
+            </p>
+            <p>
+              <strong>Subscriptions:</strong> Plans renew via Google Play unless cancelled in Google
+              Play Subscriptions. Lifetime Studio is a single one-time purchase.
+            </p>
+          </div>
+        )}
+      </ModalSheet>
+
       <h1 className="sr-only">Tile Planner Pro</h1>
       <span className="sr-only">{PAGE_TITLES[route]}</span>
     </div>

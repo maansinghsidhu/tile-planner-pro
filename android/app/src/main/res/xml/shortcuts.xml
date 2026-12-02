@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_tile_calc"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_calc_short"
+        android:shortcutLongLabel="@string/shortcut_calc_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.tileplanner.pro"
+            android:targetClass="app.tileplanner.pro.MainActivity">
+            <extra android:name="tpp_route" android:value="calculator" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="view_layout"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_layout_short"
+        android:shortcutLongLabel="@string/shortcut_layout_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.tileplanner.pro"
+            android:targetClass="app.tileplanner.pro.MainActivity">
+            <extra android:name="tpp_route" android:value="layout" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="measure_camera"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_camera_short"
+        android:shortcutLongLabel="@string/shortcut_camera_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.tileplanner.pro"
+            android:targetClass="app.tileplanner.pro.MainActivity">
+            <extra android:name="tpp_route" android:value="camera" />
+        </intent>
+    </shortcut>
+</shortcuts>

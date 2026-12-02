@@ -20,7 +20,7 @@ import { Badge, Callout, Card, NumberField, SelectField } from '@/components/ui'
  */
 export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, updateArea, updateTile } = useProject()
-  const { entitlement, tierPreview, setTierPreview } = useAuth()
+  const { flavor, entitlement } = useAuth()
 
   const [photo, setPhoto] = useState('')
   const [busy, setBusy] = useState('')
@@ -236,7 +236,7 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               <span className="font-semibold text-ink-100">{Math.round(count.spacingPx)}</span>{' '}
               pixels apart.
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <NumberField
                 label={`How many tiles does the ${known.label.toLowerCase()} span?`}
                 value={tilesAcrossKnown}
@@ -284,64 +284,64 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         )}
       </Card>
 
-      <Card
-        title="Or ask the AI"
-        action={busy === 'ai' ? <Badge tone="neutral">working</Badge> : undefined}
-      >
-        <p className="text-xs leading-relaxed text-ink-400">
-          The AI reads the whole picture, so it can find the room's edges and the openings in
-          it. It costs a model call and it needs the same known length.
-        </p>
-        {!entitlement.cloudAI && (
-          <div className="mt-3 space-y-2">
-            <Callout tone="info" title="Cloud AI is for subscribers">
-              On-device joint counting above stays free and offline. Cloud AI room measurement and
-              tile identification require Studio.
-            </Callout>
-            {tierPreview === 'free' && (
+      {flavor === 'play' && (
+        <Card
+          title="Or ask the AI"
+          action={busy === 'ai' ? <Badge tone="neutral">working</Badge> : undefined}
+        >
+          <p className="text-xs leading-relaxed text-ink-400">
+            The AI reads the whole picture, so it can find the room's edges and the openings in
+            it. It costs a model call and it needs the same known length.
+          </p>
+          {!entitlement.cloudAI && (
+            <div className="mt-3 space-y-2">
+              <Callout tone="info" title="Cloud AI is for subscribers">
+                On-device joint counting above stays free and offline. Cloud AI room measurement
+                and tile identification require Studio Pro.
+              </Callout>
               <button
                 type="button"
                 className="btn btn-primary w-full"
-                onClick={() => setTierPreview('pro')}
+                onClick={() => onNavigate('subscription')}
               >
-                Test locally: Switch to Studio preview
+                View Studio Pro plans
               </button>
-            )}
-          </div>
-        )}
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={askTheAi}
-            disabled={!entitlement.cloudAI || busy !== '' || !photo}
-            data-testid="measure-with-ai"
-          >
-            Measure the room
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={identifyTheTile}
-            disabled={!entitlement.cloudAI || busy !== '' || !photo}
-            data-testid="identify-with-ai"
-          >
-            Identify the tile
-          </button>
-        </div>
-        {aiLengthMm > 0 && (
-          <div className="mt-3 space-y-1 text-sm">
-            <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Room length</span>
-              <span className="text-ink-100 tnum">{formatLength(aiLengthMm, project.units)}</span>
             </div>
-            <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Room width</span>
-              <span className="text-ink-100 tnum">{formatLength(aiWidthMm, project.units)}</span>
-            </div>
+          )}
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={askTheAi}
+              disabled={!entitlement.cloudAI || busy !== '' || !photo}
+              data-testid="measure-with-ai"
+            >
+              Measure the room
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={identifyTheTile}
+              disabled={!entitlement.cloudAI || busy !== '' || !photo}
+              data-testid="identify-with-ai"
+            >
+              Identify the tile
+            </button>
           </div>
-        )}
-      </Card>
+          {aiLengthMm > 0 && (
+            <div className="mt-3 space-y-1 text-sm">
+              <div className="flex justify-between border-b border-ink-800/70 py-1">
+                <span className="text-ink-400">Room length</span>
+                <span className="text-ink-100 tnum">{formatLength(aiLengthMm, project.units)}</span>
+              </div>
+              <div className="flex justify-between border-b border-ink-800/70 py-1">
+                <span className="text-ink-400">Room width</span>
+                <span className="text-ink-100 tnum">{formatLength(aiWidthMm, project.units)}</span>
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
 
       <Card title="What the app has now">
         <div className="space-y-1 text-sm">

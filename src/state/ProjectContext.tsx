@@ -63,6 +63,10 @@ export interface ProjectContextValue {
   resetAllOverrides: () => void
   /** The price to use for a price book entry: yours if you set one. */
   priceFor: (id: string) => { low: number; high: number }
+  /** Force an immediate two-way price book sync with the cloud. */
+  syncBookNow: () => Promise<void>
+  /** Reload price overrides after restoring a local JSON backup. */
+  reloadPriceBookFromStorage: () => void
 }
 
 const ProjectContext = createContext<ProjectContextValue | null>(null)
@@ -217,6 +221,25 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     applyOverrides({})
   }, [applyOverrides])
 
+  const reloadPriceBookFromStorage = useCallback(() => {
+    const local = loadLocalPriceBook()
+    overridesRef.current = local
+    setPriceOverrides(local)
+  }, [])
+
+  const syncBookNow = useCallback(async () => {
+    if (!uid || !syncEnabled) return
+    const cloud = await loadCloudPriceBook(uid)
+    const local = loadLocalPriceBook()
+    const merged = mergeOverrides(local, cloud)
+    overridesRef.current = merged
+    setPriceOverrides(merged)
+    saveLocalPriceBook(merged)
+    if (!sameOverrides(cloud, merged)) {
+      await saveCloudPriceBook(uid, merged)
+    }
+  }, [uid, syncEnabled])
+
   // Pull the cloud copy in when the account changes, and merge it with the
   // device copy so a price changed on either one survives.
   useEffect(() => {
@@ -294,6 +317,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     clearPriceOverride,
     resetAllOverrides,
     priceFor,
+    syncBookNow,
+    reloadPriceBookFromStorage,
   }
 
   return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>

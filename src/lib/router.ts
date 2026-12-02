@@ -10,6 +10,8 @@ export type Route =
   | 'advisor'
   | 'projects'
   | 'account'
+  | 'login'
+  | 'subscription'
 
 const ROUTES: Route[] = [
   'calculator',
@@ -21,6 +23,8 @@ const ROUTES: Route[] = [
   'advisor',
   'projects',
   'account',
+  'login',
+  'subscription',
 ]
 
 function parse(hash: string): Route {

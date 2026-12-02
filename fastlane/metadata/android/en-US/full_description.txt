@@ -1,0 +1,43 @@
+Stop guessing and stop wasting 10-15% of expensive tile on every remodel. Tile Planner Pro is the professional-grade drafting and estimation studio built specifically for homeowners, DIY renovators, flooring contractors, and interior designers who demand precision.
+
+Unlike naive area division that leaves you short on cuts or drowning in waste, Tile Planner Pro calculates true tile-by-tile layouts, accounts for grout joint spacing, maps exact edge boundaries, and optimizes offcuts so your project comes in on budget.
+
+KEY FEATURES:
+
+📐 TRUE TILE-BY-TILE LAYOUT & PATTERNS
+Go beyond simple square footage. Design with 6 professional layout patterns:
+- Stacked / Grid
+- Half Offset (Running Bond)
+- Third Offset
+- Quarter Offset
+- Herringbone (45° & 90°)
+- Diagonal (45° Diamond)
+Configure custom start points (Center, Corner, or Edge origin) to align feature walls and doorways perfectly.
+
+🏛️ MULTI-VIEW ROOM BLUEPRINTS
+Visualize your space before opening a single bag of mortar:
+- 2D Floor Plan layout grid with snap-to-grid dimensioning
+- Wall Elevation views for backsplashes, shower surrounds, and feature wainscoting
+- 3D Doorway & Fixture Preview to check sightlines and pattern flow
+- Comprehensive Cut-Tile Schedule with intelligent offcut reuse tracking
+
+💰 COMPLETE MATERIALS & BUDGET CALCULATOR
+Never make three trips to the home center mid-project. Compute exact quantities for:
+- Tile boxes and individual pieces (with custom waste percentage tuning)
+- Thinset mortar bags and proper trowel notch size recommendations
+- Grout calculator based on tile dimensions, thickness, and joint width
+- Underlayment rolls, waterproofing membranes, and decoupling mats
+- Edge trim (schluter/bullnose) lineal footage and transition strips
+- Customizable Supplier Price Book to compare local store quotes and lock in total budgets
+
+📄 PROFESSIONAL EXPORTS
+Generate clean, client-ready PDF layout sheets and CSV shopping lists. Email or print blueprints directly from your device.
+
+📷 ON-DEVICE CAMERA GROUT COUNTER
+Need to match an existing tile floor or estimate grout lines instantly? Use the offline AI-powered camera tool to inspect joint consistency and estimate spacing in seconds.
+
+☁️ OPTIONAL TILE STUDIO PRO (CLOUD SYNC & AI)
+Running a multi-room project or collaborating with clients? Optional cloud sync keeps your room designs updated across all your devices. Unlock AI Design Studio, Room Renderer, and AI Tile Advisor for instant style pairings.
+
+🔒 PRIVATE, OFFLINE-FIRST & TRANSPARENT
+Tile Planner Pro works 100% offline. No mandatory sign-up walls, no intrusive ads, and zero telemetry trackers. Your home project data belongs to you.

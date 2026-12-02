@@ -218,15 +218,20 @@ test.describe('the projects', () => {
 })
 
 test.describe('the account', () => {
-  test('shows the sign in form', async ({ page }) => {
+  test('shows the settings hub and opens sign in screen', async ({ page }) => {
     await page.goto('/#/account')
+    await page.getByTestId('open-login-screen').click()
+    await expect(page).toHaveURL(/#\/login/)
     await expect(page.getByLabel('Email')).toBeVisible()
     await expect(page.getByLabel('Password')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+    await page.getByTestId('continue-offline').click()
+    await expect(page).toHaveURL(/#\/calculator/)
   })
 
   test('can preview free vs studio pro locally without billing', async ({ page }) => {
     await page.goto('/#/account')
+    await page.getByTestId('developer-preview-toggle').click()
     await page.getByRole('radio', { name: 'Free (3 max)' }).click()
     await expect(page.getByText('Free preview').first()).toBeVisible()
 
@@ -248,6 +253,7 @@ test.describe('the account', () => {
 
     // Switching back to Studio Pro restores full access and 100-project limit.
     await page.goto('/#/account')
+    await page.getByTestId('developer-preview-toggle').click()
     await page.getByRole('radio', { name: 'Studio Pro' }).click()
     await page.goto('/#/studio')
     await expect(page.getByTestId('design-brief')).toBeVisible()

@@ -17,8 +17,8 @@
   --color-clay-500: #2563eb;
   --color-clay-600: #1e40af;
 
-  --color-meadow-400: #15803d;
-  --color-meadow-600: #16a34a;
+  --color-meadow-400: #166534;
+  --color-meadow-600: #15803d;
 
   --color-alert-400: #b91c1c;
   --color-alert-600: #dc2626;
@@ -29,8 +29,34 @@
 }
 
 @layer base {
-  :root {
+  :root,
+  html.light {
     color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-ink-950: #0b111c;
+    --color-ink-900: #111a2b;
+    --color-ink-850: #162136;
+    --color-ink-800: #1f2d47;
+    --color-ink-700: #2c3e5e;
+    --color-ink-600: #42587d;
+    --color-ink-500: #7a8fad;
+    --color-ink-400: #9fb0c7;
+    --color-ink-300: #cbd5e1;
+    --color-ink-200: #e2e8f0;
+    --color-ink-100: #f1f5f9;
+
+    --color-clay-400: #60a5fa;
+    --color-clay-500: #2563eb;
+    --color-clay-600: #1d4ed8;
+
+    --color-meadow-400: #4ade80;
+    --color-meadow-600: #16a34a;
+
+    --color-alert-400: #f87171;
+    --color-alert-600: #dc2626;
   }
 
   html {
@@ -50,6 +76,12 @@
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
     -webkit-font-smoothing: antialiased;
     overscroll-behavior-y: none;
+  }
+
+  html.dark body {
+    background-image:
+      linear-gradient(to right, rgb(59 130 246 / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(59 130 246 / 0.08) 1px, transparent 1px);
   }
 
   /* Tabular numbers everywhere so columns of figures line up. */
@@ -93,6 +125,7 @@
 
   .field {
     width: 100%;
+    min-height: 2.75rem;
     background-color: var(--color-ink-850);
     border: 1px solid var(--color-ink-700);
     border-radius: 0.625rem;
@@ -131,6 +164,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    min-height: 2.75rem;
     border-radius: 0.625rem;
     padding: 0.625rem 1rem;
     font-size: 0.875rem;

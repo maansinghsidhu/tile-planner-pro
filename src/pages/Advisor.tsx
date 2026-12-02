@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { formatInches } from '@/engine'
 import { useProject } from '@/state/ProjectContext'
 import { useAuth } from '@/auth/AuthContext'
 import {
@@ -31,9 +32,9 @@ const STARTERS = [
   'What should I ask the customer?',
 ]
 
-export function AdvisorPage() {
+export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }) {
   const { project, result } = useProject()
-  const { entitlement, tierPreview, setTierPreview } = useAuth()
+  const { flavor, entitlement } = useAuth()
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -45,6 +46,17 @@ export function AdvisorPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [turns])
 
+  if (flavor === 'foss') {
+    return (
+      <Card title="The advisor">
+        <Callout tone="info" title="Offline FOSS Edition">
+          Cloud AI advisor queries are excluded from the offline FOSS edition. All tile counts,
+          layout patterns, cut schedules, and materials work locally without a network connection.
+        </Callout>
+      </Card>
+    )
+  }
+
   if (!entitlement.cloudAI) {
     return (
       <Card title="The advisor">
@@ -52,16 +64,17 @@ export function AdvisorPage() {
           The calculator, the drawing, the printable sheet and the counting the phone does
           itself are free, and they stay free.
         </Callout>
-        {tierPreview === 'free' && (
-          <button
-            type="button"
-            className="btn btn-primary mt-3 w-full"
-            data-testid="switch-pro-preview"
-            onClick={() => setTierPreview('pro')}
-          >
-            Test locally: Switch to Studio preview
-          </button>
-        )}
+        <button
+          type="button"
+          className="btn btn-primary mt-3 w-full"
+          data-testid="view-advisor-plans"
+          onClick={() => {
+            if (onNavigate) onNavigate('subscription')
+            else window.location.hash = '#/subscription'
+          }}
+        >
+          View Studio Pro plans
+        </button>
       </Card>
     )
   }
@@ -199,7 +212,7 @@ export function AdvisorPage() {
                         <div className="flex justify-between gap-3">
                           <dt className="text-ink-400">Joint</dt>
                           <dd className="text-ink-100 tnum">
-                            {turn.answer.recommendedGroutWidthMm} mm
+                            {formatInches(turn.answer.recommendedGroutWidthMm, project.units)}
                           </dd>
                         </div>
                       )}
@@ -251,14 +264,14 @@ export function AdvisorPage() {
         )}
 
         <form
-          className="mt-3 flex gap-2"
+          className="mt-3 flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault()
             void send(text)
           }}
         >
           <input
-            className="field"
+            className="field min-w-0 flex-1"
             placeholder="Describe the room, or ask about the estimate."
             value={text}
             onChange={(e) => setText(e.target.value)}

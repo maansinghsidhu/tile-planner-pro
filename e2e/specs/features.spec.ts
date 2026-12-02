@@ -12,14 +12,11 @@ const E2E_EMAIL = process.env.E2E_EMAIL ?? 'e2e@tileplanner.app'
 const E2E_PASSWORD = process.env.E2E_PASSWORD ?? ''
 
 async function signIn(page: Page) {
-  await page.goto('/#/account')
+  await page.goto('/#/login')
   await page.getByLabel('Email').fill(E2E_EMAIL)
   await page.getByLabel('Password').fill(E2E_PASSWORD)
-  // The mode toggle is also called "Sign in", so the button has its own handle.
   await page.getByTestId('sign-in-submit').click()
-  // The first sign in after the account's password was changed is slow,
-  // because the sign in service is cold.
-  await expect(page.getByText('Your account')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('logout-start')).toBeVisible({ timeout: 30_000 })
 }
 
 test.beforeEach(async ({ page }) => {
@@ -32,16 +29,18 @@ test.describe('the account', () => {
   test('signs in and out', async ({ page }) => {
     test.skip(!E2E_PASSWORD, 'No seeded account. Set E2E_PASSWORD.')
     await signIn(page)
-    await expect(page.getByText('Your account')).toBeVisible()
+    await expect(page.getByTestId('logout-start')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Sign out' }).click()
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    await page.getByTestId('logout-start').click()
+    await page.getByTestId('logout-confirm').click()
+    await expect(page.getByTestId('open-login-screen')).toBeVisible()
   })
 
-  test('says what the account is for', async ({ page }) => {
+  test('navigates to saved projects from settings', async ({ page }) => {
     test.skip(!E2E_PASSWORD, 'No seeded account. Set E2E_PASSWORD.')
     await signIn(page)
-    await expect(page.getByText('What the account is for')).toBeVisible()
+    await page.getByTestId('go-to-projects').click()
+    await expect(page).toHaveURL(/#\/projects/)
   })
 })
 

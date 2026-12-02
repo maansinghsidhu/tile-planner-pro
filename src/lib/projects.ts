@@ -1,15 +1,7 @@
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  setDoc,
-} from 'firebase/firestore'
-import { db } from '@/firebase'
-import type { TileProjectState } from '@/data/presets'
+import { backend } from '@backend'
+import type { SavedProject, ProjectSummary } from '@/backend/types'
+
+export type { SavedProject, ProjectSummary }
 
 /**
  * The saved projects.
@@ -19,25 +11,6 @@ import type { TileProjectState } from '@/data/presets'
  * on the other, and a project that is only on this device is never thrown
  * away.
  */
-
-/** What the project came to, for the list. */
-export interface ProjectSummary {
-  tiles: number
-  boxes: number
-  areaSqm: number
-  costLow: number | null
-  costHigh: number | null
-  pattern: string
-}
-
-export interface SavedProject {
-  id: string
-  name: string
-  createdAt: number
-  updatedAt: number
-  input: TileProjectState
-  summary: ProjectSummary
-}
 
 const LOCAL_KEY = 'tpp.projects.v1'
 
@@ -104,27 +77,17 @@ export function mergeProjects(local: SavedProject[], cloud: SavedProject[]): Sav
 
 // ---------------------------------------------------------------- cloud
 
-export function cloudCollection(uid: string) {
-  return collection(db, 'users', uid, 'projects')
-}
-
 /** The projects in the cloud, newest first. */
 export async function listCloudProjects(uid: string): Promise<SavedProject[]> {
-  const q = query(cloudCollection(uid), orderBy('updatedAt', 'desc'), limit(200))
-  const snap = await getDocs(q)
-  return snap.docs.map((d) => {
-    const data = d.data() as Omit<SavedProject, 'id'>
-    return { ...data, id: d.id }
-  })
+  return backend.listCloudProjects(uid)
 }
 
 /** Put a project in the cloud so it follows the account. */
 export async function saveCloudProject(uid: string, project: SavedProject): Promise<void> {
-  const { id, ...rest } = project
-  await setDoc(doc(cloudCollection(uid), id), rest, { merge: true })
+  await backend.saveCloudProject(uid, project)
 }
 
 /** Take a project out of the cloud. */
 export async function deleteCloudProject(uid: string, id: string): Promise<void> {
-  await deleteDoc(doc(cloudCollection(uid), id))
+  await backend.deleteCloudProject(uid, id)
 }

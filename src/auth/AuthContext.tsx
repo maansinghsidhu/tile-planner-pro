@@ -7,24 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import {
-  GoogleAuthProvider,
-  OAuthProvider,
-  createUserWithEmailAndPassword,
-  deleteUser,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithCredential,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut as fbSignOut,
-  updateProfile,
-  type User,
-} from 'firebase/auth'
-import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore'
-import { auth, db } from '@/firebase'
-import { fetchEntitlement } from '@/lib/cloud'
-import { setStoreAccount } from '@/lib/billing/store'
+import { backend } from '@backend'
+import type { AppFlavor, AuthUserSummary } from '@/backend/types'
 import {
   FREE_ENTITLEMENTS,
   applyTierPreview,
@@ -33,11 +17,13 @@ import {
   type Entitlements,
   type TierPreview,
 } from '@/lib/entitlements'
-import { isNativePlatform, signInWithGoogleNative } from './googleNative'
 
 export interface AuthContextValue {
-  user: User | null
+  user: AuthUserSummary | null
   loading: boolean
+  flavor: AppFlavor
+  isFirebaseConfigured: boolean
+  feedbackUrl: string
   displayName: string
   email: string
   /** What this account may do (including any local QA tier preview). */
@@ -53,38 +39,47 @@ export interface AuthContextValue {
   signInWithGoogle: () => Promise<void>
   signOut: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
+  reauthenticateWithPassword: (password: string) => Promise<void>
+  reauthenticateWithGoogle: () => Promise<void>
   deleteAccount: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [serverEntitlement, setServerEntitlement] = useState<Entitlements>(FREE_ENTITLEMENTS)
-  const [tierPreview, setTierPreviewState] = useState<TierPreview>(() => readStoredTierPreview())
+  const [user, setUser] = useState<AuthUserSummary | null>(null)
+  const [loading, setLoading] = useState<boolean>(
+    backend.flavor === 'play' && backend.isFirebaseConfigured,
+  )
+  const [serverEntitlement, setServerEntitlement] = useState<Entitlements>(() =>
+    backend.flavor === 'foss'
+      ? { ...FREE_ENTITLEMENTS, cloudAI: false, render: false, studio: false, syncAllowed: false }
+      : FREE_ENTITLEMENTS,
+  )
+  const [tierPreview, setTierPreviewState] = useState<TierPreview>(() =>
+    backend.flavor === 'foss' ? 'live' : readStoredTierPreview(),
+  )
 
   const setTierPreview = useCallback((preview: TierPreview) => {
+    if (backend.flavor === 'foss') return
     writeStoredTierPreview(preview)
     setTierPreviewState(preview)
   }, [])
 
   const refreshEntitlement = useCallback(async () => {
-    setServerEntitlement(await fetchEntitlement())
+    setServerEntitlement(await backend.fetchEntitlement())
   }, [])
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
+    const unsub = backend.subscribeAuthState((u) => {
       setUser(u)
       setLoading(false)
-      // Bind RevenueCat's app user ID to the Firebase account so purchases follow it.
-      void setStoreAccount(u?.uid ?? null)
-      // What the account may do follows the account.
-      void fetchEntitlement().then(setServerEntitlement)
+      void backend.setStoreAccount(u?.uid ?? null)
+      void backend.fetchEntitlement().then(setServerEntitlement)
     })
-    // The calculator never needs an account, so a slow or stuck auth listener
-    // must not hold the interface hostage. Give up waiting after a short
-    // while and let the sign-in form render.
+
+    // Core calculator never needs an account, so a slow or stuck auth listener
+    // must not block the UI.
     const giveUp = window.setTimeout(() => setLoading(false), 3000)
     return () => {
       unsub()
@@ -93,62 +88,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signIn = useCallback(async (email: string, password: string) => {
-    await signInWithEmailAndPassword(auth, email, password)
+    await backend.signInWithEmail(email, password)
   }, [])
 
   const signUp = useCallback(async (name: string, email: string, password: string) => {
-    const cred = await createUserWithEmailAndPassword(auth, email, password)
-    if (name.trim()) await updateProfile(cred.user, { displayName: name.trim() })
+    await backend.signUpWithEmail(name, email, password)
+    const trimmed = name.trim()
+    if (trimmed) {
+      setUser((prev) => (prev ? { ...prev, displayName: trimmed } : prev))
+    }
   }, [])
 
   const signInWithGoogle = useCallback(async () => {
-    if (isNativePlatform()) {
-      const { idToken, rawNonce } = await signInWithGoogleNative()
-      const credential = rawNonce
-        ? new OAuthProvider('google.com').credential({ idToken, rawNonce })
-        : GoogleAuthProvider.credential(idToken)
-      await signInWithCredential(auth, credential)
-      return
-    }
-    const provider = new GoogleAuthProvider()
-    provider.setCustomParameters({ prompt: 'select_account' })
-    await signInWithPopup(auth, provider)
+    await backend.signInWithGoogle()
   }, [])
 
   const signOut = useCallback(async () => {
-    await fbSignOut(auth)
+    await backend.signOut()
   }, [])
 
   const resetPassword = useCallback(async (email: string) => {
-    await sendPasswordResetEmail(auth, email)
+    await backend.sendPasswordReset(email)
+  }, [])
+
+  const reauthenticateWithPassword = useCallback(async (password: string) => {
+    await backend.reauthenticateWithPassword(password)
+  }, [])
+
+  const reauthenticateWithGoogle = useCallback(async () => {
+    await backend.reauthenticateWithGoogle()
   }, [])
 
   const deleteAccount = useCallback(async () => {
-    const current = auth.currentUser
-    if (!current) throw new Error('No signed-in account to delete.')
-
-    const uid = current.uid
-    const projectsSnap = await getDocs(collection(db, 'users', uid, 'projects'))
-    for (const d of projectsSnap.docs) {
-      await deleteDoc(d.ref)
-    }
-    await deleteDoc(doc(db, 'users', uid)).catch(() => {})
-
-    try {
-      await deleteUser(current)
-    } catch (err) {
-      const message = err instanceof Error ? err.message : ''
-      if (message.includes('auth/requires-recent-login')) {
-        throw new Error('For security, sign out and sign back in before deleting your account.', {
-          cause: err,
-        })
-      }
-      throw err
-    }
+    await backend.deleteCurrentAccount()
   }, [])
 
   const entitlement = useMemo(
-    () => applyTierPreview(serverEntitlement, tierPreview),
+    () =>
+      backend.flavor === 'foss'
+        ? serverEntitlement
+        : applyTierPreview(serverEntitlement, tierPreview),
     [serverEntitlement, tierPreview],
   )
 
@@ -156,6 +135,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
+      flavor: backend.flavor,
+      isFirebaseConfigured: backend.isFirebaseConfigured,
+      feedbackUrl: backend.feedbackUrl,
       displayName: user?.displayName ?? '',
       email: user?.email ?? '',
       entitlement,
@@ -168,6 +150,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signOut,
       resetPassword,
+      reauthenticateWithPassword,
+      reauthenticateWithGoogle,
       deleteAccount,
     }),
     [
@@ -183,6 +167,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signOut,
       resetPassword,
+      reauthenticateWithPassword,
+      reauthenticateWithGoogle,
       deleteAccount,
     ],
   )

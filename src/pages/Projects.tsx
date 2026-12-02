@@ -15,7 +15,7 @@ import { Callout, Card, TextField } from '@/components/ui'
  */
 export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, loadProject } = useProject()
-  const { user } = useAuth()
+  const { user, flavor } = useAuth()
   const { projects, syncState, syncsToCloud, load, remove, projectLimit, atLimit } = useProjects()
   const [name, setName] = useState('')
   const [notice, setNotice] = useState('')
@@ -97,16 +97,16 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
           </span>
         }
       >
-        {user && !syncsToCloud && (
+        {flavor === 'play' && user && !syncsToCloud && (
           <div className="mb-3">
             <Callout tone="info" title="The cloud is for subscribers">
-              The jobs below are on this device only. A subscriber's jobs follow the account to
+              The jobs below are on this device only. A Studio Pro account syncs projects across
               every device.
             </Callout>
           </div>
         )}
 
-        {syncState === 'error' && (
+        {flavor === 'play' && syncState === 'error' && (
           <div className="mb-3">
             <Callout tone="warn" title="The cloud is not available">
               The jobs below are the ones on this device. They will go up when the cloud comes

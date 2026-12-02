@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The merge logic does not touch Firestore, so the Firebase SDK is stubbed
+// The merge logic does not touch Firestore, so the backend adapter is stubbed
 // out rather than pulled into the test.
-vi.mock('@/firebase', () => ({ db: {} }))
+vi.mock('@backend', () => ({
+  backend: {
+    loadCloudPriceBook: vi.fn(async () => ({})),
+    saveCloudPriceBook: vi.fn(async () => {}),
+  },
+}))
 
 const {
   isValidOverride,

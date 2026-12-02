@@ -38,7 +38,7 @@ export default tseslint.config(
           allowConstantExport: true,
           // Context hooks and pure helpers live next to their component on
           // purpose, so fast refresh is allowed to give up on those files.
-          allowExportNames: ['useAuth', 'useProject', 'tilePlacements'],
+          allowExportNames: ['useAuth', 'useProject', 'usePreferences', 'tilePlacements'],
         },
       ],
       '@typescript-eslint/no-unused-vars': [

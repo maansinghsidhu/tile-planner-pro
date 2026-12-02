@@ -265,18 +265,18 @@ export function ColorField({
   const inputId = id ?? generatedId
   return (
     <Labeled label={label} hint={hint} htmlFor={inputId}>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           id={inputId}
           type="color"
-          className="h-9 w-12 cursor-pointer rounded-lg border border-ink-700 bg-ink-850 p-1"
+          className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-ink-700 bg-ink-850 p-1"
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
         />
         <input
           type="text"
-          className="field"
+          className="field min-w-0 flex-1"
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
@@ -350,7 +350,7 @@ export function SegmentedControl<T extends string>({
       <div
         role="radiogroup"
         aria-label={label}
-        className="inline-flex w-full rounded-xl border border-ink-700 bg-ink-850 p-1"
+        className="flex w-full flex-wrap rounded-xl border border-ink-700 bg-ink-850 p-1"
       >
         {options.map((o) => {
           const active = o.value === value
@@ -361,7 +361,7 @@ export function SegmentedControl<T extends string>({
               role="radio"
               aria-checked={active}
               onClick={() => onChange(o.value)}
-              className={`flex-1 rounded-lg text-center font-medium transition-colors ${
+              className={`min-w-0 flex-1 rounded-lg text-center font-medium transition-colors ${
                 size === 'sm' ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-sm'
               } ${
                 active

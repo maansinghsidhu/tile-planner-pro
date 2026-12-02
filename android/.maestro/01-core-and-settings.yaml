@@ -1,0 +1,40 @@
+appId: app.tileplanner.pro
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 20000
+
+# Verify instant value (no forced login wall on launch) and header brand
+- assertVisible: ".*Tile Planner.*"
+- assertVisible: "m/mm"
+
+# Navigate to Layout tab
+- tapOn: "Layout"
+- extendedWaitUntil:
+    visible: "The layout"
+    timeout: 10000
+
+# Navigate to Camera tab
+- tapOn: "Camera"
+- extendedWaitUntil:
+    visible: "Count it on this phone"
+    timeout: 10000
+
+# Navigate to Settings tab and verify Account / Plan / Preferences Hub
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Plan & Pro Features"
+    timeout: 10000
+- assertNotVisible: "BILLING_ENABLED"
+- scrollUntilVisible:
+    element: "App Preferences"
+    direction: DOWN
+- assertVisible: "App Preferences"
+
+# Return cleanly to Calculator
+- tapOn: "Calculate"
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 10000

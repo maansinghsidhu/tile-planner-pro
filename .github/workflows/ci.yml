@@ -1,0 +1,201 @@
+name: 2-Stage Web, Android KVM & Maestro CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile-check:
+    name: Stage 1 - Web Checks, Flavor Isolation & Android Unit/Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Run Vitest, TypeScript & ESLint
+        run: |
+          npm test
+          npm run typecheck
+          npm run lint
+
+      - name: Build isolated FOSS & Play Capacitor web bundles
+        run: node tools/sync-android-flavors.mjs
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
+
+      - name: Android Lint & Dual-Flavor Unit Tests
+        working-directory: android
+        run: ./gradlew lintFossDebug testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
+
+  release-and-maestro:
+    name: Stage 2 - Dual-Flavor R8 APKs, FOSS Purity & KVM Maestro E2E
+    needs: compile-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build isolated FOSS & Play Capacitor web bundles
+        run: node tools/sync-android-flavors.mjs
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
+
+      - name: Build Dual-Flavor R8 Release APKs & FossDebug APK
+        working-directory: android
+        run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
+
+      - name: Verify FOSS APK Binary Purity
+        run: |
+          FOSS_APK=$(find android/app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          echo "Checking FOSS APK: $FOSS_APK"
+          mkdir -p /tmp/foss-inspect
+          unzip -q -o "$FOSS_APK" -d /tmp/foss-inspect
+          if grep -rnE "firebaseapp\.com|tile-planner-r1hsz|GoogleSignInPlugin|androidx\.credentials|com\.google\.android\.libraries\.identity\.googleid|com\.revenuecat|PurchasesPlugin|com\.android\.billingclient" /tmp/foss-inspect/assets /tmp/foss-inspect/classes*.dex 2>/dev/null; then
+            echo "ERROR: Forbidden Firebase/GMS/GoogleID/Billing reference found in FOSS APK!"
+            exit 1
+          fi
+          echo "FOSS APK binary purity check passed."
+
+      - name: Enable KVM hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Free disk space for Android emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /opt/ghc
+
+      - name: Install Maestro CLI
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Run KVM Android Emulator & Maestro Flows
+        id: maestro
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash tools/run-maestro-ci.sh
+
+      - name: Upload Maestro Screenshots, Videos & Release APKs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-review-artifacts-${{ github.run_id }}
+          retention-days: 14
+          path: |
+            maestro-artifacts/
+            android/app/build/outputs/apk/foss/release/*.apk
+            android/app/build/outputs/apk/play/release/*.apk
+
+      - name: Post PR Summary Comment
+        if: github.event_name == 'pull_request' && always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAESTRO_OUTCOME: ${{ steps.maestro.outcome }}
+        run: |
+          FOSS_APK=$(find android/app/build/outputs/apk/foss/release -name "*.apk" 2>/dev/null | head -n 1 || true)
+          PLAY_APK=$(find android/app/build/outputs/apk/play/release -name "*.apk" 2>/dev/null | head -n 1 || true)
+          FOSS_SIZE=$( [ -n "$FOSS_APK" ] && du -h "$FOSS_APK" | cut -f1 || echo "N/A" )
+          PLAY_SIZE=$( [ -n "$PLAY_APK" ] && du -h "$PLAY_APK" | cut -f1 || echo "N/A" )
+          STATUS_EMOJI="✅"
+          if [ "$MAESTRO_OUTCOME" != "success" ]; then STATUS_EMOJI="❌"; fi
+
+          gh pr comment "${{ github.event.pull_request.number }}" --body "$(cat <<EOF
+          ### ${STATUS_EMOJI} 2-Stage Web + Android KVM + Maestro CI Summary
+          - **Stage 1 (`compile-check`)**: ✅ Passed (`vitest`, `typecheck`, `eslint`, `lintFossDebug`, `testFossDebugUnitTest`, `testPlayDebugUnitTest`)
+          - **Dual-Flavor R8 Release APKs**: FOSS (`${FOSS_SIZE}`) | Play (`${PLAY_SIZE}`)
+          - **Stage 2 (`Maestro E2E` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
+          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+          EOF
+          )"
+
+  release-foss:
+    name: Publish Tagged FOSS Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release-and-maestro
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: node tools/sync-android-flavors.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x android/gradlew
+      - name: Build FOSS Release APK
+        working-directory: android
+        run: ./gradlew assembleFossRelease --no-daemon
+      - name: Checksums & GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=$(find android/app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          sha256sum "$APK" > "${APK}.sha256"
+          gh release create "${GITHUB_REF_NAME}" "$APK" "${APK}.sha256" --generate-notes

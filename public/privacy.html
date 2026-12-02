@@ -1,102 +1,44 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tile Planner Pro — Privacy Policy</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Tile Planner Pro</title>
     <style>
-      body {
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        line-height: 1.6;
-        color: #1a1a1a;
-        max-width: 44rem;
-        margin: 0 auto;
-        padding: 2rem 1.25rem 4rem;
-      }
-      h1 { font-size: 1.6rem; }
-      h2 { font-size: 1.1rem; margin-top: 2rem; }
-      .meta { color: #555; font-size: 0.9rem; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #0f172a; max-width: 800px; margin: 0 auto; padding: 40px 20px; background: #f8fafc; }
+        h1 { color: #2563eb; font-size: 2.25rem; margin-bottom: 10px; }
+        h2 { color: #1e293b; margin-top: 30px; font-size: 1.4rem; }
+        p, li { color: #334155; }
+        .updated { font-size: 0.9rem; color: #64748b; margin-bottom: 30px; }
+        .card { background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .highlight { background: #eff6ff; border-left: 4px solid #2563eb; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
     </style>
-  </head>
-  <body>
-    <h1>Privacy Policy</h1>
-    <p class="meta">Tile Planner Pro &middot; package <code>app.tileplanner.pro</code></p>
+</head>
+<body>
+    <div class="card">
+        <h1>Privacy Policy</h1>
+        <div class="updated">Last updated: December 2, 2026</div>
 
-    <h2>What the app stores</h2>
-    <p>
-      The calculator, the layout and the drawing do not need an account and do not need
-      the network. The tile catalogue, the counts and the materials list are worked out
-      on the device, so the app is usable with no signal at all.
-    </p>
-    <p>
-      If you create an account (with email and password or Google Sign-In) and sync, then
-      the following is stored in Firebase, in a database isolated to this app:
-    </p>
-    <ul>
-      <li>Your email address, and the display name you set.</li>
-      <li>The projects you save, so they follow you to another device.</li>
-      <li>The prices you change in the price book, so your own numbers are used instead of the guide.</li>
-    </ul>
+        <p><strong>Tile Planner Pro</strong> ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy explains how our mobile application handles your information.</p>
 
-    <h2>Photos</h2>
-    <p>
-      A photo you take for the room measure or the tile identifier stays on the device
-      by default. It is not uploaded and is not stored. If you ask the server to look at
-      a picture, the picture is sent for that one request and is not kept.
-    </p>
+        <h2>1. Local-First Operation</h2>
+        <p>Tile Planner Pro is designed with a strict <strong>local-first architecture</strong>. All your room dimensions, tile calculations, layout designs, and custom price books are stored securely on your device's local storage. You can use all core layout planning and material estimation features completely offline without ever creating an account.</p>
 
-    <h2>The AI features</h2>
-    <p>
-      The Studio, the Advisor, the room measure, the tile identifier and the renderer
-      send what you asked for to Google's Vertex AI, and the answer comes back. The
-      description you write and any picture you send are passed on for that one
-      request. They are not used to train models, and they are not kept by this app.
-    </p>
+        <h2>2. Optional Cloud Sync & Authentication</h2>
+        <p>If you choose to enable <strong>Tile Studio Pro</strong> for cross-device cloud synchronization or AI design features, we use an isolated Firebase Auth tenant (<code>tile-planner-r1hsz</code>) and a named Firestore database (<code>tile</code>) hosted securely within Google Cloud project <code>maani-apps</code>. Sign-in is strictly optional.</p>
 
-    <h2>Buying the Studio</h2>
-    <p>
-      The purchase is made through Google Play. RevenueCat sits between the app
-      and the store: it runs the purchase and checks the receipt with Google.
-      It sees the purchase and the Firebase account that made it, and nothing
-      else. The entitlement is granted by the app's own server, and only after
-      Google says the purchase was paid for.
-    </p>
-    <p>
-      The purchase follows the account rather than the phone, so it is the
-      same purchase on another device.
-    </p>
+        <h2>3. Account Deletion Path</h2>
+        <div class="highlight">
+            <p><strong>Full Data Control:</strong> You maintain absolute ownership of your data. You can permanently delete your cloud account and associated synced room designs at any time directly within the app:<br>
+            <strong>Settings -&gt; Account &amp; Cloud Sync -&gt; Delete account</strong><br>
+            <em>(Identity re-verification is required before permanent cloud deletion is executed).</em></p>
+        </div>
 
-    <h2>What is shared</h2>
-    <p>
-      Nothing is sold, and nothing is shared with advertisers or third-party trackers.
-      There are no ads and no analytics SDKs.
-    </p>
+        <h2>4. Zero Ads &amp; Zero Trackers</h2>
+        <p>We do not serve third-party advertisements, and we do not embed analytics trackers, advertising SDKs, or behavioral profiling tools. Your room blueprints and renovation budgets remain strictly confidential.</p>
 
-    <h2>Deleting your data</h2>
-    <p>
-      You can delete your saved projects and reset your price book inside the app at any
-      time. To delete your account and all synced cloud data (your user record, saved
-      cloud projects, and synced price book), open the <strong>Account</strong> tab in
-      the app and tap <strong>Delete account</strong>. Removing a Google Account
-      elsewhere does not delete an email/password account created here; using
-      <strong>Delete account</strong> in the app removes the account and its cloud data
-      directly.
-    </p>
-
-    <h2>Children</h2>
-    <p>
-      The app is a calculator for people doing tiling work and is not directed at
-      children under 13.
-    </p>
-
-    <h2>Contact</h2>
-    <p>
-      Questions or deletion requests: <a href="mailto:support@maani-apps.firebaseapp.com">support@maani-apps.firebaseapp.com</a>.
-    </p>
-
-    <h2>Changes</h2>
-    <p>
-      If this policy changes, the app and this page will be updated together.
-    </p>
-  </body>
+        <h2>5. Contact Us</h2>
+        <p>If you have any questions regarding this Privacy Policy, please contact us at support@tileplanner.pro.</p>
+    </div>
+</body>
 </html>

@@ -1,5 +1,7 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore'
-import { db } from '@/firebase'
+import { backend } from '@backend'
+import type { PriceOverride, PriceOverrides } from '@/backend/types'
+
+export type { PriceOverride, PriceOverrides }
 
 /**
  * The user's own price book.
@@ -11,17 +13,6 @@ import { db } from '@/firebase'
  * The book is stored twice: on the device, so it works offline, and in the
  * user's own document in the cloud, so it follows them to another device.
  */
-
-/** One price the user set themselves. */
-export interface PriceOverride {
-  low: number
-  high: number
-  /** When the user last changed this price, in milliseconds. */
-  updatedAt: number
-}
-
-/** Every price the user has changed, keyed by price book id. */
-export type PriceOverrides = Record<string, PriceOverride>
 
 const LOCAL_KEY = 'tpp.priceOverrides.v1'
 
@@ -106,17 +97,10 @@ export function sameOverrides(a: PriceOverrides, b: PriceOverrides): boolean {
  * already allow the owner to write.
  */
 export async function loadCloudPriceBook(uid: string): Promise<PriceOverrides> {
-  const snap = await getDoc(doc(db, 'users', uid))
-  if (!snap.exists()) return {}
-  const data = snap.data() as { priceBook?: { prices?: PriceOverrides } }
-  return data.priceBook?.prices ?? {}
+  return backend.loadCloudPriceBook(uid)
 }
 
 /** Put the price book in the cloud so it follows the account. */
 export async function saveCloudPriceBook(uid: string, prices: PriceOverrides): Promise<void> {
-  await setDoc(
-    doc(db, 'users', uid),
-    { priceBook: { prices, updatedAt: Date.now() } },
-    { merge: true },
-  )
+  await backend.saveCloudPriceBook(uid, prices)
 }

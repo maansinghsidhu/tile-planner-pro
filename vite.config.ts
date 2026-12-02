@@ -5,6 +5,8 @@ import { fileURLToPath, URL } from 'node:url'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+const isFoss = process.env.VITE_APP_FLAVOR === 'foss'
+
 /**
  * Stamps the service worker with the build it came from.
  *
@@ -31,6 +33,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@backend': fileURLToPath(
+        new URL(isFoss ? './src/foss/backend.ts' : './src/play/backend.ts', import.meta.url),
+      ),
     },
   },
   build: {
@@ -40,7 +45,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+          if (!isFoss && (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase'))) {
             return 'firebase'
           }
           if (id.includes('node_modules/react')) {

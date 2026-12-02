@@ -12,7 +12,7 @@ import { Card, SegmentedControl } from '@/components/ui'
  * that from a number alone.
  */
 export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) {
-  const { project, result } = useProject()
+  const { project, result, updateArea } = useProject()
   const [pattern, setPattern] = useState<PatternId>(project.areas[0]?.patternId ?? 'stack')
   const [origin, setOrigin] = useState<'corner' | 'center' | 'edge'>(
     project.areas[0]?.origin ?? 'corner',
@@ -152,9 +152,14 @@ export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           <button
             type="button"
             className="btn btn-ghost w-full"
-            onClick={() => onNavigate('layout')}
+            onClick={() => {
+              if (project.areas[0]) {
+                updateArea(project.areas[0].id, { patternId: pattern, origin })
+              }
+              onNavigate('layout')
+            }}
           >
-            See it laid out
+            Apply &amp; see it laid out
           </button>
         </div>
       </Card>

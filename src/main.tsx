@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core'
 import App from './App'
 import { ProjectProvider } from './state/ProjectContext'
 import { AuthProvider } from './auth/AuthContext'
+import { PreferencesProvider } from './state/PreferencesContext'
 import './index.css'
 
 const root = document.getElementById('root')
@@ -11,11 +12,13 @@ if (!root) throw new Error('Root element not found')
 
 createRoot(root).render(
   <StrictMode>
-    <AuthProvider>
-      <ProjectProvider>
-        <App />
-      </ProjectProvider>
-    </AuthProvider>
+    <PreferencesProvider>
+      <AuthProvider>
+        <ProjectProvider>
+          <App />
+        </ProjectProvider>
+      </AuthProvider>
+    </PreferencesProvider>
   </StrictMode>,
 )
 
