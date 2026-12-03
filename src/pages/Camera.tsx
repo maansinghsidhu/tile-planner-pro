@@ -6,6 +6,8 @@ import { preparePhoto } from '@/lib/photo'
 import { countTiles, type TileCount } from '@/lib/tileCount'
 import { confidencePercent, KNOWN_LENGTHS, lengthFromCount, sizeFromCount } from '@/lib/scale'
 import { cloudIdentify, cloudMeasure } from '@/lib/ai'
+import { useI18n } from '@/i18n'
+import { knownLengthLabel } from '@/i18n/engineDisplay'
 import { Badge, Callout, Card, NumberField, SelectField } from '@/components/ui'
 
 /**
@@ -21,6 +23,7 @@ import { Badge, Callout, Card, NumberField, SelectField } from '@/components/ui'
 export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, updateArea, updateTile } = useProject()
   const { flavor, entitlement } = useAuth()
+  const { t } = useI18n()
 
   const [photo, setPhoto] = useState('')
   const [busy, setBusy] = useState('')
@@ -39,6 +42,7 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
   const fileRef = useRef<HTMLInputElement>(null)
   const area = project.areas[0]
   const known = KNOWN_LENGTHS.find((k) => k.id === knownId) ?? KNOWN_LENGTHS[0]
+  const knownText = knownLengthLabel(known.id, known.label, t)
 
   const takePhoto = async (file: File) => {
     setBusy('photo')
@@ -47,7 +51,6 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
     try {
       const prepared = await preparePhoto(file)
       setPhoto(prepared.dataUrl)
-      // Count the joints on the phone, straight away.
       const image = await loadPixels(prepared.dataUrl)
       if (image) {
         const found = countTiles(image)
@@ -55,22 +58,21 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         setTilesAcrossKnown(found.lines > 0 ? Math.max(1, found.lines) : 3)
         setNotice(
           found.lines > 0
-            ? `The phone can see ${found.lines} joints in the picture.`
-            : 'The phone could not find the joints in this picture. Try a straight-on photo with more light.',
+            ? t('cameraJointsSeenNotice', { lines: found.lines })
+            : t('cameraNoJointsNotice'),
         )
       }
     } catch {
-      setError('That photo could not be read.')
+      setError(t('cameraPhotoError'))
     } finally {
       setBusy('')
     }
   }
 
-  // ---- the phone's way ----
   const workOutTheTile = () => {
     const size = sizeFromCount(known.mm, tilesAcrossKnown)
     if (size <= 0) {
-      setError('Say how many tiles the known length spans.')
+      setError(t('cameraSpanErr'))
       return
     }
     setTileMm(size)
@@ -79,27 +81,29 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   const useTheTile = () => {
     if (tileMm <= 0) {
-      setError('Work out the size of the tile first.')
+      setError(t('cameraTileSizeFirstErr'))
       return
     }
-    const tile = project.tiles.find((t) => t.id === area?.tileId)
+    const tile = project.tiles.find((item) => item.id === area?.tileId)
     if (tile) updateTile(tile.id, { lengthMm: tileMm, widthMm: tileMm })
 
     const length = lengthFromCount(tileMm, tilesAlongRoom)
     if (area && length > 0) {
       updateArea(area.id, { lengthMm: length })
       setNotice(
-        `The room is ${Math.round(length)} mm long and the tile is ${Math.round(tileMm)} mm. Check it before you order.`,
+        t('cameraRoomAndTileNotice', {
+          length: Math.round(length),
+          tile: Math.round(tileMm),
+        }),
       )
     } else {
-      setNotice(`The tile is ${Math.round(tileMm)} mm. Check it before you order.`)
+      setNotice(t('cameraTileOnlyNotice', { tile: Math.round(tileMm) }))
     }
   }
 
-  // ---- the AI's way ----
   const askTheAi = async () => {
     if (!photo) {
-      setError('Take a photo first.')
+      setError(t('cameraTakePhotoFirstErr'))
       return
     }
     setBusy('ai')
@@ -115,10 +119,15 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       setAiWidthMm(room.widthMm)
       if (room.lengthMm > 0 && area) {
         updateArea(area.id, { lengthMm: room.lengthMm, widthMm: room.widthMm })
-        setNotice(`The room is ${Math.round(room.lengthMm)} by ${Math.round(room.widthMm)} mm.`)
+        setNotice(
+          t('cameraAiRoomNotice', {
+            length: Math.round(room.lengthMm),
+            width: Math.round(room.widthMm),
+          }),
+        )
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The AI could not be reached.')
+      setError(e instanceof Error ? e.message : t('cameraAiFailedErr'))
     } finally {
       setBusy('')
     }
@@ -126,7 +135,7 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   const identifyTheTile = async () => {
     if (!photo) {
-      setError('Take a photo first.')
+      setError(t('cameraTakePhotoFirstErr'))
       return
     }
     setBusy('ai')
@@ -139,14 +148,14 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       })
       if (tile.lengthMm > 0) {
         setTileMm(tile.lengthMm)
-        const own = project.tiles.find((t) => t.id === area?.tileId)
+        const own = project.tiles.find((item) => item.id === area?.tileId)
         if (own) updateTile(own.id, { lengthMm: tile.lengthMm, widthMm: tile.widthMm })
-        setNotice(`The tile is ${Math.round(tile.lengthMm)} mm long. Check it before you order.`)
+        setNotice(t('cameraAiTileNotice', { tile: Math.round(tile.lengthMm) }))
       } else {
-        setNotice('The AI could not tell the size of that tile.')
+        setNotice(t('cameraAiTileUnknownNotice'))
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The AI could not be reached.')
+      setError(e instanceof Error ? e.message : t('cameraAiFailedErr'))
     } finally {
       setBusy('')
     }
@@ -154,12 +163,8 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   return (
     <div className="space-y-3">
-      <Card title="The camera">
-        <p className="text-xs leading-relaxed text-ink-400">
-          A photograph cannot give scale on its own, so everything here asks how long one
-          thing in the picture is. The phone counts the joints itself, which is free and works
-          with no signal. The AI looks at it, which is quicker.
-        </p>
+      <Card title={t('cameraTitle')}>
+        <p className="text-xs leading-relaxed text-ink-400">{t('cameraIntro')}</p>
         {error && (
           <div className="mt-3">
             <Callout tone="error">{error}</Callout>
@@ -172,7 +177,7 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         )}
       </Card>
 
-      <Card title="A photo">
+      <Card title={t('aPhotoTitle')}>
         <input
           ref={fileRef}
           type="file"
@@ -192,14 +197,14 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             onClick={() => fileRef.current?.click()}
             disabled={busy !== ''}
           >
-            {photo ? 'Take another photo' : 'Take a photo'}
+            {photo ? t('takeAnotherPhotoBtn') : t('takePhotoBtn')}
           </button>
-          {busy === 'photo' && <Badge tone="neutral">working</Badge>}
+          {busy === 'photo' && <Badge tone="neutral">{t('workingBadge')}</Badge>}
         </div>
         {photo && (
           <img
             src={photo}
-            alt="The room"
+            alt={t('theRoomAlt')}
             className="mt-3 max-h-80 w-full rounded-lg border border-ink-700 object-contain"
             data-testid="camera-photo"
           />
@@ -207,23 +212,23 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
         <div className="mt-3">
           <SelectField
-            label="What do you know the size of?"
+            label={t('knownSizeLabel')}
             value={knownId}
             onChange={setKnownId}
             options={KNOWN_LENGTHS.map((k) => ({
               value: k.id,
-              label: `${k.label} (${k.mm} mm)`,
+              label: `${knownLengthLabel(k.id, k.label, t)} (${k.mm} mm)`,
             }))}
           />
         </div>
       </Card>
 
       <Card
-        title="Count it on this phone"
+        title={t('countOnPhoneTitle')}
         action={
           count && count.lines > 0 ? (
             <Badge tone={count.confidence > 0.6 ? 'good' : 'warn'}>
-              {confidencePercent(count.confidence)}% sure
+              {t('confidenceSureBadge', { pct: confidencePercent(count.confidence) })}
             </Badge>
           ) : undefined
         }
@@ -231,21 +236,22 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         {count && count.lines > 0 ? (
           <>
             <p className="text-sm text-ink-300">
-              The phone can see <span className="font-semibold text-ink-100">{count.lines}</span>{' '}
-              joints, about{' '}
-              <span className="font-semibold text-ink-100">{Math.round(count.spacingPx)}</span>{' '}
-              pixels apart.
+              {t('phoneCanSeePrefix')}
+              <span className="font-semibold text-ink-100">{count.lines}</span>
+              {t('jointsAboutMiddle')}
+              <span className="font-semibold text-ink-100">{Math.round(count.spacingPx)}</span>
+              {t('pixelsApartSuffix')}
             </p>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <NumberField
-                label={`How many tiles does the ${known.label.toLowerCase()} span?`}
+                label={t('tilesSpanQuestion', { label: knownText.toLowerCase() })}
                 value={tilesAcrossKnown}
                 onChange={setTilesAcrossKnown}
                 min={1}
                 step={1}
               />
               <NumberField
-                label="So one tile is (mm)"
+                label={t('soOneTileIsLabel')}
                 value={Math.round(tileMm)}
                 onChange={setTileMm}
                 min={10}
@@ -254,17 +260,17 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               />
             </div>
             <button type="button" className="btn btn-ghost mt-2 w-full" onClick={workOutTheTile}>
-              Work it out
+              {t('workItOutBtn')}
             </button>
 
             <div className="mt-4">
               <NumberField
-                label="How many tiles along the room?"
+                label={t('tilesAlongRoomLabel')}
                 value={tilesAlongRoom}
                 onChange={setTilesAlongRoom}
                 min={0}
                 step={1}
-                hint="Count the joints along the length of the room. Leave it at zero if you do not know."
+                hint={t('tilesAlongRoomHint')}
               />
             </div>
 
@@ -274,37 +280,31 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               onClick={useTheTile}
               data-testid="use-phone-measurement"
             >
-              Use this
+              {t('useThisBtn')}
             </button>
           </>
         ) : (
-          <p className="text-sm text-ink-300">
-            Take a photo of a tiled floor or wall and the phone will count the joints in it.
-          </p>
+          <p className="text-sm text-ink-300">{t('cameraEmptyPrompt')}</p>
         )}
       </Card>
 
       {flavor === 'play' && (
         <Card
-          title="Or ask the AI"
-          action={busy === 'ai' ? <Badge tone="neutral">working</Badge> : undefined}
+          title={t('orAskAiTitle')}
+          action={busy === 'ai' ? <Badge tone="neutral">{t('workingBadge')}</Badge> : undefined}
         >
-          <p className="text-xs leading-relaxed text-ink-400">
-            The AI reads the whole picture, so it can find the room's edges and the openings in
-            it. It costs a model call and it needs the same known length.
-          </p>
+          <p className="text-xs leading-relaxed text-ink-400">{t('orAskAiBody')}</p>
           {!entitlement.cloudAI && (
             <div className="mt-3 space-y-2">
-              <Callout tone="info" title="Cloud AI is for subscribers">
-                On-device joint counting above stays free and offline. Cloud AI room measurement
-                and tile identification require Studio Pro.
+              <Callout tone="info" title={t('cloudAiSubscribersTitle')}>
+                {t('cloudAiSubscribersBody')}
               </Callout>
               <button
                 type="button"
                 className="btn btn-primary w-full"
                 onClick={() => onNavigate('subscription')}
               >
-                View Studio Pro plans
+                {t('viewStudioProPlansBtn')}
               </button>
             </div>
           )}
@@ -316,7 +316,7 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               disabled={!entitlement.cloudAI || busy !== '' || !photo}
               data-testid="measure-with-ai"
             >
-              Measure the room
+              {t('measureRoomBtn')}
             </button>
             <button
               type="button"
@@ -325,17 +325,17 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               disabled={!entitlement.cloudAI || busy !== '' || !photo}
               data-testid="identify-with-ai"
             >
-              Identify the tile
+              {t('identifyTileBtn')}
             </button>
           </div>
           {aiLengthMm > 0 && (
             <div className="mt-3 space-y-1 text-sm">
               <div className="flex justify-between border-b border-ink-800/70 py-1">
-                <span className="text-ink-400">Room length</span>
+                <span className="text-ink-400">{t('roomLengthTitle')}</span>
                 <span className="text-ink-100 tnum">{formatLength(aiLengthMm, project.units)}</span>
               </div>
               <div className="flex justify-between border-b border-ink-800/70 py-1">
-                <span className="text-ink-400">Room width</span>
+                <span className="text-ink-400">{t('roomWidthTitle')}</span>
                 <span className="text-ink-100 tnum">{formatLength(aiWidthMm, project.units)}</span>
               </div>
             </div>
@@ -343,28 +343,33 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         </Card>
       )}
 
-      <Card title="What the app has now">
+      <Card title={t('whatAppHasNowTitle')}>
         <div className="space-y-1 text-sm">
           <div className="flex justify-between border-b border-ink-800/70 py-1">
-            <span className="text-ink-400">Room</span>
+            <span className="text-ink-400">{t('roomLabel')}</span>
             <span className="text-ink-100 tnum">
-              {area ? `${formatLength(area.lengthMm, project.units)} by ${formatLength(area.widthMm, project.units)}` : 'none'}
+              {area
+                ? t('byConnector', {
+                    a: formatLength(area.lengthMm, project.units),
+                    b: formatLength(area.widthMm, project.units),
+                  })
+                : t('noneLabel')}
             </span>
           </div>
           <div className="flex justify-between border-b border-ink-800/70 py-1">
-            <span className="text-ink-400">Tile</span>
-            <span className="text-ink-100 tnum">
-              {project.tiles.find((t) => t.id === area?.tileId)
+            <span className="text-ink-400">{t('tileLabel')}</span>
+            <span dir="ltr" className="text-ink-100 tnum">
+              {project.tiles.find((item) => item.id === area?.tileId)
                 ? `${formatInches(
-                    project.tiles.find((t) => t.id === area?.tileId)!.lengthMm,
+                    project.tiles.find((item) => item.id === area?.tileId)!.lengthMm,
                     project.units,
                     { withUnit: false },
                   )}" x ${formatInches(
-                    project.tiles.find((t) => t.id === area?.tileId)!.widthMm,
+                    project.tiles.find((item) => item.id === area?.tileId)!.widthMm,
                     project.units,
                     { withUnit: false },
                   )}"`
-                : 'none'}
+                : t('noneLabel')}
             </span>
           </div>
         </div>
@@ -373,19 +378,13 @@ export function CameraPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           className="btn btn-primary mt-3 w-full"
           onClick={() => onNavigate('calculator')}
         >
-          Back to the numbers
+          {t('backToNumbersBtn')}
         </button>
       </Card>
     </div>
   )
 }
 
-/**
- * Load a photo into the pixels the counter reads.
- *
- * The picture is scaled down first, because counting the joints only needs to
- * see them and not the detail.
- */
 async function loadPixels(dataUrl: string): Promise<{
   width: number
   height: number

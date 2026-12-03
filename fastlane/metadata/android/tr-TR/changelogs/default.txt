@@ -1,0 +1,7 @@
+Fayans Planlayıcı Pro v1.0.0'a hoş geldiniz!
+- 6 desen ile karo karo hassas döşeme planlama (Düz, 1/2, 1/3, 1/4, Balıksırtı, Diyagonal)
+- 2B zemin planları, duvar görünüşleri ve 3B kapı önizlemesi
+- Akıllı parça artığı geri kazanımlı kapsamlı kesim listeleri
+- Tam malzeme ve bütçe hesabı (yapıştırıcı, derz, altlık, profil ve fiyat rehberi)
+- PDF paftalar ve CSV alışveriş listeleri
+- Çevrimdışı kamera derz sayacı ve isteğe bağlı bulut eşitleme

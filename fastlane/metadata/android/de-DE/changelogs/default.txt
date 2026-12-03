@@ -1,0 +1,7 @@
+Willkommen bei Fliesenplaner Pro v1.0.0!
+- Stückgenaue Verlegeplanung mit 6 Mustern (Kreuzfuge, 1/2, 1/3, 1/4, Fischgrät, Diagonal)
+- 2D-Grundrisse, Wandansichten und 3D-Türperspektive
+- Zuschnittlisten mit intelligenter Reststück-Wiederverwendung
+- Komplette Materialberechnung (Kleber, Fuge, Untergrund, Profile & Preisguide)
+- PDF-Verlegepläne und CSV-Einkaufslisten
+- Offline-Kamera-Fugenzähler und optionale Cloud-Synchronisation

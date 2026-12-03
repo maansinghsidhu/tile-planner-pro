@@ -11,14 +11,9 @@ import {
   type AdvisorAnswer,
   type AdvisorMessage,
 } from '@/lib/ai'
+import { useI18n } from '@/i18n'
+import { patternName } from '@/i18n/engineDisplay'
 import { Badge, Callout, Card } from '@/components/ui'
-
-/**
- * The AI advisor.
- *
- * The user describes their room in their own words and the advisor helps them
- * think it through, against the estimate already on screen. It never quotes.
- */
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -26,15 +21,10 @@ interface Turn {
   answer?: AdvisorAnswer
 }
 
-const STARTERS = [
-  'Is my tile too big for this room?',
-  'What should I check before I order?',
-  'What should I ask the customer?',
-]
-
 export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }) {
   const { project, result } = useProject()
   const { flavor, entitlement } = useAuth()
+  const { t } = useI18n()
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -42,16 +32,17 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
   const [applied, setApplied] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
 
+  const starters = [t('starterTooBig'), t('starterCheckBeforeOrder'), t('starterAskCustomer')]
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [turns])
 
   if (flavor === 'foss') {
     return (
-      <Card title="The advisor">
-        <Callout tone="info" title="Offline FOSS Edition">
-          Cloud AI advisor queries are excluded from the offline FOSS edition. All tile counts,
-          layout patterns, cut schedules, and materials work locally without a network connection.
+      <Card title={t('advisorTitle')}>
+        <Callout tone="info" title={t('fossEditionTitle')}>
+          {t('advisorFossBody')}
         </Callout>
       </Card>
     )
@@ -59,10 +50,9 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
 
   if (!entitlement.cloudAI) {
     return (
-      <Card title="The advisor">
-        <Callout tone="info" title="The advisor is for subscribers">
-          The calculator, the drawing, the printable sheet and the counting the phone does
-          itself are free, and they stay free.
+      <Card title={t('advisorTitle')}>
+        <Callout tone="info" title={t('advisorSubscribersTitle')}>
+          {t('advisorSubscribersBody')}
         </Callout>
         <button
           type="button"
@@ -73,7 +63,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
             else window.location.hash = '#/subscription'
           }}
         >
-          View Studio Pro plans
+          {t('viewStudioProPlansBtn')}
         </button>
       </Card>
     )
@@ -87,9 +77,9 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
       patternId: a.patternId,
       tiles: a.tilesToBuy,
     })),
-    tiles: project.tiles.map((t) => ({
-      name: t.name,
-      size: `${Math.round(t.lengthMm)} x ${Math.round(t.widthMm)} mm`,
+    tiles: project.tiles.map((item) => ({
+      name: item.name,
+      size: `${Math.round(item.lengthMm)} x ${Math.round(item.widthMm)} mm`,
     })),
     patternId: project.areas[0]?.patternId ?? '',
     tilesNeeded: result.totals.tiles,
@@ -108,7 +98,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
     setError('')
     setApplied('')
 
-    const history: AdvisorMessage[] = turns.map((t) => ({ role: t.role, text: t.text }))
+    const history: AdvisorMessage[] = turns.map((turn) => ({ role: turn.role, text: turn.text }))
     setTurns((prev) => [...prev, { role: 'user', text: trimmed }])
     setText('')
 
@@ -117,46 +107,39 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
       const answer = normaliseAnswer(raw, tileIds(), patternIds())
       setTurns((prev) => [...prev, { role: 'assistant', text: answer.answer, answer }])
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : 'The advisor could not be reached. Check the connection and try again.',
-      )
+      setError(e instanceof Error ? e.message : t('advisorFailedErr'))
     } finally {
       setBusy(false)
     }
   }
 
   const applySuggestion = () => {
-    // The advice is not written into the calculator without the user asking.
-    setApplied(
-      'The advisor has told you what it would change. Change it yourself if you agree.',
-    )
+    setApplied(t('advisorAppliedNotice'))
   }
 
   return (
     <div className="space-y-3">
-      <Card title="The estimate it is reading">
+      <Card title={t('advisorEstimateTitle')}>
         <dl className="space-y-1 text-sm">
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-400">Tiles</dt>
+            <dt className="text-ink-400">{t('statTilesLabel')}</dt>
             <dd className="text-ink-100 tnum">{result.totals.tiles}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-400">Boxes</dt>
+            <dt className="text-ink-400">{t('statBoxesLabel')}</dt>
             <dd className="text-ink-100 tnum">{result.totals.boxes}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-400">Surfaces</dt>
+            <dt className="text-ink-400">{t('surfacesLabel')}</dt>
             <dd className="text-ink-100 tnum">{result.areas.length}</dd>
           </div>
         </dl>
       </Card>
 
-      <Card title="Ask about it">
+      <Card title={t('askAboutItTitle')}>
         {turns.length === 0 && (
           <div className="mb-3 space-y-2">
-            {STARTERS.map((starter) => (
+            {starters.map((starter) => (
               <button
                 key={starter}
                 type="button"
@@ -175,8 +158,8 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
               <div
                 className={`rounded-xl border px-3 py-2 text-sm leading-relaxed ${
                   turn.role === 'user'
-                    ? 'ml-8 border-ink-700 bg-ink-800 text-ink-100'
-                    : 'mr-4 border-ink-700 bg-clay-500/10 text-ink-100'
+                    ? 'ms-8 border-ink-700 bg-ink-800 text-ink-100'
+                    : 'me-4 border-ink-700 bg-clay-500/10 text-ink-100'
                 }`}
               >
                 {turn.text}
@@ -187,7 +170,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
                   <div className="rounded-xl border border-ink-800 bg-ink-850 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-                        What it suggests
+                        {t('whatItSuggestsLabel')}
                       </span>
                       <Badge tone={turn.answer.confidence === 'high' ? 'good' : 'warn'}>
                         {turn.answer.confidence}
@@ -196,21 +179,25 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
                     <dl className="mt-2 space-y-1 text-sm">
                       {turn.answer.recommendedTileId && (
                         <div className="flex justify-between gap-3">
-                          <dt className="text-ink-400">Tile</dt>
+                          <dt className="text-ink-400">{t('tileLabel')}</dt>
                           <dd className="text-ink-100">{turn.answer.recommendedTileId}</dd>
                         </div>
                       )}
                       {turn.answer.recommendedPatternId && (
                         <div className="flex justify-between gap-3">
-                          <dt className="text-ink-400">Pattern</dt>
+                          <dt className="text-ink-400">{t('patternLabel')}</dt>
                           <dd className="text-ink-100">
-                            {turn.answer.recommendedPatternId.replace('-', ' ')}
+                            {patternName(
+                              turn.answer.recommendedPatternId as never,
+                              turn.answer.recommendedPatternId.replace('-', ' '),
+                              t,
+                            )}
                           </dd>
                         </div>
                       )}
                       {turn.answer.recommendedGroutWidthMm > 0 && (
                         <div className="flex justify-between gap-3">
-                          <dt className="text-ink-400">Joint</dt>
+                          <dt className="text-ink-400">{t('jointLabel')}</dt>
                           <dd className="text-ink-100 tnum">
                             {formatInches(turn.answer.recommendedGroutWidthMm, project.units)}
                           </dd>
@@ -222,13 +209,13 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
                       className="btn btn-ghost mt-2 w-full"
                       onClick={() => applySuggestion()}
                     >
-                      I will change that
+                      {t('iWillChangeThatBtn')}
                     </button>
                   </div>
 
                   {turn.answer.warnings.length > 0 && (
-                    <Callout tone="warn" title="Worth checking">
-                      <ul className="list-disc space-y-1 pl-4">
+                    <Callout tone="warn" title={t('worthCheckingTitle')}>
+                      <ul className="list-disc space-y-1 ps-4">
                         {turn.answer.warnings.map((w, j) => (
                           <li key={j}>{w}</li>
                         ))}
@@ -237,8 +224,8 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
                   )}
 
                   {turn.answer.questionsToAsk.length > 0 && (
-                    <Callout tone="info" title="Ask the customer">
-                      <ul className="list-disc space-y-1 pl-4">
+                    <Callout tone="info" title={t('askCustomerTitle')}>
+                      <ul className="list-disc space-y-1 ps-4">
                         {turn.answer.questionsToAsk.map((q, j) => (
                           <li key={j}>{q}</li>
                         ))}
@@ -251,7 +238,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
           ))}
         </div>
 
-        {busy && <p className="mt-3 text-sm text-ink-400">Thinking it through...</p>}
+        {busy && <p className="mt-3 text-sm text-ink-400">{t('thinkingItThrough')}</p>}
         {applied && (
           <div className="mt-3">
             <Callout tone="good">{applied}</Callout>
@@ -272,7 +259,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
         >
           <input
             className="field min-w-0 flex-1"
-            placeholder="Describe the room, or ask about the estimate."
+            placeholder={t('advisorInputPlaceholder')}
             value={text}
             onChange={(e) => setText(e.target.value)}
             data-testid="advisor-input"
@@ -283,7 +270,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
             disabled={busy || text.trim().length < 10}
             data-testid="advisor-send"
           >
-            Ask
+            {t('askBtn')}
           </button>
         </form>
         <div ref={bottomRef} />

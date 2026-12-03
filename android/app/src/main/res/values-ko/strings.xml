@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">타일 플래너 Pro</string>
+    <string name="title_activity_main">타일 플래너 Pro</string>
+    <string name="shortcut_calc_short">타일 계산기</string>
+    <string name="shortcut_calc_long">타일 계산기 열기</string>
+    <string name="shortcut_layout_short">배치 도면</string>
+    <string name="shortcut_layout_long">타일 배치 도면 보기</string>
+    <string name="shortcut_camera_short">줄눈 측정</string>
+    <string name="shortcut_camera_long">카메라로 줄눈 수 세기</string>
+    <string name="nav_settings">설정</string>
+    <string name="settings_language_title">언어</string>
+</resources>

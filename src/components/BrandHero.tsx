@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { useI18n } from '@/i18n'
 
 /**
  * Custom architectural tile-grid & herringbone layout blueprint illustration.
@@ -34,12 +35,13 @@ export function BrandHero({
         </div>
 
         {/* Architectural tile layout blueprint with cut-tile highlights & dimension ticks */}
-        <svg
-          viewBox="0 0 184 96"
-          className="h-20 w-40 shrink-0 self-start sm:self-center"
-          role="img"
-          aria-hidden="true"
-        >
+        <div dir="ltr" className="shrink-0 self-start sm:self-center">
+          <svg
+            viewBox="0 0 184 96"
+            className="h-20 w-40"
+            role="img"
+            aria-hidden="true"
+          >
           {/* Blueprint perimeter frame */}
           <rect
             x="16"
@@ -169,7 +171,8 @@ export function BrandHero({
           <line x1="21" y1="6" x2="21" y2="14" stroke="var(--color-clay-400)" strokeWidth="1.4" />
           <line x1="113" y1="6" x2="113" y2="14" stroke="var(--color-clay-400)" strokeWidth="1.4" />
           <circle cx="153" cy="10" r="2.2" fill="var(--color-meadow-400)" />
-        </svg>
+          </svg>
+        </div>
       </div>
     </div>
   )
@@ -202,6 +205,7 @@ export function ModalSheet({
   onClose: () => void
   children: ReactNode
 }) {
+  const { t } = useI18n()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -230,7 +234,7 @@ export function ModalSheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label={`Close ${title}`}
+            aria-label={t('closeModalAria', { title })}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-ink-700 text-ink-300 hover:border-ink-600 hover:text-ink-100"
           >
             <svg

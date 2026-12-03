@@ -1,0 +1,1 @@
+Contagem exata de peças, paginação, lista de cortes e orçamento de materiais.

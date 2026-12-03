@@ -1,5 +1,7 @@
 import type { Area, TileSpec } from '@/engine'
 import { allPatterns } from '@/engine'
+import { useI18n } from '@/i18n'
+import { patternBlurb, patternName } from '@/i18n/engineDisplay'
 import { TilePicker } from './TilePicker'
 import { LengthField, NumberField, SegmentedControl, SelectField, TextField } from './ui'
 
@@ -28,14 +30,16 @@ export function AreaCard({
   onAddTile: (tile: TileSpec) => void
   onRemove?: () => void
 }) {
+  const { t } = useI18n()
   const isWall = area.kind === 'wall' || area.kind === 'backsplash'
+  const selectedPattern = allPatterns().find((p) => p.id === area.patternId)
 
   return (
     <div className="space-y-4">
       <div className="flex items-end gap-3">
         <div className="flex-1">
           <TextField
-            label="Name"
+            label={t('areaNameLabel')}
             value={area.name}
             onChange={(name) => onChange({ name })}
             id={`area-name-${area.id}`}
@@ -48,13 +52,13 @@ export function AreaCard({
             onClick={onRemove}
             data-testid={`remove-area-${area.id}`}
           >
-            Remove
+            {t('areaRemoveBtn')}
           </button>
         )}
       </div>
 
       <SelectField
-        label="What is this"
+        label={t('areaKindLabel')}
         value={area.kind}
         onChange={(kind) =>
           onChange({
@@ -64,18 +68,18 @@ export function AreaCard({
           })
         }
         options={[
-          { value: 'floor', label: 'Floor' },
-          { value: 'wall', label: 'Wall' },
-          { value: 'backsplash', label: 'Backsplash' },
-          { value: 'shower', label: 'Shower floor' },
-          { value: 'counter', label: 'Counter' },
+          { value: 'floor', label: t('kindFloor') },
+          { value: 'wall', label: t('kindWall') },
+          { value: 'backsplash', label: t('kindBacksplash') },
+          { value: 'shower', label: t('kindShower') },
+          { value: 'counter', label: t('kindCounter') },
         ]}
         id={`area-kind-${area.id}`}
       />
 
       <div className="grid grid-cols-2 gap-3">
         <LengthField
-          label={isWall ? 'Wall length' : 'Room length'}
+          label={isWall ? t('wallLengthLabel') : t('roomLengthLabel')}
           canonicalMm={area.lengthMm}
           onChange={(mm) => onChange({ lengthMm: mm })}
           units={units}
@@ -83,7 +87,7 @@ export function AreaCard({
         />
         {isWall ? (
           <LengthField
-            label="Wall height"
+            label={t('wallHeightLabel')}
             canonicalMm={area.heightMm ?? 2400}
             onChange={(mm) => onChange({ heightMm: mm })}
             units={units}
@@ -91,7 +95,7 @@ export function AreaCard({
           />
         ) : (
           <LengthField
-            label="Room width"
+            label={t('roomWidthLabel')}
             canonicalMm={area.widthMm}
             onChange={(mm) => onChange({ widthMm: mm })}
             units={units}
@@ -110,33 +114,38 @@ export function AreaCard({
       />
 
       <SelectField
-        label="Pattern"
+        label={t('patternLabel')}
         value={area.patternId}
         onChange={(patternId) => onChange({ patternId })}
-        options={allPatterns().map((p) => ({ value: p.id, label: p.name }))}
-        hint={allPatterns().find((p) => p.id === area.patternId)?.blurb}
+        options={allPatterns().map((p) => ({
+          value: p.id,
+          label: patternName(p.id, p.name, t),
+        }))}
+        hint={
+          selectedPattern
+            ? patternBlurb(selectedPattern.id, selectedPattern.blurb, t)
+            : undefined
+        }
         id={`area-pattern-${area.id}`}
       />
 
       <div>
-        <span className="label">Where it starts</span>
+        <span className="label">{t('whereItStartsLabel')}</span>
         <SegmentedControl
           value={area.origin}
           onChange={(origin) => onChange({ origin })}
           options={[
-            { value: 'corner', label: 'At the corner' },
-            { value: 'center', label: 'Centred' },
-            { value: 'edge', label: 'At the edge' },
+            { value: 'corner', label: t('originCorner') },
+            { value: 'center', label: t('originCenter') },
+            { value: 'edge', label: t('originEdge') },
           ]}
           size="sm"
         />
-        <p className="mt-1 text-xs leading-relaxed text-ink-400">
-          Centred looks better because both ends get the same cut, but it wastes more.
-        </p>
+        <p className="mt-1 text-xs leading-relaxed text-ink-400">{t('originHint')}</p>
       </div>
 
       <NumberField
-        label="Spare, on top of what the layout wastes (%)"
+        label={t('spareAllowanceLabel')}
         value={area.wastePct}
         onChange={(wastePct) => onChange({ wastePct })}
         unit="%"
@@ -144,7 +153,7 @@ export function AreaCard({
         max={50}
         step={1}
         id={`area-waste-${area.id}`}
-        hint="For breakage, mistakes and the tile you cut wrong. The app works out the waste the layout itself causes and adds this on top."
+        hint={t('spareAllowanceHint')}
       />
     </div>
   )

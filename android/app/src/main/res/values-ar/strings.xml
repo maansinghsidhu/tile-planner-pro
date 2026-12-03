@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">مخطط البلاط برو</string>
+    <string name="title_activity_main">مخطط البلاط برو</string>
+    <string name="shortcut_calc_short">حاسبة البلاط</string>
+    <string name="shortcut_calc_long">فتح حاسبة البلاط</string>
+    <string name="shortcut_layout_short">مخطط التوزيع</string>
+    <string name="shortcut_layout_long">عرض مخطط توزيع البلاط</string>
+    <string name="shortcut_camera_short">عداد الفواصل</string>
+    <string name="shortcut_camera_long">عدّ فواصل الترويبة بالكاميرا</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="settings_language_title">اللغة</string>
+</resources>

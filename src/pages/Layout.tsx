@@ -4,6 +4,8 @@ import { buildLayoutSheet } from '@/render/pdf'
 import { summariseCuts } from '@/render/scene'
 import { useProject } from '@/state/ProjectContext'
 import { downloadBlob, downloadCanvas, fileNameFor } from '@/lib/download'
+import { useI18n } from '@/i18n'
+import { patternName } from '@/i18n/engineDisplay'
 import { TileCanvas } from '@/components/TileCanvas'
 import { Badge, Callout, Card, SegmentedControl } from '@/components/ui'
 
@@ -15,6 +17,7 @@ import { Badge, Callout, Card, SegmentedControl } from '@/components/ui'
  */
 export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, scenes } = useProject()
+  const { t } = useI18n()
   const [view, setView] = useState<'plan' | 'room'>('plan')
   const [areaIndex, setAreaIndex] = useState(0)
 
@@ -39,12 +42,10 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   if (!room || !area) {
     return (
-      <Card title="Nothing to draw">
-        <Callout tone="info">
-          Add a floor or a wall and the layout comes out of it.
-        </Callout>
+      <Card title={t('layoutNothingTitle')}>
+        <Callout tone="info">{t('layoutNothingBody')}</Callout>
         <button type="button" className="btn btn-primary mt-3 w-full" onClick={() => onNavigate('calculator')}>
-          Go to the calculator
+          {t('goToCalculatorBtn')}
         </button>
       </Card>
     )
@@ -53,7 +54,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
   return (
     <div className="space-y-3">
       <Card
-        title="The layout"
+        title={t('layoutTitle')}
         action={
           <div className="flex items-center gap-2">
             {result.areas.length > 1 && (
@@ -61,7 +62,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
                 className="field w-auto py-1 text-xs"
                 value={areaIndex}
                 onChange={(e) => setAreaIndex(Number(e.target.value))}
-                aria-label="Which surface"
+                aria-label={t('whichSurfaceAria')}
               >
                 {result.areas.map((a, i) => (
                   <option key={a.areaId} value={i} className="bg-ink-900">
@@ -70,7 +71,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
                 ))}
               </select>
             )}
-            <Badge tone="neutral">{area.patternId.replace('-', ' ')}</Badge>
+            <Badge tone="neutral">{patternName(area.patternId, area.patternId.replace('-', ' '), t)}</Badge>
           </div>
         }
       >
@@ -78,17 +79,17 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           value={view}
           onChange={setView}
           options={[
-            { value: 'plan', label: 'From above' },
-            { value: 'room', label: 'The room' },
+            { value: 'plan', label: t('viewFromAbove') },
+            { value: 'room', label: t('viewTheRoom') },
           ]}
         />
 
-        <div className="mt-3 rounded-xl border border-ink-800 bg-ink-950 p-2">
+        <div dir="ltr" className="mt-3 rounded-xl border border-ink-800 bg-ink-950 p-2">
           {view === 'plan' ? (
             surface ? (
               <TileCanvas surface={surface} width={1200} height={900} options={{ units: project.units }} />
             ) : (
-              <p className="p-6 text-center text-sm text-ink-400">This room has no floor to draw.</p>
+              <p className="p-6 text-center text-sm text-ink-400">{t('noFloorToDraw')}</p>
             )
           ) : (
             <TileCanvas room={room} width={1200} height={760} options={{ units: project.units }} />
@@ -97,51 +98,47 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <button type="button" className="btn btn-primary" onClick={savePicture} data-testid="save-picture">
-            Save the picture
+            {t('savePictureBtn')}
           </button>
           <button type="button" className="btn btn-ghost" onClick={saveSheet} data-testid="save-sheet">
-            The layout sheet
+            {t('layoutSheetBtn')}
           </button>
           <button
             type="button"
             className="btn btn-ghost"
             onClick={() => onNavigate('calculator')}
           >
-            Back to the numbers
+            {t('backToNumbersBtn')}
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => onNavigate('projects')}>
-            Save this job
+            {t('saveThisJobBtn')}
           </button>
         </div>
       </Card>
 
       {wall && (
-        <Card title="The wall behind it">
-          <div className="rounded-xl border border-ink-800 bg-ink-950 p-2">
+        <Card title={t('wallBehindItTitle')}>
+          <div dir="ltr" className="rounded-xl border border-ink-800 bg-ink-950 p-2">
             <TileCanvas surface={wall} width={1200} height={420} options={{ units: project.units }} />
           </div>
         </Card>
       )}
 
-      <Card title="The cuts">
-        <p className="text-xs leading-relaxed text-ink-400">
-          The pieces that come off the edges, and how many of each. The offcut from the last
-          tile in a row is often big enough to lay the next one, which is why the count is
-          lower than it looks.
-        </p>
+      <Card title={t('theCutsTitle')}>
+        <p className="text-xs leading-relaxed text-ink-400">{t('theCutsIntro')}</p>
         <div className="mt-3 space-y-1">
           {area.cuts.length === 0 && (
-            <p className="text-sm text-ink-300">Nothing was cut on this surface.</p>
+            <p className="text-sm text-ink-300">{t('nothingCut')}</p>
           )}
           {summariseCuts(area.cuts).map((cut, i) => (
             <div
               key={i}
               className="flex items-baseline justify-between border-b border-ink-800/70 py-1 text-sm"
             >
-              <span className="text-ink-100 tnum">
+              <span dir="ltr" className="text-ink-100 tnum">
                 {Math.round(cut.widthMm)} x {Math.round(cut.heightMm)} mm
               </span>
-              <span className="text-ink-400 tnum">{cut.count} of them</span>
+              <span className="text-ink-400 tnum">{t('cutCountLabel', { count: cut.count })}</span>
             </div>
           ))}
         </div>

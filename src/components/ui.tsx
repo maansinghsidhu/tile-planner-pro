@@ -97,7 +97,7 @@ export function NumberField({
           id={inputId}
           type="number"
           inputMode="decimal"
-          className={`field ${unit ? 'pr-12' : ''}`}
+          className={`field ${unit ? 'pe-12' : ''}`}
           value={Number.isFinite(value) ? value : 0}
           min={min}
           max={max}
@@ -109,7 +109,7 @@ export function NumberField({
           }}
         />
         {unit && (
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-ink-400">
+          <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs font-medium text-ink-400">
             {unit}
           </span>
         )}
@@ -310,7 +310,7 @@ export function SelectField<T extends string>({
     <Labeled label={label} hint={hint} htmlFor={inputId}>
       <select
         id={inputId}
-        className="field appearance-none bg-[length:0.7rem] pr-8"
+        className="field appearance-none bg-[length:0.7rem] pe-8"
         style={{
           backgroundImage:
             'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\' fill=\'%238b95a6\'%3E%3Cpath d=\'M4.5 6.5 8 10l3.5-3.5z\'/%3E%3C/svg%3E")',
@@ -400,6 +400,7 @@ export function Toggle({
       <button
         type="button"
         role="switch"
+        dir="ltr"
         aria-checked={checked}
         aria-label={label}
         disabled={disabled}

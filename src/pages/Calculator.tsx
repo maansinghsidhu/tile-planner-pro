@@ -1,6 +1,8 @@
 import type { Area, TileSpec } from '@/engine'
 import { useProject } from '@/state/ProjectContext'
 import { PROJECT_PRESETS } from '@/data/presets'
+import { useI18n } from '@/i18n'
+import { presetBlurb, presetLabel } from '@/i18n/engineDisplay'
 import { AreaCard } from '@/components/AreaCard'
 import { Card, Callout } from '@/components/ui'
 
@@ -12,11 +14,12 @@ import { Card, Callout } from '@/components/ui'
  */
 export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, updateArea, addArea, removeArea, updateTile, addTile, applyPreset } = useProject()
+  const { t } = useI18n()
 
   const addAnother = () => {
     const area: Area = {
       id: `area-${Date.now().toString(36)}`,
-      name: 'New area',
+      name: t('calcNewAreaName'),
       kind: 'floor',
       lengthMm: 3000,
       widthMm: 2400,
@@ -33,7 +36,7 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
 
   return (
     <div className="space-y-3">
-      <Card title="Start from">
+      <Card title={t('calcStartFromTitle')}>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PROJECT_PRESETS.map((preset) => (
             <button
@@ -41,11 +44,13 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
               type="button"
               onClick={() => applyPreset(preset.id)}
               data-testid={`preset-${preset.id}`}
-              className="rounded-xl border border-ink-700 bg-ink-850 p-2 text-left transition-colors hover:border-ink-600"
+              className="rounded-xl border border-ink-700 bg-ink-850 p-2 text-start transition-colors hover:border-ink-600"
             >
-              <span className="block text-sm font-semibold text-ink-100">{preset.label}</span>
+              <span className="block text-sm font-semibold text-ink-100">
+                {presetLabel(preset.id, preset.label, t)}
+              </span>
               <span className="mt-0.5 block text-[11px] leading-snug text-ink-400">
-                {preset.blurb}
+                {presetBlurb(preset.id, preset.blurb, t)}
               </span>
             </button>
           ))}
@@ -56,13 +61,13 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
           onClick={() => onNavigate('camera')}
           data-testid="measure-from-photo"
         >
-          Measure it from a photo instead
+          {t('calcMeasurePhotoBtn')}
         </button>
       </Card>
 
       {project.areas.length === 0 && (
-        <Callout tone="info" title="Nothing to do yet">
-          Add a floor or a wall and the counts come out of the layout.
+        <Callout tone="info" title={t('calcEmptyTitle')}>
+          {t('calcEmptyBody')}
         </Callout>
       )}
 
@@ -78,7 +83,7 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
               onClick={() => onNavigate('layout')}
               data-testid={`layout-${area.id}`}
             >
-              See it
+              {t('calcSeeItBtn')}
             </button>
           }
         >
@@ -96,14 +101,11 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
       ))}
 
       <button type="button" className="btn btn-ghost w-full" onClick={addAnother} data-testid="add-area">
-        + Another area
+        {t('calcAddAreaBtn')}
       </button>
 
-      <Card title="Under it">
-        <p className="text-xs leading-relaxed text-ink-400">
-          The thinset, the underlayment and the waterproofing are worked out for the whole
-          job on the materials screen, because a bag of mortar covers more than one room.
-        </p>
+      <Card title={t('calcUnderItTitle')}>
+        <p className="text-xs leading-relaxed text-ink-400">{t('calcUnderItBody')}</p>
       </Card>
     </div>
   )

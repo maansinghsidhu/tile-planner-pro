@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fayans Planlayıcı Pro</string>
+    <string name="title_activity_main">Fayans Planlayıcı Pro</string>
+    <string name="shortcut_calc_short">Fayans Hesapla</string>
+    <string name="shortcut_calc_long">Fayans hesaplayıcıyı aç</string>
+    <string name="shortcut_layout_short">Döşeme Planı</string>
+    <string name="shortcut_layout_long">Fayans döşeme planını görüntüle</string>
+    <string name="shortcut_camera_short">Derz Sayacı</string>
+    <string name="shortcut_camera_long">Kamerayla derz çizgilerini say</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="settings_language_title">Dil</string>
+</resources>

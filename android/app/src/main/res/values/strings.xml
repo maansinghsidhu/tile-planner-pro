@@ -2,12 +2,14 @@
 <resources>
     <string name="app_name">Tile Planner Pro</string>
     <string name="title_activity_main">Tile Planner Pro</string>
-    <string name="package_name">app.tileplanner.pro</string>
-    <string name="custom_url_scheme">app.tileplanner.pro</string>
+    <string name="package_name" translatable="false">app.tileplanner.pro</string>
+    <string name="custom_url_scheme" translatable="false">app.tileplanner.pro</string>
     <string name="shortcut_calc_short">Tile Calc</string>
     <string name="shortcut_calc_long">Open tile calculator</string>
     <string name="shortcut_layout_short">Layout Plan</string>
     <string name="shortcut_layout_long">View tile layout plan</string>
     <string name="shortcut_camera_short">Joint Counter</string>
     <string name="shortcut_camera_long">Count grout joints with camera</string>
+    <string name="nav_settings">Settings</string>
+    <string name="settings_language_title">Language</string>
 </resources>

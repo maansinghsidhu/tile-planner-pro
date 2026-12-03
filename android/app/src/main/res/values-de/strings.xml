@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fliesenplaner Pro</string>
+    <string name="title_activity_main">Fliesenplaner Pro</string>
+    <string name="shortcut_calc_short">Fliesenrechner</string>
+    <string name="shortcut_calc_long">Fliesenrechner öffnen</string>
+    <string name="shortcut_layout_short">Verlegeplan</string>
+    <string name="shortcut_layout_long">Fliesen-Verlegeplan ansehen</string>
+    <string name="shortcut_camera_short">Fugenzähler</string>
+    <string name="shortcut_camera_long">Fugen mit der Kamera zählen</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="settings_language_title">Sprache</string>
+</resources>

@@ -1,8 +1,7 @@
 Welcome to Tile Planner Pro v1.0.0!
-- Professional tile-by-tile layout planning with 6 patterns (Stack, Half/Third/Quarter Offset, Herringbone, Diagonal)
-- 2D Floor plans, wall elevations, and 3D doorway previews
-- Comprehensive cut-tile schedules with intelligent offcut reuse
-- Full material & budget calculator (mortar, grout, underlayment, trim & customizable price book)
+- Tile-by-tile layout planning with 6 patterns (Stack, 1/2, 1/3, 1/4, Herringbone, Diagonal)
+- 2D Floor plans, wall elevations & 3D doorway previews
+- Cut-tile schedules with intelligent offcut reuse
+- Material & budget calculator (mortar, grout, underlayment, trim & price book)
 - PDF layout sheets & CSV shopping lists
-- On-device camera grout-joint counter
-- 100% offline-first operation with optional Tile Studio Pro cloud sync
+- Offline camera joint counter & optional Tile Studio Pro sync

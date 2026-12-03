@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pianificatore Piastrelle Pro</string>
+    <string name="title_activity_main">Pianificatore Piastrelle Pro</string>
+    <string name="shortcut_calc_short">Calc. Piastrelle</string>
+    <string name="shortcut_calc_long">Apri calcolatore piastrelle</string>
+    <string name="shortcut_layout_short">Schema di Posa</string>
+    <string name="shortcut_layout_long">Visualizza schema di posa</string>
+    <string name="shortcut_camera_short">Conta Fughe</string>
+    <string name="shortcut_camera_long">Conta le fughe con la fotocamera</string>
+    <string name="nav_settings">Impostazioni</string>
+    <string name="settings_language_title">Lingua</string>
+</resources>

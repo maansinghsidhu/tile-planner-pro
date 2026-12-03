@@ -1,0 +1,7 @@
+Bienvenue dans Planificateur Carrelage Pro v1.0.0 !
+- Calepinage carreau par carreau sur 6 poses (Droite, 1/2, 1/3, 1/4, Bâtons rompus, Diagonale)
+- Plans 2D, élévations murales et vue 3D depuis la porte
+- Liste complète des coupes avec réemploi des chutes
+- Calcul complet de colle, joint, sous-couche, profilés et guide des prix
+- Fiches PDF et listes d'achats CSV
+- Compteur de joints par caméra hors ligne et synchro cloud optionnelle

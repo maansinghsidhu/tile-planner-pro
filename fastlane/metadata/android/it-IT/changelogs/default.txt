@@ -1,0 +1,7 @@
+Benvenuto in Pianificatore Piastrelle Pro v1.0.0!
+- Posa piastrella per piastrella con 6 schemi (Dritto, 1/2, 1/3, 1/4, Spina di pesce, Diagonale)
+- Piante 2D, prospetti pareti e anteprima 3D dalla porta
+- Distinta tagli completa con recupero intelligente degli sfridi
+- Calcolo completo di colla, stucco, sottofondo, profili e guida prezzi
+- Schede PDF e liste della spesa CSV
+- Contafughe offline con fotocamera e sync cloud opzionale

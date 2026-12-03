@@ -1,0 +1,43 @@
+Arrêtez de deviner et de gaspiller 10 à 15 % de carrelage à chaque chantier. Planificateur Carrelage Pro est le studio de calepinage et de chiffrage conçu pour les particuliers, bricoleurs, carreleurs et architectes exigeants.
+
+Contrairement aux simples calculateurs qui divisent la surface et vous laissent à court, Planificateur Carrelage Pro calcule la pose carreau par carreau, intègre la largeur du joint, repère les coupes aux murs et réutilise les chutes pour optimiser votre budget.
+
+FONCTIONNALITÉS CLÉS :
+
+📐 CALEPINAGE CARREAU PAR CARREAU ET POSES
+Allez au-delà des mètres carrés avec 6 poses professionnelles :
+- Pose droite / Grille
+- Pose décalée 1/2
+- Décalage 1/3
+- Décalage 1/4
+- Bâtons rompus (45° & 90°)
+- Diagonale (45°)
+Choisissez le point de départ (Centre, Angle ou Bord) pour aligner vos murs et seuils.
+
+🏛️ PLANS MULTI-VUES DE LA PIÈCE
+Visualisez le résultat avant de gâcher la colle :
+- Plan 2D au sol avec cotes précises
+- Élévations murales pour crédences et douches
+- Vue 3D depuis la porte pour vérifier les alignements
+- Liste détaillée des coupes avec réemploi intelligent des chutes
+
+💰 CALCULATEUR COMPLET DE MATÉRIAUX ET BUDGET
+Évitez les allers-retours en magasin. Calculez exactement :
+- Boîtes et carreaux (avec marge de sécurité réglable)
+- Sacs de mortier-colle et choix du peigne adapté
+- Mortier de joint selon format, épaisseur et largeur de joint
+- Panneaux, membranes d'étanchéité et nattes de désolidarisation
+- Profilés de finition en mètres linéaires
+- Guide des prix personnalisable selon vos fournisseurs
+
+📄 EXPORTS PROFESSIONNELS
+Créez des fiches de pose PDF prêtes à imprimer et des listes d'achats CSV.
+
+📷 COMPTEUR DE JOINTS PAR CAMÉRA HORS LIGNE
+Comptez les joints sur place sans connexion internet et estimez les dimensions en quelques secondes.
+
+☁️ TILE STUDIO PRO OPTIONNEL (CLOUD & IA)
+Synchronisez vos chantiers entre appareils et débloquez le Studio Design IA, le rendu photo et le Conseiller IA.
+
+🔒 PRIVÉ, HORS LIGNE ET TRANSPARENT
+100 % fonctionnel hors ligne, sans inscription imposée, sans publicité et sans traceur.

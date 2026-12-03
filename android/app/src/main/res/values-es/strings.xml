@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Planificador de Azulejos Pro</string>
+    <string name="title_activity_main">Planificador de Azulejos Pro</string>
+    <string name="shortcut_calc_short">Calc. Azulejos</string>
+    <string name="shortcut_calc_long">Abrir calculadora de azulejos</string>
+    <string name="shortcut_layout_short">Plano de Diseño</string>
+    <string name="shortcut_layout_long">Ver plano de colocación</string>
+    <string name="shortcut_camera_short">Contar Juntas</string>
+    <string name="shortcut_camera_long">Contar juntas de lechada con cámara</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="settings_language_title">Idioma</string>
+</resources>

@@ -4,6 +4,7 @@ import { useProject } from '@/state/ProjectContext'
 import { useAuth } from '@/auth/AuthContext'
 import { usePreferences } from '@/state/PreferencesContext'
 import { triggerHaptic } from '@/lib/haptics'
+import { useI18n, type MessageKey } from '@/i18n'
 import { Badge } from '@/components/ui'
 import { ModalSheet } from '@/components/BrandHero'
 import { CalculatorPage } from '@/pages/Calculator'
@@ -18,68 +19,68 @@ import { AccountPage } from '@/pages/Account'
 import { LoginPage } from '@/pages/Login'
 import { SubscriptionPage } from '@/pages/Subscription'
 
-const TABS: { route: Route; label: string; icon: string }[] = [
+const TABS: { route: Route; labelKey: MessageKey; icon: string }[] = [
   {
     route: 'calculator',
-    label: 'Calculate',
+    labelKey: 'navCalculate',
     icon: 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z',
   },
   {
     route: 'layout',
-    label: 'Layout',
+    labelKey: 'navLayout',
     icon: 'M3 5h18v14H3V5Zm2 2v10h14V7H5Zm3 2h8v2H8V9Zm0 4h5v2H8v-2Z',
   },
   {
     route: 'materials',
-    label: 'Materials',
+    labelKey: 'navMaterials',
     icon: 'M12 3 3 8v13h18V8l-9-5Zm0 2.3L18.2 8.7 12 13.4 5.8 8.7 12 5.3ZM5 10.2l6 3.9V19H5v-8.8Zm7 3.9 6-3.9V19h-6v-4.9Z',
   },
   {
     route: 'whatif',
-    label: 'What if',
+    labelKey: 'navWhatIf',
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm1 4v5.6l4 2.3-1 1.7-5-2.9V7h2Z',
   },
   {
     route: 'camera',
-    label: 'Camera',
+    labelKey: 'navCamera',
     icon: 'M4 6h4l2-2h4l2 2h4v13H4V6Zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
   },
   {
     route: 'studio',
-    label: 'Studio',
+    labelKey: 'navStudio',
     icon: 'M12 2 9.8 8.8 3 11l6.8 2.2L12 20l2.2-6.8L21 11l-6.8-2.2L12 2Z',
   },
   {
     route: 'advisor',
-    label: 'Advisor',
+    labelKey: 'navAdvisor',
     icon: 'M12 3a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h2v4h4v-4h2a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9Zm-4 9H7v-2h1v2Zm0-4H7V6h1v2Zm5 4h-1v-2h1v2Zm0-4h-1V6h1v2Z',
   },
   {
     route: 'projects',
-    label: 'Projects',
+    labelKey: 'navProjects',
     icon: 'M3 5h18v4H3V5Zm0 6h18v8H3v-8Zm3 2v4h2v-4H6Z',
   },
   {
     route: 'account',
-    label: 'Settings',
+    labelKey: 'navSettings',
     icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z',
   },
 ]
 
 const MOBILE_TABS = ['calculator', 'layout', 'camera', 'studio', 'account'] as const
 
-const PAGE_TITLES: Record<Route, string> = {
-  calculator: 'Calculate',
-  layout: 'Layout',
-  materials: 'Materials',
-  whatif: 'What if',
-  camera: 'Camera',
-  studio: 'The Studio',
-  advisor: 'The advisor',
-  projects: 'Projects',
-  account: 'Settings',
-  login: 'Sign in',
-  subscription: 'Studio Pro Plan',
+const PAGE_TITLE_KEYS: Record<Route, MessageKey> = {
+  calculator: 'navCalculate',
+  layout: 'navLayout',
+  materials: 'navMaterials',
+  whatif: 'navWhatIf',
+  camera: 'navCamera',
+  studio: 'studioTitle',
+  advisor: 'advisorTitle',
+  projects: 'navProjects',
+  account: 'navSettings',
+  login: 'signInCardTitle',
+  subscription: 'studioProName',
 }
 
 export default function App() {
@@ -87,6 +88,7 @@ export default function App() {
   const { project, result, setUnits } = useProject()
   const { user, flavor, tierPreview } = useAuth()
   const { hapticsEnabled } = usePreferences()
+  const { t } = useI18n()
   const [showResults, setShowResults] = useState(false)
   const [shownRoute, setShownRoute] = useState(route)
   const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | null>(null)
@@ -101,7 +103,7 @@ export default function App() {
   }, [route])
 
   const tiles = result.totals.tiles
-  const visibleTabs = flavor === 'foss' ? TABS.filter((t) => t.route !== 'studio' && t.route !== 'advisor') : TABS
+  const visibleTabs = flavor === 'foss' ? TABS.filter((tab) => tab.route !== 'studio' && tab.route !== 'advisor') : TABS
   const visibleMobileTabs =
     flavor === 'foss'
       ? (['calculator', 'layout', 'camera', 'projects', 'account'] as const)
@@ -115,7 +117,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate('calculator')}
-            className="flex min-w-0 shrink-0 items-center gap-2 text-left"
+            className="flex min-w-0 shrink-0 items-center gap-2 text-start"
           >
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-clay-500 text-white shadow-xs">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -124,15 +126,15 @@ export default function App() {
             </span>
             <span className="leading-tight">
               <span className="block whitespace-nowrap font-mono text-sm font-bold tracking-tight text-ink-100">
-                Tile Planner
+                {t('appName')}
               </span>
               <span className="hidden whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-widest text-clay-400 sm:block">
-                Blueprint Pro
+                {t('brandSubtitle')}
               </span>
             </span>
           </button>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <div className="inline-flex rounded-lg border border-ink-700 bg-ink-850 p-0.5">
               {(['imperial', 'metric'] as const).map((u) => (
                 <button
@@ -150,14 +152,14 @@ export default function App() {
                       : 'text-ink-400 hover:text-ink-200'
                   }`}
                 >
-                  {u === 'imperial' ? 'ft/in' : 'm/mm'}
+                  {u === 'imperial' ? t('unitImperialShort') : t('unitMetricShort')}
                 </button>
               ))}
             </div>
 
             {flavor === 'play' && tierPreview === 'free' && (
               <Badge tone="neutral" className="hidden sm:inline-flex">
-                Free preview
+                {t('freePreviewBadge')}
               </Badge>
             )}
             {user && (
@@ -174,24 +176,24 @@ export default function App() {
 
             {/* desktop nav */}
             <nav className="hidden flex-wrap items-center gap-1 md:flex">
-              {visibleTabs.map((t) => {
+              {visibleTabs.map((tab) => {
                 const isActive =
-                  route === t.route ||
-                  (t.route === 'account' && (route === 'login' || route === 'subscription'))
+                  route === tab.route ||
+                  (tab.route === 'account' && (route === 'login' || route === 'subscription'))
                 return (
                   <button
-                    key={t.route}
+                    key={tab.route}
                     type="button"
-                    onClick={() => navigate(t.route)}
+                    onClick={() => navigate(tab.route)}
                     aria-current={isActive ? 'page' : undefined}
-                    data-testid={`nav-${t.route}`}
+                    data-testid={`nav-${tab.route}`}
                     className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-ink-800 text-ink-100'
                         : 'text-ink-400 hover:text-ink-200'
                     }`}
                   >
-                    {t.label}
+                    {t(tab.labelKey)}
                   </button>
                 )
               })}
@@ -214,7 +216,7 @@ export default function App() {
                 data-testid="toggle-results"
                 onClick={() => setShowResults((v) => !v)}
               >
-                {showResults ? 'Hide results' : `Show results (${tiles} tiles)`}
+                {showResults ? t('hideResultsBtn') : t('showResultsBtn', { tiles })}
               </button>
               <div className={showResults ? 'block' : 'hidden lg:block'}>
                 <MaterialsPage onNavigate={(r: string) => navigate(r as Route)} />
@@ -241,25 +243,25 @@ export default function App() {
       <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="grid grid-cols-5">
           {visibleMobileTabs.map((tabRoute) => {
-            const t = TABS.find((item) => item.route === tabRoute)!
+            const tab = TABS.find((item) => item.route === tabRoute)!
             const active =
-              route === t.route ||
-              (t.route === 'account' && (route === 'login' || route === 'subscription'))
+              route === tab.route ||
+              (tab.route === 'account' && (route === 'login' || route === 'subscription'))
             return (
               <button
-                key={t.route}
+                key={tab.route}
                 type="button"
-                onClick={() => navigate(t.route)}
+                onClick={() => navigate(tab.route)}
                 aria-current={active ? 'page' : undefined}
-                data-testid={`nav-mobile-${t.route}`}
+                data-testid={`nav-mobile-${tab.route}`}
                 className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[10px] font-semibold transition-colors ${
                   active ? 'text-clay-400' : 'text-ink-400'
                 }`}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d={t.icon} />
+                  <path d={tab.icon} />
                 </svg>
-                <span className="max-w-full truncate">{t.label}</span>
+                <span className="max-w-full truncate">{t(tab.labelKey)}</span>
               </button>
             )
           })}
@@ -269,42 +271,36 @@ export default function App() {
       {/* Legal modal accessible from Subscription screen */}
       <ModalSheet
         open={legalDoc !== null}
-        title={legalDoc === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
+        title={legalDoc === 'privacy' ? t('privacyPolicyBtn') : t('termsOfServiceBtn')}
         onClose={() => setLegalDoc(null)}
       >
         {legalDoc === 'privacy' ? (
           <div className="space-y-3 text-xs leading-relaxed text-ink-200">
             <p>
-              <strong>Local-first calculator:</strong> All tile counts, layout plans, cut lists,
-              PDF sheets, and saved jobs work completely offline on your device.
+              <strong>{t('privacyDetail1Label')}</strong> {t('privacyDetail1Body')}
             </p>
             <p>
-              <strong>Optional Cloud Sync:</strong> When you sign in, only your email, display
-              name, saved projects, and supplier price overrides are stored in an isolated Firebase
-              database dedicated solely to Tile Planner Pro.
+              <strong>{t('privacyDetail2Label')}</strong> {t('privacyDetail2Body')}
             </p>
             <p>
-              <strong>Account deletion:</strong> Delete your account and cloud data anytime from{' '}
-              <strong>Settings → Account &amp; Cloud Sync → Delete account</strong>.
+              <strong>{t('privacyDetail4Label')}</strong> {t('privacyDetail4BodyPrefix')}
+              <strong>{t('privacyDetail4BodyPath')}</strong>.
             </p>
           </div>
         ) : (
           <div className="space-y-3 text-xs leading-relaxed text-ink-200">
             <p>
-              <strong>Field estimating guide:</strong> Tile Planner Pro provides layout counts, cut
-              lists, mortar/grout quantities, and dated price guides. Always verify box counts,
-              dye lots, and supplier quotes before ordering.
+              <strong>{t('termsDetail1Label')}</strong> {t('termsDetail1Body')}
             </p>
             <p>
-              <strong>Subscriptions:</strong> Plans renew via Google Play unless cancelled in Google
-              Play Subscriptions. Lifetime Studio is a single one-time purchase.
+              <strong>{t('termsSubsLabel')}</strong> {t('termsSubsBody')}
             </p>
           </div>
         )}
       </ModalSheet>
 
-      <h1 className="sr-only">Tile Planner Pro</h1>
-      <span className="sr-only">{PAGE_TITLES[route]}</span>
+      <h1 className="sr-only">{t('appNameFull')}</h1>
+      <span className="sr-only">{t(PAGE_TITLE_KEYS[route])}</span>
     </div>
   )
 }

@@ -1,0 +1,7 @@
+¡Bienvenido a Planificador de Azulejos Pro v1.0.0!
+- Replanteo pieza a pieza con 6 patrones (Alineado, 1/2, 1/3, 1/4, Espiga, Diagonal)
+- Planos 2D, alzados de pared y vista 3D desde la puerta
+- Lista completa de cortes con reutilización de recortes
+- Cálculo total de mortero, lechada, base, perfiles y guía de precios
+- Hojas PDF y listas CSV
+- Contador de juntas por cámara sin conexión y sincronización opcional

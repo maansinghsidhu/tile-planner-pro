@@ -55,6 +55,7 @@ export function TileCanvas({
       ref={ref}
       width={width}
       height={height}
+      dir="ltr"
       data-testid="tile-canvas"
       className="block h-auto w-full rounded-lg"
     />

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { calculate, formatArea, formatLength, allPatterns, type PatternId } from '@/engine'
 import { useProject } from '@/state/ProjectContext'
+import { useI18n } from '@/i18n'
+import { patternName } from '@/i18n/engineDisplay'
 import { Card, SegmentedControl } from '@/components/ui'
 
 /**
@@ -13,6 +15,7 @@ import { Card, SegmentedControl } from '@/components/ui'
  */
 export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, updateArea } = useProject()
+  const { t } = useI18n()
   const [pattern, setPattern] = useState<PatternId>(project.areas[0]?.patternId ?? 'stack')
   const [origin, setOrigin] = useState<'corner' | 'center' | 'edge'>(
     project.areas[0]?.origin ?? 'corner',
@@ -39,8 +42,14 @@ export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         )
         const r = calculate({ areas, tiles: project.tiles, materials: project.materials })
         const a = r.areas[0]
+        const originLabel =
+          o === 'center'
+            ? t('originLabelCentered')
+            : o === 'edge'
+              ? t('originLabelEdge')
+              : t('originLabelCorner')
         rows.push({
-          label: `${p.name}, ${o === 'center' ? 'centred' : o === 'edge' ? 'at the edge' : 'at the corner'}`,
+          label: `${patternName(p.id, p.name, t)}, ${originLabel}`,
           patternId: p.id,
           origin: o,
           tiles: a.tilesToBuy,
@@ -54,22 +63,20 @@ export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
     rows.sort((a, b) => a.tiles - b.tiles || a.cuts - b.cuts)
     return rows
-  }, [project, result])
+  }, [project, result, t])
 
   const cheapest = variations[0]
 
   if (variations.length === 0) {
     return (
-      <Card title="Nothing to compare">
-        <p className="text-sm text-ink-300">
-          Add a floor and this screen compares the ways it can be laid.
-        </p>
+      <Card title={t('whatIfNothingTitle')}>
+        <p className="text-sm text-ink-300">{t('whatIfNothingBody')}</p>
         <button
           type="button"
           className="btn btn-primary mt-3 w-full"
           onClick={() => onNavigate('calculator')}
         >
-          Go to the calculator
+          {t('goToCalculatorBtn')}
         </button>
       </Card>
     )
@@ -77,21 +84,18 @@ export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   return (
     <div className="space-y-3">
-      <Card title="What if it was laid differently">
-        <p className="text-xs leading-relaxed text-ink-400">
-          Every row is the same room, laid another way. The first row is the one that throws away
-          the least tile, which is not always the one that looks best.
-        </p>
+      <Card title={t('whatIfTitle')}>
+        <p className="text-xs leading-relaxed text-ink-400">{t('whatIfIntro')}</p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-ink-800 text-left text-[11px] uppercase tracking-wide text-ink-400">
-                <th className="py-2 pr-3 font-semibold">How it is laid</th>
-                <th className="py-2 pr-3 text-right font-semibold">Tiles</th>
-                <th className="py-2 pr-3 text-right font-semibold">Boxes</th>
-                <th className="py-2 pr-3 text-right font-semibold">Cut</th>
-                <th className="py-2 pr-3 text-right font-semibold">Waste</th>
-                <th className="py-2 text-right font-semibold">Covers</th>
+              <tr className="border-b border-ink-800 text-start text-[11px] uppercase tracking-wide text-ink-400">
+                <th className="py-2 pe-3 font-semibold">{t('colHowLaid')}</th>
+                <th className="py-2 pe-3 text-end font-semibold">{t('colTiles')}</th>
+                <th className="py-2 pe-3 text-end font-semibold">{t('colBoxes')}</th>
+                <th className="py-2 pe-3 text-end font-semibold">{t('colCut')}</th>
+                <th className="py-2 pe-3 text-end font-semibold">{t('colWaste')}</th>
+                <th className="py-2 text-end font-semibold">{t('colCovers')}</th>
               </tr>
             </thead>
             <tbody className="tnum">
@@ -105,18 +109,18 @@ export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) 
                       chosen ? 'text-clay-400' : 'text-ink-100'
                     }`}
                   >
-                    <td className="py-1.5 pr-3">
+                    <td className="py-1.5 pe-3">
                       {row.label}
                       {best && (
-                        <span className="ml-2 text-[11px] text-ink-400">fewest tiles</span>
+                        <span className="ms-2 text-[11px] text-ink-400">{t('fewestTilesTag')}</span>
                       )}
-                      {chosen && <span className="ml-2 text-[11px] text-clay-400">yours</span>}
+                      {chosen && <span className="ms-2 text-[11px] text-clay-400">{t('yoursTag')}</span>}
                     </td>
-                    <td className="py-1.5 pr-3 text-right">{row.tiles}</td>
-                    <td className="py-1.5 pr-3 text-right">{row.boxes}</td>
-                    <td className="py-1.5 pr-3 text-right">{row.cuts}</td>
-                    <td className="py-1.5 pr-3 text-right">{row.waste.toFixed(1)}%</td>
-                    <td className="py-1.5 text-right">{row.coverage}</td>
+                    <td className="py-1.5 pe-3 text-end">{row.tiles}</td>
+                    <td className="py-1.5 pe-3 text-end">{row.boxes}</td>
+                    <td className="py-1.5 pe-3 text-end">{row.cuts}</td>
+                    <td className="py-1.5 pe-3 text-end">{row.waste.toFixed(1)}%</td>
+                    <td className="py-1.5 text-end">{row.coverage}</td>
                   </tr>
                 )
               })}
@@ -125,29 +129,34 @@ export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         </div>
       </Card>
 
-      <Card title="Try it">
+      <Card title={t('tryItTitle')}>
         <div className="space-y-3">
           <SegmentedControl
-            label="Pattern"
+            label={t('patternLabel')}
             value={pattern}
             onChange={setPattern}
-            options={allPatterns().map((p) => ({ value: p.id, label: p.name }))}
+            options={allPatterns().map((p) => ({
+              value: p.id,
+              label: patternName(p.id, p.name, t),
+            }))}
             size="sm"
           />
           <SegmentedControl
-            label="Where it starts"
+            label={t('whereItStartsLabel')}
             value={origin}
             onChange={setOrigin}
             options={[
-              { value: 'corner', label: 'At the corner' },
-              { value: 'center', label: 'Centred' },
-              { value: 'edge', label: 'At the edge' },
+              { value: 'corner', label: t('originCorner') },
+              { value: 'center', label: t('originCenter') },
+              { value: 'edge', label: t('originEdge') },
             ]}
             size="sm"
           />
           <p className="text-xs leading-relaxed text-ink-400">
-            The first surface is {formatLength(result.areas[0]?.lengthMm ?? 0, project.units)} by{' '}
-            {formatLength(result.areas[0]?.widthMm ?? 0, project.units)}.
+            {t('firstSurfaceSize', {
+              length: formatLength(result.areas[0]?.lengthMm ?? 0, project.units),
+              width: formatLength(result.areas[0]?.widthMm ?? 0, project.units),
+            })}
           </p>
           <button
             type="button"
@@ -159,7 +168,7 @@ export function WhatIfPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               onNavigate('layout')
             }}
           >
-            Apply &amp; see it laid out
+            {t('applyAndSeeBtn')}
           </button>
         </div>
       </Card>

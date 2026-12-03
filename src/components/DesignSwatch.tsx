@@ -54,6 +54,7 @@ export function DesignSwatch({
       ref={ref}
       width={size}
       height={size}
+      dir="ltr"
       aria-hidden="true"
       className={`rounded border border-ink-700 object-cover ${className}`}
       style={{ width: size, height: size }}

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">瓷砖铺贴规划 Pro</string>
+    <string name="title_activity_main">瓷砖铺贴规划 Pro</string>
+    <string name="shortcut_calc_short">瓷砖计算</string>
+    <string name="shortcut_calc_long">打开瓷砖计算器</string>
+    <string name="shortcut_layout_short">铺贴方案</string>
+    <string name="shortcut_layout_long">查看瓷砖铺贴方案</string>
+    <string name="shortcut_camera_short">美缝计数</string>
+    <string name="shortcut_camera_long">使用相机计数瓷砖缝隙</string>
+    <string name="nav_settings">设置</string>
+    <string name="settings_language_title">语言</string>
+</resources>

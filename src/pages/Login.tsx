@@ -3,6 +3,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { usePreferences } from '@/state/PreferencesContext'
 import { triggerHaptic } from '@/lib/haptics'
 import type { Route } from '@/lib/router'
+import { useI18n } from '@/i18n'
 import { BrandHero } from '@/components/BrandHero'
 import { Badge, Callout, Card, SegmentedControl } from '@/components/ui'
 
@@ -23,6 +24,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
     resetPassword,
   } = useAuth()
   const { hapticsEnabled } = usePreferences()
+  const { t } = useI18n()
 
   const [mode, setMode] = useState<AuthMode>('signin')
   const [name, setName] = useState('')
@@ -38,31 +40,28 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <BrandHero
-          eyebrow="100% Offline & Open Source"
-          title="No account needed on this edition"
-          subtitle="All tile counts, layout plans, cut lists, PDF sheets, and saved jobs stay privately on your device."
-          badge={<Badge tone="good">FOSS Edition</Badge>}
+          eyebrow={t('fossLoginEyebrow')}
+          title={t('fossLoginTitle')}
+          subtitle={t('fossLoginSub')}
+          badge={<Badge tone="good">{t('fossEditionBadge')}</Badge>}
         />
-        <Card title="Offline-first privacy">
+        <Card title={t('offlineFirstPrivacyTitle')}>
           <div className="space-y-3">
-            <p className="text-sm leading-relaxed text-ink-300">
-              This FOSS edition contains zero cloud sign-in, trackers, or network accounts. Export
-              JSON backups anytime in Settings.
-            </p>
+            <p className="text-sm leading-relaxed text-ink-300">{t('fossLoginCardBody')}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 className="btn btn-primary min-h-12 flex-1"
                 onClick={() => onNavigate('calculator')}
               >
-                Back to calculator
+                {t('backToCalculatorShortBtn')}
               </button>
               <button
                 type="button"
                 className="btn btn-ghost min-h-12 flex-1"
                 onClick={() => onNavigate('account')}
               >
-                Open settings
+                {t('openSettingsBtn')}
               </button>
             </div>
           </div>
@@ -75,10 +74,14 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <BrandHero
-          eyebrow="Signed In"
-          title={`Welcome back${user.displayName ? `, ${user.displayName}` : ''}`}
-          subtitle={`Cloud backup is active for ${user.email}. Your saved projects and custom price book sync automatically.`}
-          badge={<Badge tone="good">Connected</Badge>}
+          eyebrow={t('signedInEyebrow')}
+          title={
+            user.displayName
+              ? t('welcomeBackNamedTitle', { name: user.displayName })
+              : t('welcomeBackTitle')
+          }
+          subtitle={t('cloudBackupActiveSub', { email: user.email })}
+          badge={<Badge tone="good">{t('connectedBadge')}</Badge>}
         />
         <div className="flex flex-wrap gap-2">
           <button
@@ -86,14 +89,14 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
             className="btn btn-primary min-h-12 flex-1"
             onClick={() => onNavigate('calculator')}
           >
-            Open calculator
+            {t('openCalculatorBtn')}
           </button>
           <button
             type="button"
             className="btn btn-ghost min-h-12 flex-1"
             onClick={() => onNavigate('account')}
           >
-            Account & settings
+            {t('accountAndSettingsBtn')}
           </button>
         </div>
       </div>
@@ -107,11 +110,11 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
 
     const trimmedEmail = email.trim()
     if (!isValidEmail(trimmedEmail)) {
-      setError('Enter a valid email address.')
+      setError(t('enterValidEmailErr'))
       return
     }
     if (password.length < 6) {
-      setError('Password must be at least 6 characters.')
+      setError(t('passwordMinLengthErr'))
       return
     }
 
@@ -125,7 +128,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
       }
       onNavigate('account')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to complete sign-in.')
+      setError(err instanceof Error ? err.message : t('unableSignInErr'))
     } finally {
       setBusy(false)
     }
@@ -140,7 +143,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
       await signInWithGoogle()
       onNavigate('account')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in could not be completed.')
+      setError(err instanceof Error ? err.message : t('googleSignInFailedErr'))
     } finally {
       setGoogleBusy(false)
     }
@@ -151,15 +154,15 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
     setNotice(null)
     const trimmedEmail = email.trim()
     if (!isValidEmail(trimmedEmail)) {
-      setError('Enter your email address above first, then tap Forgot password.')
+      setError(t('enterEmailForResetErr'))
       return
     }
     setBusy(true)
     try {
       await resetPassword(trimmedEmail)
-      setNotice(`Password reset link sent to ${trimmedEmail}. Check your inbox.`)
+      setNotice(t('resetLinkSentNotice', { email: trimmedEmail }))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send a password reset email.')
+      setError(err instanceof Error ? err.message : t('resetEmailFailedErr'))
     } finally {
       setBusy(false)
     }
@@ -168,23 +171,22 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <BrandHero
-        eyebrow="Optional Cloud Sync"
-        title={mode === 'signin' ? 'Sign in to Tile Planner Pro' : 'Create your Tile Planner account'}
-        subtitle="Sync your room layouts, cut schedules, and custom supplier prices across your phone and tablet. Everything works offline too."
-        badge={<Badge tone="neutral">Optional</Badge>}
+        eyebrow={t('optionalCloudSyncEyebrow')}
+        title={mode === 'signin' ? t('signInTitle') : t('createAccountHeroTitle')}
+        subtitle={t('loginHeroSub')}
+        badge={<Badge tone="neutral">{t('optionalBadge')}</Badge>}
       />
 
       {!isFirebaseConfigured && (
-        <Callout tone="warn" title="Cloud sign-in unavailable">
-          Cloud authentication is not configured in this build. Tap Continue offline below to use
-          every layout and estimating feature locally.
+        <Callout tone="warn" title={t('cloudSignInUnavailableTitle')}>
+          {t('cloudSignInUnavailableBody')}
         </Callout>
       )}
 
-      <Card title={mode === 'signin' ? 'Sign in' : 'Create account'}>
+      <Card title={mode === 'signin' ? t('signInCardTitle') : t('createAccountCardTitle')}>
         <div className="space-y-4">
           <SegmentedControl
-            label="Account action"
+            label={t('accountActionLabel')}
             value={mode}
             onChange={(v) => {
               setMode(v)
@@ -192,8 +194,8 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
               setNotice(null)
             }}
             options={[
-              { value: 'signin', label: 'Sign in' },
-              { value: 'signup', label: 'Create account' },
+              { value: 'signin', label: t('signInCardTitle') },
+              { value: 'signup', label: t('createAccountCardTitle') },
             ]}
           />
 
@@ -221,7 +223,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52Z"
               />
             </svg>
-            {googleBusy ? 'Connecting with Google...' : 'Continue with Google'}
+            {googleBusy ? t('connectingGoogleBtn') : t('continueWithGoogleBtn')}
           </button>
 
           <div className="relative py-1">
@@ -229,7 +231,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
               <div className="w-full border-t border-ink-800" />
             </div>
             <div className="relative flex justify-center">
-              <span className="bg-ink-900 px-3 text-xs text-ink-400">or with email</span>
+              <span className="bg-ink-900 px-3 text-xs text-ink-400">{t('orWithEmailDivider')}</span>
             </div>
           </div>
 
@@ -237,7 +239,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
             {mode === 'signup' && (
               <div>
                 <label className="label" htmlFor="auth-name">
-                  Full name or crew name
+                  {t('fullNameOrCrewLabel')}
                 </label>
                 <input
                   id="auth-name"
@@ -252,7 +254,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
 
             <div>
               <label className="label" htmlFor="auth-email">
-                Email
+                {t('emailLabel')}
               </label>
               <input
                 id="auth-email"
@@ -268,15 +270,15 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
 
             <div>
               <label className="label" htmlFor="auth-password">
-                Password
+                {t('passwordLabel')}
               </label>
               <div className="relative">
                 <input
                   id="auth-password"
                   type={showPassword ? 'text' : 'password'}
-                  className="field min-h-12 pr-12"
+                  className="field min-h-12 pe-12"
                   autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  placeholder="At least 6 characters"
+                  placeholder={t('passwordPlaceholder')}
                   required
                   minLength={6}
                   value={password}
@@ -285,8 +287,8 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-1 my-auto grid h-11 w-11 place-items-center rounded-lg text-ink-400 hover:text-ink-100"
+                  aria-label={showPassword ? t('hidePasswordAria') : t('showPasswordAria')}
+                  className="absolute inset-y-0 end-1 my-auto grid h-11 w-11 place-items-center rounded-lg text-ink-400 hover:text-ink-100"
                 >
                   {showPassword ? (
                     <svg
@@ -325,10 +327,10 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
               disabled={busy || googleBusy || !isFirebaseConfigured}
             >
               {busy
-                ? 'Please wait...'
+                ? t('pleaseWaitBtn')
                 : mode === 'signin'
-                  ? 'Sign in with email'
-                  : 'Create account'}
+                  ? t('signInWithEmailBtn')
+                  : t('createAccountCardTitle')}
             </button>
           </form>
 
@@ -339,7 +341,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
               disabled={busy || !isFirebaseConfigured}
               onClick={() => void handleReset()}
             >
-              Forgot your password?
+              {t('forgotPasswordBtn')}
             </button>
           )}
 
@@ -357,7 +359,7 @@ export function LoginPage({ onNavigate }: { onNavigate: (r: Route) => void }) {
               className="btn btn-ghost min-h-12 w-full"
               onClick={() => onNavigate('calculator')}
             >
-              Continue offline without an account
+              {t('continueOfflineBtn')}
             </button>
           </div>
         </div>

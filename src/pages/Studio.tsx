@@ -15,6 +15,8 @@ import {
   type RoomReading,
   type TileReading,
 } from '@/lib/ai'
+import { useI18n } from '@/i18n'
+import { knownLengthLabel, patternName } from '@/i18n/engineDisplay'
 import { Badge, Callout, Card, SelectField } from '@/components/ui'
 import { buyStudio, connectStore, restoreStudio, studioProduct } from '@/lib/billing/verify'
 
@@ -31,6 +33,7 @@ import { buyStudio, connectStore, restoreStudio, studioProduct } from '@/lib/bil
 export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, updateArea, updateTile, addTile } = useProject()
   const { user, flavor, entitlement, refreshEntitlement } = useAuth()
+  const { t } = useI18n()
 
   const [roomPhoto, setRoomPhoto] = useState<string>('')
   const [tilePhoto, setTilePhoto] = useState<string>('')
@@ -53,10 +56,6 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
   const refMm = SCALE_REFERENCES.find((r) => r.id === reference)?.mm ?? 762
   const refLabel = SCALE_REFERENCES.find((r) => r.id === reference)?.label ?? 'something'
 
-  // ---- the store ----
-  //
-  // The price is read when the page opens, so the button can say what it
-  // costs before it is pressed.
   useEffect(() => {
     let cancelled = false
     void (async () => {
@@ -71,33 +70,21 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
     }
   }, [])
 
-  /**
-   * Buy the Studio.
-   *
-   * The purchase is made in the store, and then the server is told about it.
-   * The server checks it with Google, and only then does the Studio open.
-   */
   const buy = async () => {
     setBusy('buy')
     setError('')
     setNotice('')
     try {
       await buyStudio()
-      setNotice('The Studio is yours. Thank you.')
+      setNotice(t('studioYoursNotice'))
       await refreshEntitlement()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The purchase did not go through.')
+      setError(e instanceof Error ? e.message : t('purchaseFailedErr'))
     } finally {
       setBusy('')
     }
   }
 
-  /**
-   * Give back a purchase made before.
-   *
-   * The purchase follows the account, so a phone that has never seen it can
-   * still find it.
-   */
   const restore = async () => {
     setBusy('restore')
     setError('')
@@ -105,13 +92,13 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
     try {
       const found = await restoreStudio()
       if (found) {
-        setNotice('The Studio is yours. Thank you.')
+        setNotice(t('studioYoursNotice'))
         await refreshEntitlement()
       } else {
-        setNotice('There is no purchase on this account.')
+        setNotice(t('purchaseNotFoundNotice'))
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The purchase could not be found.')
+      setError(e instanceof Error ? e.message : t('purchaseLookupFailedErr'))
     } finally {
       setBusy('')
     }
@@ -122,15 +109,14 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       const photo = await preparePhoto(file)
       return photo.dataUrl
     } catch {
-      setError('That photo could not be read.')
+      setError(t('cameraPhotoError'))
       return ''
     }
   }
 
-  // ---- measure a room ----
   const measure = async () => {
     if (!roomPhoto) {
-      setError('Take a photo of the room first.')
+      setError(t('takeRoomPhotoFirstErr'))
       return
     }
     setBusy('measure')
@@ -145,19 +131,18 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       setReading(found)
       if (found.lengthMm > 0 && found.widthMm > 0 && area) {
         updateArea(area.id, { lengthMm: found.lengthMm, widthMm: found.widthMm })
-        setNotice('The room is filled in. Check it before you order.')
+        setNotice(t('roomFilledNotice'))
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The room could not be measured.')
+      setError(e instanceof Error ? e.message : t('roomMeasureFailedErr'))
     } finally {
       setBusy('')
     }
   }
 
-  // ---- identify a tile ----
   const identify = async () => {
     if (!tilePhoto) {
-      setError('Take a photo of the tile first.')
+      setError(t('takeTilePhotoFirstErr'))
       return
     }
     setBusy('identify')
@@ -171,23 +156,22 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       })
       setTileReading(found)
       if (found.lengthMm > 0 && found.widthMm > 0 && area) {
-        const tile = project.tiles.find((t) => t.id === area.tileId)
+        const tile = project.tiles.find((item) => item.id === area.tileId)
         if (tile) {
           updateTile(tile.id, { lengthMm: found.lengthMm, widthMm: found.widthMm })
-          setNotice('The tile is filled in. Check it before you order.')
+          setNotice(t('tileFilledNotice'))
         }
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The tile could not be identified.')
+      setError(e instanceof Error ? e.message : t('tileIdentifyFailedErr'))
     } finally {
       setBusy('')
     }
   }
 
-  // ---- the design studio ----
   const design = async () => {
     if (brief.trim().length < 5) {
-      setError('Say what you want in a sentence or two.')
+      setError(t('briefTooShortErr'))
       return
     }
     setBusy('design')
@@ -204,7 +188,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       setProposals(answer.proposals)
       if (answer.notes) setNotice(answer.notes)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The designs could not be made.')
+      setError(e instanceof Error ? e.message : t('designsFailedErr'))
     } finally {
       setBusy('')
     }
@@ -212,7 +196,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   const applyProposal = (proposal: DesignProposal) => {
     if (!area) return
-    const existingTile = project.tiles.find((t) => t.id === proposal.tileId)
+    const existingTile = project.tiles.find((item) => item.id === proposal.tileId)
     const targetTileId = existingTile ? existingTile.id : `tile-${proposal.tileId}`
 
     if (!existingTile) {
@@ -240,25 +224,24 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
     }
 
     updateArea(area.id, { tileId: targetTileId, patternId: proposal.patternId as never })
-    setNotice(`"${proposal.name}" is in the calculator. Check the numbers before you order.`)
+    setNotice(t('proposalAppliedNotice', { name: proposal.name }))
     onNavigate('calculator')
   }
 
-  // ---- the render ----
   const render = async () => {
     if (!roomPhoto) {
-      setError('The render needs a photo of your room.')
+      setError(t('renderNeedsPhotoErr'))
       return
     }
     if (!entitlement.render) {
-      setError('The render is not available on this account.')
+      setError(t('renderUnavailableErr'))
       return
     }
     setBusy('render')
     setError('')
     setNotice('')
     try {
-      const tile = project.tiles.find((t) => t.id === area?.tileId)
+      const tile = project.tiles.find((item) => item.id === area?.tileId)
       const preset = TILE_PRESETS.find((p) => p.id === tile?.id)
       const picture = await cloudRender.render({
         roomImageBase64: roomPhoto,
@@ -270,9 +253,9 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         groutWidthMm: tile?.groutWidthMm ?? 3.175,
       })
       setRenderUrl(picture?.dataUrl ?? '')
-      if (!picture) setError('The picture could not be drawn. Try again in a moment.')
+      if (!picture) setError(t('renderRetryErr'))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The picture could not be drawn.')
+      setError(e instanceof Error ? e.message : t('renderFailedErr'))
     } finally {
       setBusy('')
     }
@@ -280,18 +263,16 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   if (flavor === 'foss') {
     return (
-      <Card title="The Studio">
-        <Callout tone="info" title="Offline FOSS Edition">
-          Cloud AI design proposals and room photo rendering are excluded from the offline FOSS
-          edition. Use the on-device tile layout calculator, 3D room view, cut lists, and camera
-          grout-joint counter anytime without a network connection.
+      <Card title={t('studioTitle')}>
+        <Callout tone="info" title={t('fossEditionTitle')}>
+          {t('studioFossBody')}
         </Callout>
         <button
           type="button"
           className="btn btn-primary mt-3 w-full"
           onClick={() => onNavigate('calculator')}
         >
-          Back to the calculator
+          {t('backToCalculatorBtn')}
         </button>
       </Card>
     )
@@ -299,15 +280,11 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   if (!entitlement.cloudAI) {
     return (
-      <Card title="The Studio">
-        <Callout tone="info" title="The Studio is for subscribers">
-          The design studio, the photorealistic render and the advisor are included in Studio Pro.
-          The calculator, the drawing, the printable sheet and the counting the phone does
-          itself are free, and they stay free.
+      <Card title={t('studioTitle')}>
+        <Callout tone="info" title={t('studioSubscribersTitle')}>
+          {t('studioSubscribersBody')}
         </Callout>
-        <p className="mt-3 text-xs leading-relaxed text-ink-400">
-          Choose Monthly, Yearly, or a single Lifetime Studio unlock on Google Play.
-        </p>
+        <p className="mt-3 text-xs leading-relaxed text-ink-400">{t('studioSubscribersNote')}</p>
         {user ? (
           <>
             <button
@@ -317,8 +294,8 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               disabled={busy === 'buy' || !product}
             >
               {busy === 'buy'
-                ? 'Opening the store...'
-                : `Buy the Studio${product?.price ? ` — ${product.price}` : ''}`}
+                ? t('openingStoreBtn')
+                : `${t('buyStudioBtn')}${product?.price ? ` — ${product.price}` : ''}`}
             </button>
             {error && <p className="mt-2 text-sm text-alert-400">{error}</p>}
             {notice && <p className="mt-2 text-sm text-ink-300">{notice}</p>}
@@ -328,7 +305,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               onClick={restore}
               disabled={busy === 'restore'}
             >
-              {busy === 'restore' ? 'Looking...' : 'Restore purchases'}
+              {busy === 'restore' ? t('lookingBtn') : t('restorePurchasesBtn')}
             </button>
           </>
         ) : (
@@ -337,7 +314,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             className="btn btn-ghost mt-3 w-full"
             onClick={() => onNavigate('login')}
           >
-            Sign in to link purchases across devices
+            {t('signInLinkPurchasesBtn')}
           </button>
         )}
         <button
@@ -346,14 +323,14 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           data-testid="view-studio-plans"
           onClick={() => onNavigate('subscription')}
         >
-          View Studio Pro plans
+          {t('viewStudioProPlansBtn')}
         </button>
         <button
           type="button"
           className="btn btn-ghost mt-3 w-full"
           onClick={() => onNavigate('calculator')}
         >
-          Back to the calculator
+          {t('backToCalculatorBtn')}
         </button>
       </Card>
     )
@@ -361,11 +338,10 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
   return (
     <div className="space-y-3">
-      <Card title="The Studio">
+      <Card title={t('studioTitle')}>
         <p className="text-xs leading-relaxed text-ink-400">
-          A photograph cannot give scale on its own, so every tool here asks how long one thing
-          in the picture is. Nothing here needs an account
-          {user ? '' : ', so you can use it straight away'}.
+          {t('studioIntroPrefix')}
+          {user ? '' : t('studioIntroGuestSuffix')}.
         </p>
         {error && (
           <div className="mt-3">
@@ -379,7 +355,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         )}
       </Card>
 
-      <Card title="A photo of the room">
+      <Card title={t('photoOfRoomTitle')}>
         <input
           ref={roomFile}
           type="file"
@@ -400,37 +376,35 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             className="btn btn-ghost"
             onClick={() => roomFile.current?.click()}
           >
-            {roomPhoto ? 'Take another photo' : 'Take a photo of the room'}
+            {roomPhoto ? t('takeAnotherPhotoBtn') : t('takePhotoOfRoomBtn')}
           </button>
           {roomPhoto && (
             <img
               src={roomPhoto}
-              alt="The room"
+              alt={t('theRoomAlt')}
               className="h-16 w-24 rounded-lg border border-ink-700 object-cover"
             />
           )}
         </div>
         <div className="mt-3">
           <SelectField
-            label="What is the known size in the picture?"
+            label={t('knownSizeInPictureLabel')}
             value={reference}
             onChange={setReference}
             options={SCALE_REFERENCES.map((r) => ({
               value: r.id,
-              label: `${r.label} (${r.mm} mm)`,
+              label: `${knownLengthLabel(r.id, r.label, t)} (${r.mm} mm)`,
             }))}
-            hint="Pick the thing you can see and know how big it is."
+            hint={t('knownSizeInPictureHint')}
           />
         </div>
       </Card>
 
       <Card
-        title="Measure the room"
-        action={busy === 'measure' ? <Badge tone="neutral">working</Badge> : undefined}
+        title={t('measureRoomCardTitle')}
+        action={busy === 'measure' ? <Badge tone="neutral">{t('workingBadge')}</Badge> : undefined}
       >
-        <p className="text-xs leading-relaxed text-ink-400">
-          The room's length, width and height, and the doors and windows it can see.
-        </p>
+        <p className="text-xs leading-relaxed text-ink-400">{t('measureRoomCardDesc')}</p>
         <button
           type="button"
           className="btn btn-primary mt-3 w-full"
@@ -438,26 +412,26 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           disabled={busy !== '' || !roomPhoto}
           data-testid="measure-room"
         >
-          Measure it
+          {t('measureItBtn')}
         </button>
         {reading && (
           <div className="mt-3 space-y-1 text-sm">
             <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Length</span>
+              <span className="text-ink-400">{t('lengthLabel')}</span>
               <span className="text-ink-100 tnum">
-                {reading.lengthMm > 0 ? formatLength(reading.lengthMm, project.units) : 'not sure'}
+                {reading.lengthMm > 0 ? formatLength(reading.lengthMm, project.units) : t('notSureLabel')}
               </span>
             </div>
             <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Width</span>
+              <span className="text-ink-400">{t('widthLabel')}</span>
               <span className="text-ink-100 tnum">
-                {reading.widthMm > 0 ? formatLength(reading.widthMm, project.units) : 'not sure'}
+                {reading.widthMm > 0 ? formatLength(reading.widthMm, project.units) : t('notSureLabel')}
               </span>
             </div>
             <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Height</span>
+              <span className="text-ink-400">{t('heightLabel')}</span>
               <span className="text-ink-100 tnum">
-                {reading.heightMm > 0 ? formatLength(reading.heightMm, project.units) : 'not sure'}
+                {reading.heightMm > 0 ? formatLength(reading.heightMm, project.units) : t('notSureLabel')}
               </span>
             </div>
             {reading.openings.map((o, i) => (
@@ -466,7 +440,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
                 className="flex justify-between border-b border-ink-800/70 py-1"
               >
                 <span className="text-ink-400">{o.name}</span>
-                <span className="text-ink-100 tnum">
+                <span dir="ltr" className="text-ink-100 tnum">
                   {Math.round(o.widthMm)} x {Math.round(o.heightMm)} mm
                 </span>
               </div>
@@ -477,12 +451,10 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       </Card>
 
       <Card
-        title="Identify the tile"
-        action={busy === 'identify' ? <Badge tone="neutral">working</Badge> : undefined}
+        title={t('identifyTileCardTitle')}
+        action={busy === 'identify' ? <Badge tone="neutral">{t('workingBadge')}</Badge> : undefined}
       >
-        <p className="text-xs leading-relaxed text-ink-400">
-          The real size of a tile, which is usually a little under the size it was sold as.
-        </p>
+        <p className="text-xs leading-relaxed text-ink-400">{t('identifyTileCardDesc')}</p>
         <input
           ref={tileFile}
           type="file"
@@ -502,12 +474,12 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             className="btn btn-ghost"
             onClick={() => tileFile.current?.click()}
           >
-            {tilePhoto ? 'Take another photo' : 'Take a photo of the tile'}
+            {tilePhoto ? t('takeAnotherPhotoBtn') : t('takePhotoOfTileBtn')}
           </button>
           {tilePhoto && (
             <img
               src={tilePhoto}
-              alt="The tile"
+              alt={t('theTileAlt')}
               className="h-16 w-24 rounded-lg border border-ink-700 object-cover"
             />
           )}
@@ -519,34 +491,34 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           disabled={busy !== '' || !tilePhoto}
           data-testid="identify-tile"
         >
-          Identify it
+          {t('identifyItBtn')}
         </button>
         {tileReading && (
           <div className="mt-3 space-y-1 text-sm">
             <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Size</span>
-              <span className="text-ink-100 tnum">
+              <span className="text-ink-400">{t('sizeLabel')}</span>
+              <span dir="ltr" className="text-ink-100 tnum">
                 {tileReading.lengthMm > 0
                   ? `${formatInches(tileReading.lengthMm, project.units, { withUnit: false })}" x ${formatInches(
                       tileReading.widthMm,
                       project.units,
                       { withUnit: false },
                     )}"`
-                  : 'not sure'}
+                  : t('notSureLabel')}
               </span>
             </div>
             <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Material</span>
-              <span className="text-ink-100">{tileReading.material || 'not sure'}</span>
+              <span className="text-ink-400">{t('materialLabel')}</span>
+              <span className="text-ink-100">{tileReading.material || t('notSureLabel')}</span>
             </div>
             <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">Finish</span>
-              <span className="text-ink-100">{tileReading.finish || 'not sure'}</span>
+              <span className="text-ink-400">{t('finishLabel')}</span>
+              <span className="text-ink-100">{tileReading.finish || t('notSureLabel')}</span>
             </div>
             <div className="flex justify-between border-b border-ink-800/70 py-1">
-              <span className="text-ink-400">The size it was sold as</span>
+              <span className="text-ink-400">{t('nominalSizeLabel')}</span>
               <span className="text-ink-100">
-                {tileReading.isNominal ? 'yes' : 'no, it is smaller'}
+                {tileReading.isNominal ? t('yesLabel') : t('noSmallerLabel')}
               </span>
             </div>
             <p className="text-xs text-ink-400">{tileReading.notes}</p>
@@ -555,15 +527,13 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       </Card>
 
       <Card
-        title="Three designs"
-        action={busy === 'design' ? <Badge tone="neutral">working</Badge> : undefined}
+        title={t('threeDesignsTitle')}
+        action={busy === 'design' ? <Badge tone="neutral">{t('workingBadge')}</Badge> : undefined}
       >
-        <p className="text-xs leading-relaxed text-ink-400">
-          Say what you want and three complete designs come back, each one a tile the app can lay.
-        </p>
+        <p className="text-xs leading-relaxed text-ink-400">{t('threeDesignsDesc')}</p>
         <textarea
           className="field mt-3 min-h-20"
-          placeholder="Warm and modern, and it has to hide dirt."
+          placeholder={t('designBriefPlaceholder')}
           value={brief}
           onChange={(e) => setBrief(e.target.value)}
           data-testid="design-brief"
@@ -575,7 +545,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           disabled={busy !== ''}
           data-testid="make-designs"
         >
-          Propose three
+          {t('proposeThreeBtn')}
         </button>
 
         {proposals.length > 0 && (
@@ -587,7 +557,9 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-semibold text-ink-100">{proposal.name}</span>
-                  <Badge tone="neutral">{proposal.patternId.replace('-', ' ')}</Badge>
+                  <Badge tone="neutral">
+                    {patternName(proposal.patternId as never, proposal.patternId.replace('-', ' '), t)}
+                  </Badge>
                 </div>
                 <div className="mt-1 flex items-center gap-2">
                   {proposal.palette.slice(0, 4).map((colour, j) => (
@@ -601,7 +573,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
                   <span
                     className="h-4 w-4 rounded border border-ink-700"
                     style={{ background: proposal.groutColor }}
-                    title={`grout ${proposal.groutColor}`}
+                    title={proposal.groutColor}
                   />
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-ink-300">{proposal.whyItWorks}</p>
@@ -610,7 +582,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
                   className="btn btn-ghost mt-2 w-full"
                   onClick={() => applyProposal(proposal)}
                 >
-                  Use this
+                  {t('useThisBtn')}
                 </button>
               </div>
             ))}
@@ -619,13 +591,10 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
       </Card>
 
       <Card
-        title="See the room with the tile in it"
-        action={busy === 'render' ? <Badge tone="neutral">working</Badge> : undefined}
+        title={t('seeRoomWithTileTitle')}
+        action={busy === 'render' ? <Badge tone="neutral">{t('workingBadge')}</Badge> : undefined}
       >
-        <p className="text-xs leading-relaxed text-ink-400">
-          Your photo of the room, with the floor you chose drawn in. It is a picture the model
-          made, so check it against the drawing before you order.
-        </p>
+        <p className="text-xs leading-relaxed text-ink-400">{t('seeRoomWithTileDesc')}</p>
         <button
           type="button"
           className="btn btn-primary mt-3 w-full"
@@ -633,36 +602,32 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           disabled={busy !== '' || !roomPhoto}
           data-testid="render-room"
         >
-          Draw it
+          {t('drawItBtn')}
         </button>
         {renderUrl && (
           <img
             src={renderUrl}
-            alt="The room with the new floor"
+            alt={t('renderedRoomAlt')}
             className="mt-3 w-full rounded-lg border border-ink-700"
             data-testid="render-picture"
           />
         )}
         {result.totals.tiles > 0 && (
           <p className="mt-3 text-xs text-ink-400">
-            The app says {result.totals.tiles} tiles in {result.totals.boxes} boxes. The
-            picture is what it might look like, not what will be ordered.
+            {t('renderCountNote', { tiles: result.totals.tiles, boxes: result.totals.boxes })}
           </p>
         )}
       </Card>
 
-      <Card title="Under it">
-        <p className="text-xs leading-relaxed text-ink-400">
-          The waterproofing and the underlayment are set on the materials screen, because they
-          are a job rather than a room.
-        </p>
+      <Card title={t('calcUnderItTitle')}>
+        <p className="text-xs leading-relaxed text-ink-400">{t('studioUnderItBody')}</p>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
             className="btn btn-ghost"
             onClick={() => onNavigate('materials')}
           >
-            Go to the materials
+            {t('goToMaterialsBtn')}
           </button>
           <button
             type="button"
@@ -670,7 +635,7 @@ export function StudioPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             onClick={() => onNavigate('advisor')}
             data-testid="go-to-advisor"
           >
-            Ask the advisor
+            {t('askAdvisorBtn')}
           </button>
         </div>
       </Card>

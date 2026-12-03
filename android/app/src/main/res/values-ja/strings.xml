@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">タイルプランナー Pro</string>
+    <string name="title_activity_main">タイルプランナー Pro</string>
+    <string name="shortcut_calc_short">タイル計算</string>
+    <string name="shortcut_calc_long">タイル計算機を開く</string>
+    <string name="shortcut_layout_short">割り付け図</string>
+    <string name="shortcut_layout_long">タイル割り付け図を表示</string>
+    <string name="shortcut_camera_short">目地カウント</string>
+    <string name="shortcut_camera_long">カメラで目地数を計測</string>
+    <string name="nav_settings">設定</string>
+    <string name="settings_language_title">言語</string>
+</resources>

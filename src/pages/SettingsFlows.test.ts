@@ -62,6 +62,7 @@ vi.mock('@backend', () => ({
 
 const { PreferencesProvider } = await import('@/state/PreferencesContext')
 const { ProjectProvider } = await import('@/state/ProjectContext')
+const { applyLocaleTag } = await import('@/i18n')
 const { LoginPage } = await import('@/pages/Login')
 const { SubscriptionPage } = await import('@/pages/Subscription')
 const { AccountPage } = await import('@/pages/Account')
@@ -80,6 +81,7 @@ describe('Login, Subscription, Settings & Backup flows', () => {
   beforeEach(() => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     localStorage.clear()
+    applyLocaleTag('', false)
     document.documentElement.classList.remove('dark', 'light')
     authState.user = null
     authState.flavor = 'play'
@@ -266,5 +268,34 @@ describe('Login, Subscription, Settings & Backup flows', () => {
     expect(res.importedPrices).toBe(1)
     expect(listLocalProjects()[0].name).toBe('Hallway Herringbone')
     expect(loadLocalPriceBook()['tile.porcelain'].low).toBe(5)
+  })
+
+  it('switches language and updates RTL document direction from Settings', () => {
+    renderWithProviders(createElement(AccountPage, { onNavigate: vi.fn() }))
+
+    const pickerBtn = container.querySelector('[data-testid="open-language-picker"]') as HTMLButtonElement
+    expect(pickerBtn).toBeTruthy()
+    act(() => {
+      pickerBtn.click()
+    })
+
+    const arBtn = container.querySelector('[data-testid="language-option-ar"]') as HTMLButtonElement
+    expect(arBtn).toBeTruthy()
+    act(() => {
+      arBtn.click()
+    })
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(document.documentElement.lang).toBe('ar')
+    expect(container.textContent).toContain('العربية')
+
+    const pickerAfter = container.querySelector('[data-testid="open-language-picker"]') as HTMLButtonElement
+    act(() => {
+      pickerAfter.click()
+    })
+    const sysBtn = container.querySelector('[data-testid="language-option-system"]') as HTMLButtonElement
+    act(() => {
+      sysBtn.click()
+    })
+    expect(document.documentElement.dir).toBe('ltr')
   })
 })

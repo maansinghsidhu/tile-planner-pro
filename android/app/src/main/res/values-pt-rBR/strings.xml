@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Planejador de Pisos Pro</string>
+    <string name="title_activity_main">Planejador de Pisos Pro</string>
+    <string name="shortcut_calc_short">Calc. de Pisos</string>
+    <string name="shortcut_calc_long">Abrir calculadora de pisos</string>
+    <string name="shortcut_layout_short">Plano de Paginação</string>
+    <string name="shortcut_layout_long">Ver plano de paginação</string>
+    <string name="shortcut_camera_short">Contar Juntas</string>
+    <string name="shortcut_camera_long">Contar juntas de rejunte com a câmera</string>
+    <string name="nav_settings">Configurações</string>
+    <string name="settings_language_title">Idioma</string>
+</resources>

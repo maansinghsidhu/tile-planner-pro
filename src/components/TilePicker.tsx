@@ -3,6 +3,7 @@ import type { Area, TileSpec } from '@/engine'
 import { DESIGN_IDS } from '@/render'
 import { formatInches } from '@/engine'
 import { preparePhoto } from '@/lib/photo'
+import { useI18n } from '@/i18n'
 import { DesignSwatch } from './DesignSwatch'
 import { Card, Labeled, NumberField, SizeField } from './ui'
 
@@ -29,12 +30,13 @@ export function TilePicker({
   onChangeTile: (tileId: string, patch: Partial<TileSpec>) => void
   onAddTile: (tile: TileSpec) => void
 }) {
+  const { t } = useI18n()
   const [showCustom, setShowCustom] = useState(false)
   const [customLength, setCustomLength] = useState(304.8)
   const [customWidth, setCustomWidth] = useState(304.8)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const tile = tiles.find((t) => t.id === area.tileId)
+  const tile = tiles.find((item) => item.id === area.tileId)
 
   const addCustom = () => {
     const newTile: TileSpec = {
@@ -69,39 +71,40 @@ export function TilePicker({
 
   return (
     <div className="space-y-3">
-      <span className="label mb-0">Tile</span>
+      <span className="label mb-0">{t('tileLabel')}</span>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-        {tiles.map((t) => {
-          const active = t.id === area.tileId
+        {tiles.map((item) => {
+          const active = item.id === area.tileId
           return (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
-              onClick={() => onSelectTile(t.id)}
+              onClick={() => onSelectTile(item.id)}
               aria-pressed={active}
-              data-testid={`tile-${t.id}`}
-              className={`rounded-xl border p-1.5 text-left transition-colors ${
+              data-testid={`tile-${item.id}`}
+              className={`rounded-xl border p-1.5 text-start transition-colors ${
                 active
                   ? 'border-clay-500 bg-clay-500/12'
                   : 'border-ink-700 bg-ink-850 hover:border-ink-600'
               }`}
             >
               <DesignSwatch
-                designId={t.photoDataUrl ? 'plain' : t.designId ?? 'plain'}
+                designId={item.photoDataUrl ? 'plain' : item.designId ?? 'plain'}
                 size={52}
-                tileWidthMm={t.lengthMm}
-                tileHeightMm={t.widthMm}
-                finish={t.finish}
-                groutColor={t.groutColor}
+                tileWidthMm={item.lengthMm}
+                tileHeightMm={item.widthMm}
+                finish={item.finish}
+                groutColor={item.groutColor}
                 className="w-full"
               />
               <span
+                dir="ltr"
                 className={`mt-1 block text-[11px] leading-tight ${
                   active ? 'text-clay-400' : 'text-ink-400'
                 }`}
               >
-                {formatInches(t.lengthMm, units, { withUnit: false })} x{' '}
-                {formatInches(t.widthMm, units, { withUnit: false })}
+                {formatInches(item.lengthMm, units, { withUnit: false })} x{' '}
+                {formatInches(item.widthMm, units, { withUnit: false })}
               </span>
             </button>
           )
@@ -114,21 +117,21 @@ export function TilePicker({
         onClick={() => setShowCustom((v) => !v)}
         data-testid="add-custom-tile"
       >
-        {showCustom ? 'Close' : '+ A tile of your own size'}
+        {showCustom ? t('closeBtn') : t('addCustomTileBtn')}
       </button>
 
       {showCustom && (
         <div className="rounded-xl border border-ink-700 bg-ink-850 p-3">
           <div className="grid grid-cols-2 gap-3">
             <SizeField
-              label="Length"
+              label={t('lengthLabel')}
               canonicalMm={customLength}
               onChange={setCustomLength}
               units={units}
               id="custom-tile-length"
             />
             <SizeField
-              label="Width"
+              label={t('widthLabel')}
               canonicalMm={customWidth}
               onChange={setCustomWidth}
               units={units}
@@ -141,14 +144,14 @@ export function TilePicker({
             onClick={addCustom}
             data-testid="add-tile-confirm"
           >
-            Add this tile
+            {t('addThisTileBtn')}
           </button>
         </div>
       )}
 
       {tile && (
         <>
-          <span className="label mb-0">How it looks</span>
+          <span className="label mb-0">{t('howItLooksLabel')}</span>
           <div className="grid grid-cols-5 gap-2 sm:grid-cols-7">
             {DESIGN_IDS.map((design) => {
               const active = !tile.photoDataUrl && tile.designId === design
@@ -195,20 +198,17 @@ export function TilePicker({
               className="btn btn-ghost flex-1"
               onClick={() => fileRef.current?.click()}
             >
-              {tile.photoDataUrl ? 'Use a different photo' : 'Use a photo of my tile'}
+              {tile.photoDataUrl ? t('useDifferentPhotoBtn') : t('useOwnTilePhotoBtn')}
             </button>
           </div>
           {tile.photoDataUrl && (
-            <p className="text-xs text-ink-400">
-              Your own picture is drawn on every tile, so the floor looks like the tile you
-              bought.
-            </p>
+            <p className="text-xs text-ink-400">{t('ownTilePhotoHint')}</p>
           )}
 
-          <span className="label mb-0">The joint</span>
+          <span className="label mb-0">{t('theJointLabel')}</span>
           <div className="grid grid-cols-2 gap-3">
             <SizeField
-              label="Grout width"
+              label={t('groutWidthLabel')}
               canonicalMm={tile.groutWidthMm}
               onChange={(mm) => onChangeTile(tile.id, { groutWidthMm: mm })}
               units={units}
@@ -216,13 +216,13 @@ export function TilePicker({
               min={0}
               id={`grout-width-${tile.id}`}
             />
-            <Labeled label="Grout colour">
+            <Labeled label={t('groutColourLabel')}>
               <input
                 type="color"
                 className="h-9 w-full cursor-pointer rounded-lg border border-ink-700 bg-ink-850 p-1"
                 value={tile.groutColor}
                 onChange={(e) => onChangeTile(tile.id, { groutColor: e.target.value })}
-                aria-label="Grout colour"
+                aria-label={t('groutColourLabel')}
               />
             </Labeled>
           </div>
@@ -236,12 +236,13 @@ export function TilePicker({
  * The tile of an area, for the screen that lists them.
  */
 export function TileSummary({ tile, units }: { tile?: TileSpec; units: 'imperial' | 'metric' }) {
-  if (!tile) return <span className="text-ink-400">No tile</span>
+  const { t } = useI18n()
+  if (!tile) return <span className="text-ink-400">{t('noTileLabel')}</span>
   return (
-    <span>
+    <span dir="ltr">
       {formatInches(tile.lengthMm, units, { withUnit: false })} x{' '}
       {formatInches(tile.widthMm, units, { withUnit: false })}
-      {tile.photoDataUrl ? ' (your photo)' : ''}
+      {tile.photoDataUrl ? t('yourPhotoSuffix') : ''}
     </span>
   )
 }

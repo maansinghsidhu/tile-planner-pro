@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">टाइल प्लानर Pro</string>
+    <string name="title_activity_main">टाइल प्लानर Pro</string>
+    <string name="shortcut_calc_short">टाइल गणना</string>
+    <string name="shortcut_calc_long">टाइल कैलकुलेटर खोलें</string>
+    <string name="shortcut_layout_short">लेआउट प्लान</string>
+    <string name="shortcut_layout_long">टाइल लेआउट प्लान देखें</string>
+    <string name="shortcut_camera_short">जॉइंट काउंट</string>
+    <string name="shortcut_camera_long">कैमरे से ग्राउट जॉइंट गिनें</string>
+    <string name="nav_settings">सेटिंग्स</string>
+    <string name="settings_language_title">भाषा</string>
+</resources>

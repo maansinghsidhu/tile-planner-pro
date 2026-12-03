@@ -1,0 +1,7 @@
+Bem-vindo ao Planejador de Pisos Pro v1.0.0!
+- Paginação peça a peça com 6 padrões (Alinhado, 1/2, 1/3, 1/4, Espinha de peixe, Diagonal)
+- Plantas 2D, elevações de parede e prévia 3D da porta
+- Lista completa de recortes com reaproveitamento de sobras
+- Cálculo de argamassa, rejunte, base, perfis e tabela de preços
+- Folhas PDF e listas CSV
+- Contador de juntas offline pela câmera e sincronização opcional

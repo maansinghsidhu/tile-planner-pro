@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Perencana Keramik Pro</string>
+    <string name="title_activity_main">Perencana Keramik Pro</string>
+    <string name="shortcut_calc_short">Hitung Keramik</string>
+    <string name="shortcut_calc_long">Buka kalkulator keramik</string>
+    <string name="shortcut_layout_short">Pola Pasang</string>
+    <string name="shortcut_layout_long">Lihat rencana pola keramik</string>
+    <string name="shortcut_camera_short">Hitung Nat</string>
+    <string name="shortcut_camera_long">Hitung garis nat dengan kamera</string>
+    <string name="nav_settings">Pengaturan</string>
+    <string name="settings_language_title">Bahasa</string>
+</resources>

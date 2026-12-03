@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Planificateur Carrelage Pro</string>
+    <string name="title_activity_main">Planificateur Carrelage Pro</string>
+    <string name="shortcut_calc_short">Calc. Carrelage</string>
+    <string name="shortcut_calc_long">Ouvrir la calculatrice de carrelage</string>
+    <string name="shortcut_layout_short">Plan de Calepinage</string>
+    <string name="shortcut_layout_long">Voir le plan de pose</string>
+    <string name="shortcut_camera_short">Compter Joints</string>
+    <string name="shortcut_camera_long">Compter les joints par caméra</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="settings_language_title">Langue</string>
+</resources>

@@ -9,23 +9,10 @@ import {
 import { useProject } from '@/state/ProjectContext'
 import { priceFor, priceIdForMaterial } from '@/data/prices'
 import { downloadBlob, downloadText, fileNameFor } from '@/lib/download'
+import { useI18n } from '@/i18n'
+import { priceUnitLabel, warningMessage } from '@/i18n/engineDisplay'
 import { PriceBookCard } from '@/components/PriceBookCard'
 import { Card, Callout, SelectField, StatTile, Toggle } from '@/components/ui'
-
-const TROWEL_OPTIONS: { value: TrowelSize; label: string }[] = [
-  { value: '1/4x1/4', label: '1/4" x 1/4" notch (small tile)' },
-  { value: '1/4x3/8', label: '1/4" x 3/8" notch (medium tile)' },
-  { value: '1/2x1/2', label: '1/2" x 1/2" notch (large format)' },
-  { value: '3/4x9/16', label: '3/4" x 9/16" U-notch (extra deep)' },
-]
-
-const UNDERLAYMENT_OPTIONS: { value: Underlayment; label: string }[] = [
-  { value: 'none', label: 'None (straight onto concrete)' },
-  { value: 'cement-board', label: 'Cement backer board' },
-  { value: 'levelling', label: 'Self-levelling compound' },
-  { value: 'membrane', label: 'Uncoupling membrane' },
-  { value: 'plywood', label: 'Plywood subfloor' },
-]
 
 /**
  * The numbers, and the materials.
@@ -36,32 +23,38 @@ const UNDERLAYMENT_OPTIONS: { value: Underlayment; label: string }[] = [
  */
 export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, setMaterials } = useProject()
+  const { t, intlLocale } = useI18n()
   const totals = result.totals
   const units = project.units
+
+  const trowelOptions: { value: TrowelSize; label: string }[] = [
+    { value: '1/4x1/4', label: t('trowelQuarterQuarter') },
+    { value: '1/4x3/8', label: t('trowelQuarterThreeEighth') },
+    { value: '1/2x1/2', label: t('trowelHalfHalf') },
+    { value: '3/4x9/16', label: t('trowelThreeQuarter') },
+  ]
+
+  const underlaymentOptions: { value: Underlayment; label: string }[] = [
+    { value: 'none', label: t('underlayNone') },
+    { value: 'cement-board', label: t('underlayCementBoard') },
+    { value: 'levelling', label: t('underlayLevelling') },
+    { value: 'membrane', label: t('underlayMembrane') },
+    { value: 'plywood', label: t('underlayPlywood') },
+  ]
 
   const tiles = result.areas.reduce((s, a) => s + a.tilesToBuy, 0)
   const boxes = result.areas.reduce((s, a) => s + a.boxes, 0)
   const naive = result.areas.reduce((s, a) => s + a.naiveTiles, 0)
   const cutTiles = result.areas.reduce((s, a) => s + a.cutTiles, 0)
   const layoutWaste = result.areas.reduce((s, a) => s + a.layoutWastePct, 0)
-  // The allowance is on the area, not on the result, so it is read from the
-  // project's own areas.
   const allowance = project.areas[0]?.wastePct ?? 0
 
-  // The price to use for a square foot of the tile, which is decided by the
-  // tile's material and its size.
-  const firstTile = project.tiles.find((t) => t.id === result.areas[0]?.tileId)
+  const firstTile = project.tiles.find((item) => item.id === result.areas[0]?.tileId)
   const tilePriceId = priceIdForMaterial(
     firstTile?.material ?? 'porcelain',
     firstTile?.lengthMm ?? 304.8,
   )
 
-  /**
-   * The document and the shopping list.
-   *
-   * The PDF library is a third of the app's code and most visits never make
-   * a document, so it is fetched when it is needed.
-   */
   const saveDocument = async () => {
     const { buildJobDocument } = await import('@/lib/pdf')
     const doc = buildJobDocument(result, {
@@ -82,65 +75,77 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
 
   const cost =
     totals.tileCostLow !== null
-      ? `$${Math.round(totals.tileCostLow).toLocaleString('en-US')} to $${Math.round(
-          totals.tileCostHigh ?? 0,
-        ).toLocaleString('en-US')}`
-      : 'not priced'
+      ? t('priceRangeText', {
+          low: Math.round(totals.tileCostLow).toLocaleString(intlLocale),
+          high: Math.round(totals.tileCostHigh ?? 0).toLocaleString(intlLocale),
+        })
+      : t('notPricedLabel')
 
   return (
     <div className="space-y-3">
       <Card>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <StatTile
-            label="Tiles"
+            label={t('statTilesLabel')}
             value={String(tiles)}
-            sub={`${cutTiles} of them cut`}
+            sub={t('statTilesSub', { cutTiles })}
             accent
             testId="stat-tiles"
           />
-          <StatTile label="Boxes" value={String(boxes)} sub="buy the boxes" testId="stat-boxes" />
           <StatTile
-            label="Area"
+            label={t('statBoxesLabel')}
+            value={String(boxes)}
+            sub={t('statBoxesSub')}
+            testId="stat-boxes"
+          />
+          <StatTile
+            label={t('statAreaLabel')}
             value={formatArea(totals.areaSqm, units)}
-            sub={`${result.areas.length} surface${result.areas.length === 1 ? '' : 's'}`}
+            sub={
+              result.areas.length === 1
+                ? t('statAreaSubOne')
+                : t('statAreaSubMany', { count: result.areas.length })
+            }
             testId="stat-area"
           />
-          <StatTile label="Tile" value={cost} sub="at the guide's prices" />
+          <StatTile label={t('statTileLabel')} value={cost} sub={t('statTileSub')} />
         </div>
       </Card>
 
       {/* The panel the whole app rests on. */}
       {result.areas.length > 0 && (
-        <Card title="Where these numbers came from">
+        <Card title={t('whereNumbersTitle')}>
           <div className="space-y-3 text-sm">
             <div className="flex items-baseline justify-between gap-3 border-b border-ink-800 pb-2">
-              <span className="text-ink-400">A plain division of the area says</span>
-              <span className="font-semibold text-ink-100 tnum">{naive} tiles</span>
+              <span className="text-ink-400">{t('naiveDivisionLabel')}</span>
+              <span className="font-semibold text-ink-100 tnum">
+                {t('nTilesCount', { n: naive })}
+              </span>
             </div>
             <div className="flex items-baseline justify-between gap-3 border-b border-ink-800 pb-2">
-              <span className="text-ink-400">Laying them out says</span>
-              <span className="font-semibold text-clay-400 tnum">{tiles} tiles</span>
+              <span className="text-ink-400">{t('layingOutSaysLabel')}</span>
+              <span className="font-semibold text-clay-400 tnum">
+                {t('nTilesCount', { n: tiles })}
+              </span>
             </div>
             <div className="flex items-baseline justify-between gap-3 border-b border-ink-800 pb-2">
-              <span className="text-ink-400">Of which the walls cut</span>
-              <span className="font-semibold text-ink-100 tnum">{cutTiles} tiles</span>
+              <span className="text-ink-400">{t('wallsCutLabel')}</span>
+              <span className="font-semibold text-ink-100 tnum">
+                {t('nTilesCount', { n: cutTiles })}
+              </span>
             </div>
             <div className="flex items-baseline justify-between gap-3 border-b border-ink-800 pb-2">
-              <span className="text-ink-400">What the layout throws away</span>
+              <span className="text-ink-400">{t('layoutThrowsAwayLabel')}</span>
               <span className="font-semibold text-ink-100 tnum">
                 {layoutWaste.toFixed(1)}%
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-ink-400">The allowance you asked for</span>
+              <span className="text-ink-400">{t('allowanceAskedLabel')}</span>
               <span className="font-semibold text-ink-100 tnum">{allowance}%</span>
             </div>
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-ink-400">
-            The first number is not wrong. It is just the answer to a different question, and it
-            will leave you short. The second one knows which tiles the walls cut and which of
-            those pieces can be used somewhere else.
-          </p>
+          <p className="mt-3 text-xs leading-relaxed text-ink-400">{t('whereNumbersNote')}</p>
         </Card>
       )}
 
@@ -148,114 +153,124 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
         <AreaBreakdown key={area.areaId} area={area} units={units} />
       ))}
 
-      <Card title="How it is laid">
+      <Card title={t('howItIsLaidTitle')}>
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <SelectField
               id="materials-trowel"
-              label="Notched trowel"
+              label={t('notchedTrowelLabel')}
               value={project.materials.trowel}
               onChange={(trowel) => setMaterials({ trowel })}
-              options={TROWEL_OPTIONS}
-              hint="Sets how much thinset mortar each bag covers."
+              options={trowelOptions}
+              hint={t('notchedTrowelHint')}
             />
             <SelectField
               id="materials-underlayment"
-              label="Underlayment"
+              label={t('underlaymentLabel')}
               value={project.materials.underlayment}
               onChange={(underlayment) => setMaterials({ underlayment })}
-              options={UNDERLAYMENT_OPTIONS}
-              hint="What goes under floor and shower tiles."
+              options={underlaymentOptions}
+              hint={t('underlaymentHint')}
             />
           </div>
           <Toggle
-            label="Waterproofing membrane"
+            label={t('waterproofingLabel')}
             checked={project.materials.waterproof}
             onChange={(waterproof) => setMaterials({ waterproof })}
-            hint="For showers and wet rooms. Counts membrane and kits across wet floors."
+            hint={t('waterproofingHint')}
           />
           <Toggle
-            label="Edge trim or bullnose"
+            label={t('edgeTrimLabel')}
             checked={project.materials.edgeTrim}
             onChange={(edgeTrim) => setMaterials({ edgeTrim })}
-            hint="Counts trim pieces along the exposed edges of every tiled surface."
+            hint={t('edgeTrimHint')}
           />
         </div>
       </Card>
 
-      <Card title="What the whole job needs">
+      <Card title={t('wholeJobNeedsTitle')}>
         <div className="space-y-2 text-sm">
           <MaterialLine
-            label="Tile"
+            label={t('matLabelTile')}
             priceId={tilePriceId}
-            qtyText={`${tiles} tiles in ${boxes} boxes`}
+            qtyText={t('qtyTilesInBoxes', { tiles, boxes })}
             priceText={
               totals.tileCostLow !== null
-                ? `$${Math.round(totals.tileCostLow)} to $${Math.round(
-                    totals.tileCostHigh ?? 0,
-                  )} at the guide's prices`
+                ? t('priceRangeGuideText', {
+                    low: Math.round(totals.tileCostLow),
+                    high: Math.round(totals.tileCostHigh ?? 0),
+                  })
                 : undefined
             }
           />
           <MaterialLine
-            label="Thinset"
+            label={t('matLabelThinset')}
             priceId="thinset.standard"
-            qtyText={`${totals.mortarBags} bags of 50 lb`}
+            qtyText={t('qtyMortarBags', { count: totals.mortarBags })}
           />
           <MaterialLine
-            label="Grout"
+            label={t('matLabelGrout')}
             priceId="grout.cement"
-            qtyText={`${totals.groutBags} bags of 25 lb, ${formatMass(totals.groutKg, units)}`}
+            qtyText={t('qtyGroutBags', {
+              count: totals.groutBags,
+              mass: formatMass(totals.groutKg, units),
+            })}
           />
           {totals.underlaymentSheets > 0 && (
             <MaterialLine
-              label="Underlayment"
+              label={t('matLabelUnderlayment')}
               priceId={
                 project.materials.underlayment === 'cement-board'
                   ? 'underlayment.cementboard'
                   : undefined
               }
-              qtyText={`${totals.underlaymentSheets} sheets, ${formatArea(
-                totals.underlaymentSqm,
-                units,
-              )}`}
+              qtyText={t('qtyUnderlaySheets', {
+                count: totals.underlaymentSheets,
+                area: formatArea(totals.underlaymentSqm, units),
+              })}
             />
           )}
           {project.materials.underlayment === 'membrane' && totals.underlaymentSqm > 0 && (
             <MaterialLine
-              label="Underlayment"
-              qtyText={`${formatArea(totals.underlaymentSqm, units)} of uncoupling membrane`}
+              label={t('matLabelUnderlayment')}
+              qtyText={t('qtyUncouplingMembrane', {
+                area: formatArea(totals.underlaymentSqm, units),
+              })}
             />
           )}
           {totals.levellingBags > 0 && (
             <MaterialLine
-              label="Levelling compound"
+              label={t('matLabelLevelling')}
               priceId="underlayment.levelling"
-              qtyText={`${totals.levellingBags} bags of 25 kg`}
+              qtyText={t('qtyLevellingBags', { count: totals.levellingBags })}
             />
           )}
           {totals.waterproofSqm > 0 && (
             <MaterialLine
-              label="Waterproofing"
+              label={t('matLabelWaterproofing')}
               priceId="waterproofing.membrane"
-              qtyText={`${totals.waterproofKits} kit${totals.waterproofKits === 1 ? '' : 's'}, ${formatArea(
-                totals.waterproofSqm,
-                units,
-              )} of membrane`}
+              qtyText={
+                totals.waterproofKits === 1
+                  ? t('qtyWaterproofOne', { area: formatArea(totals.waterproofSqm, units) })
+                  : t('qtyWaterproofMany', {
+                      count: totals.waterproofKits,
+                      area: formatArea(totals.waterproofSqm, units),
+                    })
+              }
             />
           )}
           {project.materials.edgeTrim && totals.trimPieces > 0 && (
             <MaterialLine
-              label="Trim"
+              label={t('matLabelTrim')}
               priceId="trim.bullnose"
-              qtyText={`${totals.trimPieces} pieces, ${totals.perimeterM.toFixed(1)} m of edge`}
+              qtyText={t('qtyTrimPieces', {
+                count: totals.trimPieces,
+                metres: totals.perimeterM.toFixed(1),
+              })}
             />
           )}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-ink-400">
-          A budgeting guide, not a quote. Every price carries its source and the date it was
-          read, and the ones with no published source are marked as an estimate.
-        </p>
+        <p className="mt-3 text-xs leading-relaxed text-ink-400">{t('budgetGuideNote')}</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -263,7 +278,7 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
             onClick={() => void saveDocument()}
             data-testid="save-document"
           >
-            The document
+            {t('theDocumentBtn')}
           </button>
           <button
             type="button"
@@ -271,7 +286,7 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
             onClick={() => void saveList()}
             data-testid="save-list"
           >
-            The shopping list
+            {t('theShoppingListBtn')}
           </button>
         </div>
         <button
@@ -279,16 +294,16 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
           className="btn btn-ghost mt-2 w-full"
           onClick={() => onNavigate('whatif')}
         >
-          What if I changed the pattern?
+          {t('whatIfPatternBtn')}
         </button>
       </Card>
 
       {result.warnings.length > 0 && (
-        <Card title="Check this">
+        <Card title={t('checkThisTitle')}>
           <div className="space-y-2">
             {result.warnings.map((w, i) => (
               <Callout key={i} tone={w.level === 'error' ? 'error' : w.level === 'warn' ? 'warn' : 'info'}>
-                {w.message}
+                {warningMessage(w, t)}
               </Callout>
             ))}
           </div>
@@ -302,31 +317,41 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
 
 /** What one area needs, on its own. */
 function AreaBreakdown({ area, units }: { area: AreaResult; units: 'imperial' | 'metric' }) {
+  const { t } = useI18n()
+  const offcutsNote =
+    area.offcutsReused > 0 ? t('areaOffcutsSaved', { count: area.offcutsReused }) : ''
   return (
     <Card title={area.areaName}>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile
-          label="Tiles"
+          label={t('statTilesLabel')}
           value={String(area.tilesToBuy)}
-          sub={`${area.fullTiles} whole`}
+          sub={t('areaFullTilesSub', { count: area.fullTiles })}
           testId={`area-tiles-${area.areaId}`}
         />
-        <StatTile label="Boxes" value={String(area.boxes)} sub={`${area.tilesPerBox} to a box`} />
         <StatTile
-          label="Area"
+          label={t('statBoxesLabel')}
+          value={String(area.boxes)}
+          sub={t('areaTilesPerBoxSub', { count: area.tilesPerBox })}
+        />
+        <StatTile
+          label={t('statAreaLabel')}
           value={formatArea(area.netAreaSqm, units)}
           sub={formatLength(area.lengthMm, units)}
         />
-        <StatTile label="Waste" value={`${area.totalWastePct.toFixed(1)}%`} sub="of the tile" />
+        <StatTile
+          label={t('areaWasteLabel')}
+          value={`${area.totalWastePct.toFixed(1)}%`}
+          sub={t('areaWasteSub')}
+        />
       </div>
       <p className="mt-3 text-xs leading-relaxed text-ink-400">
-        The layout needs {area.tilesFromLayout} tiles and throws away{' '}
-        {area.discardedAreaSqm.toFixed(3)} m² of them.{' '}
-        {area.offcutsReused > 0 &&
-          `${area.offcutsReused} of the offcuts are big enough to lay another cut, which is ${
-            area.offcutsReused
-          } tiles saved.`}{' '}
-        The grout for this surface is {formatMass(area.groutKg, units)}.
+        {t('areaLayoutSummary', {
+          tiles: area.tilesFromLayout,
+          sqm: area.discardedAreaSqm.toFixed(3),
+          offcutsNote,
+          grout: formatMass(area.groutKg, units),
+        })}
       </p>
     </Card>
   )
@@ -345,19 +370,24 @@ function MaterialLine({
   /** The price to show instead of the price book's entry for this line. */
   priceText?: string
 }) {
+  const { t } = useI18n()
   const price = priceId ? priceFor(priceId) : undefined
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-ink-800/70 pb-2">
       <span className="text-ink-100">{label}</span>
-      <span className="text-right">
+      <span className="text-end">
         <span className="block font-semibold text-ink-100 tnum">{qtyText}</span>
         {priceText ? (
           <span className="block text-xs text-ink-400 tnum">{priceText}</span>
         ) : (
           price && (
             <span className="block text-xs text-ink-400 tnum">
-              ${price.low.toFixed(2)} to ${price.high.toFixed(2)} {price.unit}
-              {price.estimated ? ', no published source' : ''}
+              {t('priceRangeText', {
+                low: price.low.toFixed(2),
+                high: price.high.toFixed(2),
+              })}{' '}
+              {priceUnitLabel(price.unit, t)}
+              {price.estimated ? t('noPublishedSourceSuffix') : ''}
             </span>
           )
         )}

@@ -4,6 +4,7 @@ import { usePreferences } from '@/state/PreferencesContext'
 import { triggerHaptic } from '@/lib/haptics'
 import { buyStudio, connectStore, restoreStudio, studioProduct } from '@/lib/billing/verify'
 import type { Route } from '@/lib/router'
+import { useI18n } from '@/i18n'
 import { BrandHero } from '@/components/BrandHero'
 import { Badge, Callout, Card } from '@/components/ui'
 
@@ -12,82 +13,6 @@ interface ComparisonRow {
   free: string
   pro: string
 }
-
-const FEATURE_ROWS: ComparisonRow[] = [
-  {
-    feature: 'Tile-by-tile layout engine across 6 bond & herringbone patterns',
-    free: 'Included',
-    pro: 'Included',
-  },
-  {
-    feature: 'Multi-surface rooms (floors, walls, showers, backsplashes)',
-    free: 'Included',
-    pro: 'Included',
-  },
-  {
-    feature: '2D plan, wall elevation, 3D doorway preview & cut schedule',
-    free: 'Included',
-    pro: 'Included',
-  },
-  {
-    feature: 'Thinset, trowel notch, grout, underlayment & trim quantities',
-    free: 'Included',
-    pro: 'Included',
-  },
-  {
-    feature: 'PDF layout sheet, CSV shopping list & custom supplier prices',
-    free: 'Included',
-    pro: 'Included',
-  },
-  {
-    feature: 'On-device camera grout-joint counter (100% offline)',
-    free: 'Included',
-    pro: 'Included',
-  },
-  {
-    feature: 'Saved jobs & cross-device cloud project + price book sync',
-    free: 'Up to 3 local',
-    pro: 'Up to 100 + cloud',
-  },
-  {
-    feature: 'AI Design Studio (3 custom proposals + room tile render)',
-    free: 'Locked',
-    pro: 'Included',
-  },
-  {
-    feature: 'AI Tile Advisor & Cloud AI room / tile photo measurement',
-    free: 'Locked',
-    pro: 'Included',
-  },
-]
-
-const PLANS = [
-  {
-    id: 'monthly',
-    name: 'Monthly',
-    price: '$4.99',
-    cadence: 'per month',
-    note: 'Flexible monthly access for active remodels.',
-    highlight: false,
-  },
-  {
-    id: 'yearly',
-    name: 'Yearly',
-    price: '$34.99',
-    cadence: 'per year',
-    badge: 'Save 42%',
-    note: 'Best value for tile setters and contractors.',
-    highlight: true,
-  },
-  {
-    id: 'lifetime',
-    name: 'Lifetime Studio',
-    price: '$69.99',
-    cadence: 'one-time',
-    note: 'Pay once and keep Studio Pro tools permanently.',
-    highlight: false,
-  },
-]
 
 export function SubscriptionPage({
   onNavigate,
@@ -98,6 +23,7 @@ export function SubscriptionPage({
 }) {
   const { flavor, user, entitlement, refreshEntitlement } = useAuth()
   const { hapticsEnabled } = usePreferences()
+  const { t } = useI18n()
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'yearly' | 'lifetime'>('yearly')
   const [storePrice, setStorePrice] = useState<string | null>(null)
   const [busy, setBusy] = useState<'buy' | 'restore' | null>(null)
@@ -105,6 +31,43 @@ export function SubscriptionPage({
   const [error, setError] = useState<string | null>(null)
 
   const isPro = entitlement.cloudAI && entitlement.studio
+
+  const featureRows: ComparisonRow[] = [
+    { feature: t('featRow1'), free: t('includedLabel'), pro: t('includedLabel') },
+    { feature: t('featRow2'), free: t('includedLabel'), pro: t('includedLabel') },
+    { feature: t('featRow3'), free: t('includedLabel'), pro: t('includedLabel') },
+    { feature: t('featRow4'), free: t('includedLabel'), pro: t('includedLabel') },
+    { feature: t('featRow5'), free: t('includedLabel'), pro: t('includedLabel') },
+    { feature: t('featRow6'), free: t('includedLabel'), pro: t('includedLabel') },
+    { feature: t('featRow7'), free: t('upTo3LocalLabel'), pro: t('upTo100CloudLabel') },
+    { feature: t('featRow8'), free: t('lockedLabel'), pro: t('includedLabel') },
+    { feature: t('featRow9'), free: t('lockedLabel'), pro: t('includedLabel') },
+  ]
+
+  const plans = [
+    {
+      id: 'monthly',
+      name: t('planMonthlyName'),
+      price: '$4.99',
+      cadence: t('planMonthlyCadence'),
+      note: t('planMonthlyNote'),
+    },
+    {
+      id: 'yearly',
+      name: t('planYearlyName'),
+      price: '$34.99',
+      cadence: t('planYearlyCadence'),
+      badge: t('planYearlyBadge'),
+      note: t('planYearlyNote'),
+    },
+    {
+      id: 'lifetime',
+      name: t('planLifetimeName'),
+      price: '$69.99',
+      cadence: t('planLifetimeCadence'),
+      note: t('planLifetimeNote'),
+    },
+  ]
 
   useEffect(() => {
     if (flavor === 'foss') return
@@ -128,26 +91,24 @@ export function SubscriptionPage({
     try {
       if (selectedPlan !== 'lifetime') {
         setNotice(
-          `${selectedPlan === 'monthly' ? 'Monthly' : 'Yearly'} plans launch soon on Google Play. Lifetime Studio is available for one-time unlock, or tap Restore purchases if you already upgraded.`,
+          t('plansLaunchSoonNotice', {
+            plan: selectedPlan === 'monthly' ? t('planMonthlyName') : t('planYearlyName'),
+          }),
         )
         return
       }
       const ready = await connectStore()
       if (!ready) {
-        setNotice(
-          'Google Play checkout is not active on this device yet. If you already purchased Studio Pro, tap Restore purchases below.',
-        )
+        setNotice(t('playCheckoutNotActiveNotice'))
         return
       }
       await buyStudio()
       await refreshEntitlement()
-      setNotice('Studio Pro is now active on your account. Thank you!')
+      setNotice(t('studioProNowActiveNotice'))
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to start Google Play checkout.'
+      const msg = err instanceof Error ? err.message : t('unableStartCheckoutErr')
       if (msg.toLowerCase().includes('not available') || msg.toLowerCase().includes('not active')) {
-        setNotice(
-          'Google Play checkout is not active on this device yet. If you already purchased Studio Pro, tap Restore purchases below.',
-        )
+        setNotice(t('playCheckoutNotActiveNotice'))
       } else {
         setError(msg)
       }
@@ -165,12 +126,12 @@ export function SubscriptionPage({
       const found = await restoreStudio()
       if (found) {
         await refreshEntitlement()
-        setNotice('Previous purchase restored. Studio Pro features are active.')
+        setNotice(t('previousPurchaseRestoredNotice'))
       } else {
-        setNotice('Checked Google Play purchases. Active plan permissions on this device are up to date.')
+        setNotice(t('purchasesUpToDateNotice'))
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not check previous purchases.')
+      setError(err instanceof Error ? err.message : t('couldNotCheckPurchasesErr'))
     } finally {
       setBusy(null)
     }
@@ -180,14 +141,14 @@ export function SubscriptionPage({
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <BrandHero
-          eyebrow="Open-Source Edition"
-          title="Everything on-device is free"
-          subtitle="Tile Planner Pro FOSS has no subscriptions, no in-app purchases, and zero cloud tracking."
-          badge={<Badge tone="good">FOSS Unlocked</Badge>}
+          eyebrow={t('fossSubEyebrow')}
+          title={t('fossSubTitle')}
+          subtitle={t('fossSubSub')}
+          badge={<Badge tone="good">{t('fossUnlockedBadge')}</Badge>}
         />
-        <Card title="Included in FOSS edition">
+        <Card title={t('includedInFossTitle')}>
           <ul className="space-y-2 text-sm text-ink-200">
-            {FEATURE_ROWS.slice(0, 6).map((row) => (
+            {featureRows.slice(0, 6).map((row) => (
               <li
                 key={row.feature}
                 className="flex items-center justify-between gap-3 border-b border-ink-800/70 pb-2 last:border-0 last:pb-0"
@@ -204,7 +165,7 @@ export function SubscriptionPage({
             className="btn btn-primary mt-4 min-h-12 w-full"
             onClick={() => onNavigate('account')}
           >
-            Back to settings
+            {t('backToSettingsBtn')}
           </button>
         </Card>
       </div>
@@ -219,30 +180,30 @@ export function SubscriptionPage({
           className="btn btn-ghost min-h-11 px-3 text-xs"
           onClick={() => onNavigate('account')}
         >
-          ← Back to settings
+          {t('backToSettingsArrowBtn')}
         </button>
         <Badge tone={isPro ? 'good' : 'neutral'}>
-          Current plan: {isPro ? 'Studio Pro' : 'Free'}
+          {t('currentPlanBadge', { plan: isPro ? t('studioProName') : t('freePlanName') })}
         </Badge>
       </div>
 
       <BrandHero
-        eyebrow="Tile Planner Studio Pro"
-        title={isPro ? 'Studio Pro Active' : 'Upgrade to Studio Pro'}
-        subtitle="Core tile-by-tile counts, 2D/3D room blueprints, cut lists, materials, and PDF sheets are always free. Upgrade for AI Design Studio, room photo rendering, and cross-device cloud sync."
-        badge={<Badge tone={isPro ? 'good' : 'neutral'}>{isPro ? 'Pro' : 'Free'}</Badge>}
+        eyebrow={t('playSubEyebrow')}
+        title={isPro ? t('studioProActiveTitle') : t('upgradeToStudioProTitle')}
+        subtitle={t('playSubSubtitle')}
+        badge={<Badge tone={isPro ? 'good' : 'neutral'}>{isPro ? t('proShortBadge') : t('freePlanName')}</Badge>}
       />
 
-      <Card title="Choose a plan">
+      <Card title={t('choosePlanTitle')}>
         <div className="space-y-3">
           {!user && (
-            <Callout tone="info" title="Sign in recommended for cross-device sync">
-              Sign in from Settings so any upgrade follows your account across your phone and tablet.
+            <Callout tone="info" title={t('signInRecommendedTitle')}>
+              {t('signInRecommendedBody')}
             </Callout>
           )}
 
           <div className="grid gap-2.5 sm:grid-cols-3">
-            {PLANS.map((plan) => {
+            {plans.map((plan) => {
               const active = selectedPlan === plan.id
               const shownPrice =
                 plan.id === 'lifetime' && storePrice ? storePrice : plan.price
@@ -255,7 +216,7 @@ export function SubscriptionPage({
                     triggerHaptic(hapticsEnabled)
                     setSelectedPlan(plan.id as 'monthly' | 'yearly' | 'lifetime')
                   }}
-                  className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
+                  className={`flex flex-col justify-between rounded-xl border p-3.5 text-start transition-colors ${
                     active
                       ? 'border-clay-500 bg-clay-500/12'
                       : 'border-ink-700 bg-ink-850 hover:border-ink-600'
@@ -268,7 +229,7 @@ export function SubscriptionPage({
                     </div>
                     <p className="text-xl font-bold text-clay-400 tnum">
                       {shownPrice}
-                      <span className="ml-1 text-xs font-normal text-ink-400">{plan.cadence}</span>
+                      <span className="ms-1 text-xs font-normal text-ink-400">{plan.cadence}</span>
                     </p>
                   </div>
                   <p className="mt-2 text-xs leading-snug text-ink-300">{plan.note}</p>
@@ -284,10 +245,10 @@ export function SubscriptionPage({
             onClick={() => void handleUpgrade()}
           >
             {busy === 'buy'
-              ? 'Opening Google Play...'
+              ? t('openingGooglePlayBtn')
               : isPro
-                ? 'Studio Pro Active'
-                : `Continue with ${selectedPlan} plan`}
+                ? t('studioProActiveTitle')
+                : t('continueWithPlanBtn', { plan: selectedPlan })}
           </button>
 
           <div className="grid gap-2 sm:grid-cols-2">
@@ -297,7 +258,7 @@ export function SubscriptionPage({
               disabled={busy !== null}
               onClick={() => void handleRestore()}
             >
-              {busy === 'restore' ? 'Checking purchases...' : 'Restore purchases'}
+              {busy === 'restore' ? t('checkingPurchasesBtn') : t('restorePurchasesBtn')}
             </button>
             <a
               href="https://play.google.com/store/account/subscriptions"
@@ -305,7 +266,7 @@ export function SubscriptionPage({
               rel="noreferrer"
               className="btn btn-ghost min-h-11 w-full text-center"
             >
-              Manage subscription
+              {t('manageSubscriptionBtn')}
             </a>
           </div>
 
@@ -314,21 +275,21 @@ export function SubscriptionPage({
         </div>
       </Card>
 
-      <Card title="Free vs Studio Pro comparison">
+      <Card title={t('comparisonTitle')}>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
+          <table className="w-full text-start text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-ink-800 text-ink-400">
-                <th className="pb-2 pr-3 font-semibold">Feature</th>
-                <th className="pb-2 pr-3 font-semibold">Free</th>
-                <th className="pb-2 font-semibold text-clay-400">Studio Pro</th>
+                <th className="pb-2 pe-3 font-semibold">{t('featureColLabel')}</th>
+                <th className="pb-2 pe-3 font-semibold">{t('freePlanName')}</th>
+                <th className="pb-2 font-semibold text-clay-400">{t('studioProName')}</th>
               </tr>
             </thead>
             <tbody>
-              {FEATURE_ROWS.map((row) => (
+              {featureRows.map((row) => (
                 <tr key={row.feature} className="border-b border-ink-800/60 last:border-0">
-                  <td className="py-2.5 pr-3 text-ink-200">{row.feature}</td>
-                  <td className="py-2.5 pr-3 text-ink-400">{row.free}</td>
+                  <td className="py-2.5 pe-3 text-ink-200">{row.feature}</td>
+                  <td className="py-2.5 pe-3 text-ink-400">{row.free}</td>
                   <td className="py-2.5 font-semibold text-meadow-400">{row.pro}</td>
                 </tr>
               ))}
@@ -343,14 +304,14 @@ export function SubscriptionPage({
           className="min-h-11 px-3 underline hover:text-ink-200"
           onClick={() => onOpenLegal('terms')}
         >
-          Terms of Service
+          {t('termsOfServiceBtn')}
         </button>
         <button
           type="button"
           className="min-h-11 px-3 underline hover:text-ink-200"
           onClick={() => onOpenLegal('privacy')}
         >
-          Privacy Policy
+          {t('privacyPolicyBtn')}
         </button>
       </div>
     </div>

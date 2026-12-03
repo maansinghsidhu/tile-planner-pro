@@ -5,6 +5,8 @@ import { useProjects } from '@/lib/useProjects'
 import { saveLocalProject, type SavedProject } from '@/lib/projects'
 import { saveCloudProject } from '@/lib/projects'
 import { useAuth } from '@/auth/AuthContext'
+import { useI18n } from '@/i18n'
+import { patternName } from '@/i18n/engineDisplay'
 import { Callout, Card, TextField } from '@/components/ui'
 
 /**
@@ -17,14 +19,13 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
   const { project, result, loadProject } = useProject()
   const { user, flavor } = useAuth()
   const { projects, syncState, syncsToCloud, load, remove, projectLimit, atLimit } = useProjects()
+  const { t } = useI18n()
   const [name, setName] = useState('')
   const [notice, setNotice] = useState('')
 
   const save = async () => {
     if (atLimit) {
-      setNotice(
-        `You have ${projectLimit} projects on this device, which is as many as the free tier keeps. Delete one, or subscribe to keep as many as you like.`,
-      )
+      setNotice(t('projectLimitNotice', { limit: projectLimit }))
       return
     }
     const title = name.trim() || project.areas[0]?.name || 'Tile job'
@@ -45,12 +46,12 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
     }
     saveLocalProject(saved)
     setName('')
-    setNotice(`Saved "${title}".`)
+    setNotice(t('savedNotice', { name: title }))
     if (syncsToCloud && user) {
       try {
         await saveCloudProject(user.uid, saved)
       } catch {
-        setNotice(`Saved "${title}" on this device. The cloud copy could not be written.`)
+        setNotice(t('savedLocalCloudFailNotice', { name: title }))
       }
     }
     await load()
@@ -59,20 +60,19 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
   const load_ = (id: string) => {
     const found = projects.find((p) => p.id === id)
     if (!found) return
-    // The project is put back exactly as it was, so the drawing is the same.
     loadProject(found.input)
-    setNotice(`Loaded "${found.name}".`)
+    setNotice(t('loadedNotice', { name: found.name }))
     onNavigate('calculator')
   }
 
   return (
     <div className="space-y-3">
-      <Card title="Save this job">
+      <Card title={t('saveThisJobTitle')}>
         <TextField
-          label="Name"
+          label={t('areaNameLabel')}
           value={name}
           onChange={setName}
-          hint="Leave it empty and it is called after the first surface."
+          hint={t('saveNameHint')}
         />
         <button
           type="button"
@@ -80,7 +80,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
           onClick={save}
           data-testid="save-project"
         >
-          {atLimit ? 'At the limit' : 'Save it'}
+          {atLimit ? t('atLimitBtn') : t('saveItBtn')}
         </button>
         {notice && (
           <div className="mt-3">
@@ -90,33 +90,32 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
       </Card>
 
       <Card
-        title="Saved jobs"
+        title={t('savedJobsTitle')}
         action={
           <span className="text-xs text-ink-400">
-            {projects.length} on this device{syncsToCloud ? ', and in the cloud' : ''}
+            {t('onThisDeviceCount', { count: projects.length })}
+            {syncsToCloud ? t('andInCloudSuffix') : ''}
           </span>
         }
       >
         {flavor === 'play' && user && !syncsToCloud && (
           <div className="mb-3">
-            <Callout tone="info" title="The cloud is for subscribers">
-              The jobs below are on this device only. A Studio Pro account syncs projects across
-              every device.
+            <Callout tone="info" title={t('cloudSubscribersTitle')}>
+              {t('cloudSubscribersBody')}
             </Callout>
           </div>
         )}
 
         {flavor === 'play' && syncState === 'error' && (
           <div className="mb-3">
-            <Callout tone="warn" title="The cloud is not available">
-              The jobs below are the ones on this device. They will go up when the cloud comes
-              back.
+            <Callout tone="warn" title={t('cloudUnavailableTitle')}>
+              {t('cloudUnavailableBody')}
             </Callout>
           </div>
         )}
 
         {projects.length === 0 && (
-          <p className="text-sm text-ink-300">Nothing saved yet.</p>
+          <p className="text-sm text-ink-300">{t('nothingSavedYet')}</p>
         )}
 
         <ul className="space-y-2">
@@ -128,9 +127,9 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-ink-100">{p.name}</p>
                 <p className="text-xs text-ink-400 tnum">
-                  {p.summary.tiles} tiles in {p.summary.boxes} boxes ·{' '}
+                  {t('qtyTilesInBoxes', { tiles: p.summary.tiles, boxes: p.summary.boxes })} ·{' '}
                   {formatArea(p.summary.areaSqm, p.input?.units ?? project.units)} ·{' '}
-                  {p.summary.pattern.replace('-', ' ')}
+                  {patternName(p.summary.pattern, p.summary.pattern.replace('-', ' '), t)}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
@@ -140,7 +139,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
                   onClick={() => load_(p.id)}
                   data-testid={`load-${p.id}`}
                 >
-                  Load
+                  {t('loadBtn')}
                 </button>
                 <button
                   type="button"
@@ -148,7 +147,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
                   onClick={() => void remove(p.id)}
                   data-testid={`delete-${p.id}`}
                 >
-                  Delete
+                  {t('deleteBtn')}
                 </button>
               </div>
             </li>
