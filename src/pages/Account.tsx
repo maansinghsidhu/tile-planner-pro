@@ -400,7 +400,7 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
       {/* 3. App Preferences */}
       <Card title={t('appPreferencesTitle')}>
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-800 bg-ink-850 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-800 bg-ink-850 px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-medium text-ink-100">{t('languageLabel')}</p>
               <p className="mt-0.5 text-xs text-ink-400">{t('languageHint')}</p>

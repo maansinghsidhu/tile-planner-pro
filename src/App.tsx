@@ -4,7 +4,7 @@ import { useProject } from '@/state/ProjectContext'
 import { useAuth } from '@/auth/AuthContext'
 import { usePreferences } from '@/state/PreferencesContext'
 import { triggerHaptic } from '@/lib/haptics'
-import { useI18n, type MessageKey } from '@/i18n'
+import { consumeNativeLaunchRoute, useI18n, type MessageKey } from '@/i18n'
 import { Badge } from '@/components/ui'
 import { ModalSheet } from '@/components/BrandHero'
 import { CalculatorPage } from '@/pages/Calculator'
@@ -101,6 +101,21 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [route])
+
+  useEffect(() => {
+    void consumeNativeLaunchRoute().then((launchRoute) => {
+      if (
+        launchRoute === 'calculator' ||
+        launchRoute === 'layout' ||
+        launchRoute === 'camera' ||
+        launchRoute === 'account'
+      ) {
+        navigate(launchRoute)
+      }
+    })
+    // Run once on mount to apply cold-start Android App Shortcut routes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const tiles = result.totals.tiles
   const visibleTabs = flavor === 'foss' ? TABS.filter((tab) => tab.route !== 'studio' && tab.route !== 'advisor') : TABS

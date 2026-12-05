@@ -45,6 +45,14 @@ export interface RenderOptions {
   units?: UnitSystem
   /** How strongly the cut tiles are picked out. */
   cutAlpha?: number
+  /** Localized surface title shown above the plan. */
+  areaTitle?: string
+  /** Localized pattern label shown above the plan. */
+  patternLabel?: string
+  /** Localized legend label for whole tiles. */
+  wholeTileLabel?: string
+  /** Localized legend label for cut tiles. */
+  cutTileLabel?: string
 }
 
 const DEFAULTS: Required<RenderOptions> = {
@@ -57,6 +65,10 @@ const DEFAULTS: Required<RenderOptions> = {
   margin: 28,
   units: 'metric',
   cutAlpha: 0.32,
+  areaTitle: '',
+  patternLabel: '',
+  wholeTileLabel: 'whole tile',
+  cutTileLabel: 'cut tile',
 }
 
 // ---------------------------------------------------------------- the tile photo
@@ -319,12 +331,12 @@ function drawPlanAnnotations(
   ctx.textAlign = 'left'
   ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif'
   ctx.fillStyle = o.ink
-  ctx.fillText(surface.areaName, fit.offsetX, fit.offsetY - 12)
+  ctx.fillText(o.areaTitle || surface.areaName, fit.offsetX, fit.offsetY - 12)
 
   ctx.textAlign = 'right'
   ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif'
   ctx.fillStyle = o.muted
-  ctx.fillText(patternName(surface.patternId), fit.offsetX + w, fit.offsetY - 12)
+  ctx.fillText(o.patternLabel || patternName(surface.patternId), fit.offsetX + w, fit.offsetY - 12)
 
   // The legend.
   const legendY = fit.offsetY + h + 34
@@ -338,14 +350,14 @@ function drawPlanAnnotations(
   ctx.lineWidth = 1
   ctx.strokeRect(fit.offsetX, legendY - 5, 14, 10)
   ctx.fillStyle = o.muted
-  ctx.fillText('whole tile', fit.offsetX + 20, legendY)
+  ctx.fillText(o.wholeTileLabel, fit.offsetX + 20, legendY)
 
   ctx.fillStyle = withAlpha(o.accent, 0.32)
-  ctx.fillRect(fit.offsetX + 96, legendY - 5, 14, 10)
+  ctx.fillRect(fit.offsetX + 104, legendY - 5, 14, 10)
   ctx.strokeStyle = withAlpha(o.ink, 0.35)
-  ctx.strokeRect(fit.offsetX + 96, legendY - 5, 14, 10)
+  ctx.strokeRect(fit.offsetX + 104, legendY - 5, 14, 10)
   ctx.fillStyle = o.muted
-  ctx.fillText('cut tile', fit.offsetX + 116, legendY)
+  ctx.fillText(o.cutTileLabel, fit.offsetX + 124, legendY)
 }
 
 /** A dimension line with the measurement on it. */

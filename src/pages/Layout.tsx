@@ -5,7 +5,7 @@ import { summariseCuts } from '@/render/scene'
 import { useProject } from '@/state/ProjectContext'
 import { downloadBlob, downloadCanvas, fileNameFor } from '@/lib/download'
 import { useI18n } from '@/i18n'
-import { patternName } from '@/i18n/engineDisplay'
+import { areaDisplayName, patternName } from '@/i18n/engineDisplay'
 import { TileCanvas } from '@/components/TileCanvas'
 import { Badge, Callout, Card, SegmentedControl } from '@/components/ui'
 
@@ -20,24 +20,66 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
   const { t } = useI18n()
   const [view, setView] = useState<'plan' | 'room'>('plan')
   const [areaIndex, setAreaIndex] = useState(0)
+  const [exportNotice, setExportNotice] = useState<string | null>(null)
 
-  const room = scenes[0]
-  const surface = room?.floor ?? null
-  const wall = room?.walls[0] ?? null
   const area = result.areas[areaIndex] ?? result.areas[0]
+  const matchingRoom =
+    scenes.find(
+      (r) =>
+        r.floor?.areaId === area?.areaId || r.walls.some((w) => w.areaId === area?.areaId),
+    ) ?? scenes[0]
+  const allSurfaces = scenes.flatMap((r) => [...(r.floor ? [r.floor] : []), ...r.walls])
+  const selectedSurface =
+    allSurfaces.find((s) => s.areaId === area?.areaId) ?? matchingRoom?.floor ?? matchingRoom?.walls[0] ?? null
+  const extraWall =
+    matchingRoom?.walls.find((w) => w.areaId !== selectedSurface?.areaId) ?? null
+  const room = matchingRoom
+
+  const surfaceRenderOptions = (surfaceToLabel: { areaName: string; patternId: string } | null) => ({
+    units: project.units,
+    areaTitle: surfaceToLabel ? areaDisplayName(surfaceToLabel.areaName, t) : '',
+    patternLabel: surfaceToLabel
+      ? patternName(surfaceToLabel.patternId, surfaceToLabel.patternId.replace('-', ' '), t)
+      : '',
+    wholeTileLabel: t('canvasWholeTileLabel'),
+    cutTileLabel: t('canvasCutTileLabel'),
+  })
 
   const savePicture = async () => {
-    const canvas = view === 'room' && room ? roomToCanvas(room, 1400, 900) : surfaceToCanvas(surface!, 1200, 900)
-    downloadCanvas(canvas, fileNameFor(project.areas[areaIndex]?.name ?? 'tile plan', 'png'))
+    if (view === 'room' && room) {
+      const canvas = roomToCanvas(room, 1400, 900, surfaceRenderOptions(room.floor))
+      const saved = await downloadCanvas(
+        canvas,
+        fileNameFor(project.areas[areaIndex]?.name ?? 'tile plan', 'png'),
+      )
+      setExportNotice(t('exportedFileNotice', { file: saved }))
+      return
+    }
+    if (!selectedSurface) return
+    const canvas = surfaceToCanvas(
+      selectedSurface,
+      1200,
+      900,
+      surfaceRenderOptions(selectedSurface),
+    )
+    const saved = await downloadCanvas(
+      canvas,
+      fileNameFor(project.areas[areaIndex]?.name ?? 'tile plan', 'png'),
+    )
+    setExportNotice(t('exportedFileNotice', { file: saved }))
   }
 
-  const saveSheet = () => {
+  const saveSheet = async () => {
     if (!room) return
     const sheet = buildLayoutSheet(room, {
-      projectName: area?.areaName ?? 'Tile layout',
+      projectName: area?.areaName ? areaDisplayName(area.areaName, t) : 'Tile layout',
       units: project.units,
     })
-    downloadBlob(sheet.output('blob'), fileNameFor(area?.areaName ?? 'tile layout', 'pdf'))
+    const saved = await downloadBlob(
+      sheet.output('blob'),
+      fileNameFor(area?.areaName ?? 'tile layout', 'pdf'),
+    )
+    setExportNotice(t('exportedFileNotice', { file: saved }))
   }
 
   if (!room || !area) {
@@ -63,10 +105,11 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
                 value={areaIndex}
                 onChange={(e) => setAreaIndex(Number(e.target.value))}
                 aria-label={t('whichSurfaceAria')}
+                data-testid="layout-surface-select"
               >
                 {result.areas.map((a, i) => (
                   <option key={a.areaId} value={i} className="bg-ink-900">
-                    {a.areaName}
+                    {areaDisplayName(a.areaName, t)}
                   </option>
                 ))}
               </select>
@@ -86,21 +129,41 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
 
         <div dir="ltr" className="mt-3 rounded-xl border border-ink-800 bg-ink-950 p-2">
           {view === 'plan' ? (
-            surface ? (
-              <TileCanvas surface={surface} width={1200} height={900} options={{ units: project.units }} />
+            selectedSurface ? (
+              <TileCanvas
+                surface={selectedSurface}
+                width={1200}
+                height={900}
+                options={surfaceRenderOptions(selectedSurface)}
+              />
             ) : (
               <p className="p-6 text-center text-sm text-ink-400">{t('noFloorToDraw')}</p>
             )
           ) : (
-            <TileCanvas room={room} width={1200} height={760} options={{ units: project.units }} />
+            <TileCanvas
+              room={room}
+              width={1200}
+              height={760}
+              options={surfaceRenderOptions(room.floor)}
+            />
           )}
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <button type="button" className="btn btn-primary" onClick={savePicture} data-testid="save-picture">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void savePicture()}
+            data-testid="save-picture"
+          >
             {t('savePictureBtn')}
           </button>
-          <button type="button" className="btn btn-ghost" onClick={saveSheet} data-testid="save-sheet">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => void saveSheet()}
+            data-testid="save-sheet"
+          >
             {t('layoutSheetBtn')}
           </button>
           <button
@@ -114,12 +177,22 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             {t('saveThisJobBtn')}
           </button>
         </div>
+        {exportNotice && (
+          <div className="mt-3" data-testid="layout-export-notice">
+            <Callout tone="good">{exportNotice}</Callout>
+          </div>
+        )}
       </Card>
 
-      {wall && (
+      {extraWall && (
         <Card title={t('wallBehindItTitle')}>
           <div dir="ltr" className="rounded-xl border border-ink-800 bg-ink-950 p-2">
-            <TileCanvas surface={wall} width={1200} height={420} options={{ units: project.units }} />
+            <TileCanvas
+              surface={extraWall}
+              width={1200}
+              height={420}
+              options={surfaceRenderOptions(extraWall)}
+            />
           </div>
         </Card>
       )}

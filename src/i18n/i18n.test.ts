@@ -71,6 +71,10 @@ describe('i18n completeness and RTL support', () => {
       }
       if (loc.tag !== 'en') {
         expect(formatMessage(loc.tag, 'navSettings')).not.toBe(en.navSettings)
+        expect(formatMessage(loc.tag, 'defaultAreaFloor')).not.toBe(en.defaultAreaFloor)
+        expect(formatMessage(loc.tag, 'defaultAreaWallBath')).not.toBe(en.defaultAreaWallBath)
+        expect(formatMessage(loc.tag, 'canvasWholeTileLabel')).not.toBe(en.canvasWholeTileLabel)
+        expect(formatMessage(loc.tag, 'canvasCutTileLabel')).not.toBe(en.canvasCutTileLabel)
       }
     }
   })

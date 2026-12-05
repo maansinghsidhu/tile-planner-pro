@@ -667,4 +667,13 @@ export const tr: Messages = {
   termsSubsLabel: 'Abonelikler:',
   termsSubsBody: 'Google Play’de iptal edilmedikçe yenilenir. Lifetime Studio tek seferlik satın almadır.',
   licensesIntro: 'Fayans Planlayıcı Pro, MIT Lisansı altında açık kaynaklı bir yazılımdır.',
+  defaultAreaFloor: 'Zemin',
+  defaultAreaWallBath: 'Küvet arkası duvar',
+  defaultAreaKitchenFloor: 'Mutfak zemini',
+  defaultAreaHallFloor: 'Koridor zemini',
+  defaultAreaShowerFloor: 'Duş zemini',
+  canvasWholeTileLabel: 'tam fayans',
+  canvasCutTileLabel: 'kesilen',
+  exportedFileNotice: 'Kaydedildi: {file}.',
+  advisorSuggestionAppliedNotice: 'Öneri {area} alanına uygulandı.',
 }

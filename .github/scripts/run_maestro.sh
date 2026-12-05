@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_ID="app.tileplanner.pro"
+LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
+
+mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n
+
+MAESTRO_BIN="${HOME}/.maestro/bin/maestro"
+if [ ! -x "$MAESTRO_BIN" ]; then
+  echo "Installing Maestro CLI..."
+  curl -Ls "https://get.maestro.mobile.dev" | bash
+fi
+"$MAESTRO_BIN" --version
+
+# 1. Verify FOSS debug APK offline smoke flow
+FOSS_APK=$(find android/app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1 || true)
+if [ -n "$FOSS_APK" ]; then
+  echo "Installing FOSS debug APK: $FOSS_APK"
+  adb install -r "$FOSS_APK"
+  adb logcat -c || true
+  "$MAESTRO_BIN" test .maestro-foss/ \
+    --format junit \
+    --output maestro-artifacts/maestro-foss-report.xml \
+    --debug-output maestro-artifacts/debug-foss
+  adb logcat -d > maestro-artifacts/logcat-foss.txt || true
+  if grep -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-foss.txt >/dev/null 2>&1; then
+    echo "::error::Fatal runtime exception in FOSS debug APK!"
+    grep -A 15 -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-foss.txt | head -n 40
+    exit 1
+  fi
+fi
+
+# 2. Install Play debug APK for full 100% feature, button, Pro-preview & 13-locale E2E suite
+PLAY_APK=$(find android/app/build/outputs/apk/play/debug -name "*.apk" | head -n 1 || true)
+if [ -z "$PLAY_APK" ]; then
+  echo "ERROR: No Play debug APK found."
+  exit 1
+fi
+
+echo "Installing Play debug APK: $PLAY_APK"
+adb install -r "$PLAY_APK"
+
+adb logcat -c || true
+adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
+REC_PID=$!
+
+MAESTRO_EXIT=0
+"$MAESTRO_BIN" test .maestro/ \
+  --format junit \
+  --output maestro-artifacts/maestro-report.xml \
+  --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+
+adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
+adb logcat -d > maestro-artifacts/logcat.txt || true
+adb shell pkill -2 screenrecord || true
+wait "$REC_PID" || true
+sleep 2
+adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
+
+if grep -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt >/dev/null 2>&1; then
+  echo "::error::Fatal runtime exception detected in logcat during Maestro flows!"
+  grep -A 15 -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt | head -n 40
+  exit 1
+fi
+
+if [ "$MAESTRO_EXIT" -ne 0 ]; then
+  echo "::error::Maestro button flows failed with exit code $MAESTRO_EXIT"
+  exit "$MAESTRO_EXIT"
+fi
+
+# 3. 13-Language real emulator screenshot sweep
+echo "Running 13-language visual screenshot sweep..."
+adb logcat -c || true
+
+for LOCALE in "${LOCALES[@]}"; do
+  echo "=== Locale sweep: $LOCALE ==="
+  adb shell cmd locale set-app-locales "$APP_ID" --locales "$LOCALE"
+  adb shell cmd locale get-app-locales "$APP_ID" || true
+
+  # Screen 1: Calculator / Home
+  adb shell am force-stop "$APP_ID"
+  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 4
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
+
+  # Screen 2: Settings
+  adb shell am force-stop "$APP_ID"
+  adb shell am start -W -n "${APP_ID}/.MainActivity" -a android.intent.action.VIEW --es tpp_route account >/dev/null 2>&1
+  sleep 4
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
+done
+
+adb shell cmd locale set-app-locales "$APP_ID" --locales "en" || true
+adb logcat -d > maestro-artifacts/logcat-i18n.txt || true
+if grep -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-i18n.txt >/dev/null 2>&1; then
+  echo "::error::Fatal runtime exception detected during 13-language sweep!"
+  grep -A 15 -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-i18n.txt | head -n 40
+  exit 1
+fi
+
+# 4. Generate contact sheets while preserving all full-res individual PNGs
+echo "Generating contact sheets with Pillow..."
+if ! python3 -c "import PIL" >/dev/null 2>&1; then
+  python3 -m pip install --quiet pillow
+fi
+
+python3 - <<'PY'
+import glob
+import math
+import os
+from PIL import Image, ImageDraw
+
+def make_sheet(pattern: str, out_path: str, cols: int = 5):
+    files = sorted(glob.glob(pattern))
+    if not files:
+        print(f"No files matched {pattern}, skipping {out_path}")
+        return
+    thumb_w, thumb_h = 360, 760
+    label_h = 34
+    cell_h = thumb_h + label_h
+    rows = math.ceil(len(files) / cols)
+    sheet = Image.new("RGB", (cols * thumb_w, rows * cell_h), (18, 22, 31))
+    draw = ImageDraw.Draw(sheet)
+
+    for idx, f in enumerate(files):
+        r, c = divmod(idx, cols)
+        x0, y0 = c * thumb_w, r * cell_h
+        try:
+            with Image.open(f) as im:
+                im_resized = im.convert("RGB").resize((thumb_w - 8, thumb_h - 8), Image.Resampling.LANCZOS)
+                sheet.paste(im_resized, (x0 + 4, y0 + 4))
+        except Exception as exc:
+            draw.text((x0 + 10, y0 + 20), f"ERR: {exc}", fill=(248, 113, 113))
+        label = os.path.basename(f)
+        draw.text((x0 + 8, y0 + thumb_h + 6), label[:46], fill=(226, 232, 240))
+
+    sheet.save(out_path, optimize=True)
+    print(f"Saved {out_path} ({len(files)} tiles)")
+
+make_sheet("maestro-artifacts/buttons/*.png", "maestro-artifacts/buttons_contact_sheet.png", cols=6)
+make_sheet("maestro-artifacts/i18n/*.png", "maestro-artifacts/i18n_contact_sheet.png", cols=6)
+PY
+
+echo "Maestro & 13-language audit sweep complete."
+ls -la maestro-artifacts/buttons/ maestro-artifacts/i18n/

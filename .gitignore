@@ -21,6 +21,7 @@ android/app/src/play/assets/capacitor.plugins.json
 android/app/src/play/google-services.json
 android/app/src/main/res/xml/config.xml
 maestro-artifacts/
+.qa-artifacts/
 graphify-out/
 
 # Signing material and secrets - never commit these

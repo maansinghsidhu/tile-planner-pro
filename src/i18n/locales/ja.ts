@@ -675,4 +675,13 @@ export const ja: Messages = {
   termsSubsLabel: 'サブスクリプション：',
   termsSubsBody: 'Google Play で解約しない限り自動更新されます。Lifetime Studio は買い切りです。',
   licensesIntro: 'タイルプランナー Pro は MIT ライセンスのオープンソースソフトウェアです。',
+  defaultAreaFloor: '床',
+  defaultAreaWallBath: '浴槽奥の壁',
+  defaultAreaKitchenFloor: 'キッチンの床',
+  defaultAreaHallFloor: '廊下の床',
+  defaultAreaShowerFloor: 'シャワー室の床',
+  canvasWholeTileLabel: '全形タイル',
+  canvasCutTileLabel: 'カット',
+  exportedFileNotice: '{file} を保存しました。',
+  advisorSuggestionAppliedNotice: '提案を「{area}」に適用しました。',
 }

@@ -6,7 +6,7 @@ import { saveLocalProject, type SavedProject } from '@/lib/projects'
 import { saveCloudProject } from '@/lib/projects'
 import { useAuth } from '@/auth/AuthContext'
 import { useI18n } from '@/i18n'
-import { patternName } from '@/i18n/engineDisplay'
+import { areaDisplayName, patternName } from '@/i18n/engineDisplay'
 import { Callout, Card, TextField } from '@/components/ui'
 
 /**
@@ -28,7 +28,8 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
       setNotice(t('projectLimitNotice', { limit: projectLimit }))
       return
     }
-    const title = name.trim() || project.areas[0]?.name || 'Tile job'
+    const fallbackAreaName = project.areas[0]?.name ? areaDisplayName(project.areas[0].name, t) : ''
+    const title = name.trim() || fallbackAreaName || 'Tile job'
     const saved: SavedProject = {
       id: `project-${Date.now().toString(36)}`,
       name: title,

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { ftToMm, inToMm, mmToFt, mmToIn, mmToM, toCanonicalMm, type UnitSystem } from '@/engine'
+import { useI18n } from '@/i18n'
 
 function roundDisplay(value: number): number {
   return Math.round(value * 10000) / 10000
@@ -263,6 +264,7 @@ export function ColorField({
 }) {
   const generatedId = useId()
   const inputId = id ?? generatedId
+  const { t } = useI18n()
   return (
     <Labeled label={label} hint={hint} htmlFor={inputId}>
       <div className="flex flex-wrap items-center gap-2">
@@ -280,7 +282,7 @@ export function ColorField({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          aria-label={`${label} as a hex colour`}
+          aria-label={t('hexColourAria', { label })}
         />
       </div>
     </Labeled>

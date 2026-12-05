@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { registerPlugin } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { en, type MessageKey, type Messages } from './en'
 import { es } from './locales/es'
 import { ptBR } from './locales/ptBR'
@@ -47,6 +47,7 @@ export const DICTIONARIES: Record<SupportedLocale, Messages> = {
 interface AppLocalePluginInterface {
   getLocale(): Promise<{ tag: string }>
   setLocale(opts: { tag: string }): Promise<{ tag: string }>
+  getLaunchRoute(): Promise<{ route: string }>
 }
 
 const AppLocale = registerPlugin<AppLocalePluginInterface>('AppLocale')
@@ -115,11 +116,25 @@ export async function syncNativeLocaleOnBoot(): Promise<void> {
   try {
     const res = await AppLocale.getLocale()
     const nativeTag = normalizeLocaleTag(res?.tag)
-    if (nativeTag && nativeTag !== currentSelectedTag) {
+    if (Capacitor.isNativePlatform()) {
+      if (nativeTag !== currentSelectedTag) {
+        applyLocaleTag(nativeTag, false)
+      }
+    } else if (nativeTag && nativeTag !== currentSelectedTag) {
       applyLocaleTag(nativeTag, false)
     }
   } catch {
     /* web or test environment without native plugin */
+  }
+}
+
+export async function consumeNativeLaunchRoute(): Promise<string> {
+  if (!Capacitor.isNativePlatform()) return ''
+  try {
+    const res = await AppLocale.getLaunchRoute()
+    return typeof res?.route === 'string' ? res.route : ''
+  } catch {
+    return ''
   }
 }
 

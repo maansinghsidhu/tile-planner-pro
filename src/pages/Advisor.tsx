@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatInches } from '@/engine'
+import { formatInches, type PatternId } from '@/engine'
+import { TILE_PRESETS } from '@/engine/tiles'
 import { useProject } from '@/state/ProjectContext'
 import { useAuth } from '@/auth/AuthContext'
 import {
@@ -12,7 +13,7 @@ import {
   type AdvisorMessage,
 } from '@/lib/ai'
 import { useI18n } from '@/i18n'
-import { patternName } from '@/i18n/engineDisplay'
+import { areaDisplayName, patternName } from '@/i18n/engineDisplay'
 import { Badge, Callout, Card } from '@/components/ui'
 
 interface Turn {
@@ -22,7 +23,7 @@ interface Turn {
 }
 
 export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }) {
-  const { project, result } = useProject()
+  const { project, result, updateArea, updateTile, addTile } = useProject()
   const { flavor, entitlement } = useAuth()
   const { t } = useI18n()
   const [turns, setTurns] = useState<Turn[]>([])
@@ -35,7 +36,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
   const starters = [t('starterTooBig'), t('starterCheckBeforeOrder'), t('starterAskCustomer')]
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    bottomRef.current?.scrollIntoView?.({ behavior: 'smooth' })
   }, [turns])
 
   if (flavor === 'foss') {
@@ -113,8 +114,65 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
     }
   }
 
-  const applySuggestion = () => {
-    setApplied(t('advisorAppliedNotice'))
+  const applySuggestion = (answer: AdvisorAnswer) => {
+    const area = project.areas[0]
+    if (!area) {
+      setApplied(t('advisorAppliedNotice'))
+      return
+    }
+    let changed = false
+    let targetTileId = area.tileId
+
+    if (answer.recommendedTileId) {
+      const existingTile = project.tiles.find(
+        (item) =>
+          item.id === answer.recommendedTileId || item.id === `tile-${answer.recommendedTileId}`,
+      )
+      if (existingTile) {
+        targetTileId = existingTile.id
+      } else {
+        const preset = TILE_PRESETS.find((p) => p.id === answer.recommendedTileId)
+        if (preset) {
+          targetTileId = `tile-${preset.id}`
+          addTile({
+            id: targetTileId,
+            name: preset.name,
+            lengthMm: preset.lengthMm,
+            widthMm: preset.widthMm,
+            thicknessMm: preset.thicknessMm,
+            material: 'porcelain',
+            finish: 'matte',
+            tilesPerBox: preset.tilesPerBox,
+            designId: preset.designId,
+            priceId: 'tile.porcelain',
+            groutColor: '#cfc8ba',
+            groutWidthMm: answer.recommendedGroutWidthMm > 0 ? answer.recommendedGroutWidthMm : 3.175,
+          })
+        }
+      }
+      if (targetTileId !== area.tileId) changed = true
+    }
+
+    if (answer.recommendedGroutWidthMm > 0 && targetTileId) {
+      updateTile(targetTileId, { groutWidthMm: answer.recommendedGroutWidthMm })
+      changed = true
+    }
+
+    const patch: Partial<typeof area> = {}
+    if (targetTileId !== area.tileId) patch.tileId = targetTileId
+    if (answer.recommendedPatternId) {
+      patch.patternId = answer.recommendedPatternId as PatternId
+      changed = true
+    }
+    if (Object.keys(patch).length > 0) {
+      updateArea(area.id, patch)
+    }
+
+    setApplied(
+      changed
+        ? t('advisorSuggestionAppliedNotice', { area: areaDisplayName(area.name, t) })
+        : t('advisorAppliedNotice'),
+    )
   }
 
   return (
@@ -207,7 +265,7 @@ export function AdvisorPage({ onNavigate }: { onNavigate?: (r: string) => void }
                     <button
                       type="button"
                       className="btn btn-ghost mt-2 w-full"
-                      onClick={() => applySuggestion()}
+                      onClick={() => applySuggestion(turn.answer!)}
                     >
                       {t('iWillChangeThatBtn')}
                     </button>

@@ -666,4 +666,13 @@ export const id: Messages = {
   termsSubsLabel: 'Langganan:',
   termsSubsBody: 'Paket diperpanjang melalui Google Play kecuali dibatalkan. Lifetime Studio adalah pembelian satu kali.',
   licensesIntro: 'Perencana Keramik Pro adalah perangkat lunak sumber terbuka berlisensi MIT.',
+  defaultAreaFloor: 'Lantai',
+  defaultAreaWallBath: 'Dinding di balik bak mandi',
+  defaultAreaKitchenFloor: 'Lantai dapur',
+  defaultAreaHallFloor: 'Lantai lorong',
+  defaultAreaShowerFloor: 'Lantai kamar mandi',
+  canvasWholeTileLabel: 'ubin utuh',
+  canvasCutTileLabel: 'potongan',
+  exportedFileNotice: 'Tersimpan: {file}.',
+  advisorSuggestionAppliedNotice: 'Saran diterapkan ke {area}.',
 }

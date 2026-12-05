@@ -31,4 +31,12 @@ public class AppLocalePlugin extends Plugin {
         ret.put("tag", AppLocaleManager.normalizeSupportedTag(tag));
         call.resolve(ret);
     }
+
+    @PluginMethod
+    public void getLaunchRoute(PluginCall call) {
+        JSObject ret = new JSObject();
+        String route = MainActivity.consumePendingShortcutRoute();
+        ret.put("route", route != null ? route : "");
+        call.resolve(ret);
+    }
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   formatArea,
   formatLength,
@@ -10,7 +11,7 @@ import { useProject } from '@/state/ProjectContext'
 import { priceFor, priceIdForMaterial } from '@/data/prices'
 import { downloadBlob, downloadText, fileNameFor } from '@/lib/download'
 import { useI18n } from '@/i18n'
-import { priceUnitLabel, warningMessage } from '@/i18n/engineDisplay'
+import { areaDisplayName, priceUnitLabel, warningMessage } from '@/i18n/engineDisplay'
 import { PriceBookCard } from '@/components/PriceBookCard'
 import { Card, Callout, SelectField, StatTile, Toggle } from '@/components/ui'
 
@@ -24,6 +25,7 @@ import { Card, Callout, SelectField, StatTile, Toggle } from '@/components/ui'
 export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void }) {
   const { project, result, setMaterials } = useProject()
   const { t, intlLocale } = useI18n()
+  const [exportNotice, setExportNotice] = useState<string | null>(null)
   const totals = result.totals
   const units = project.units
 
@@ -58,19 +60,24 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
   const saveDocument = async () => {
     const { buildJobDocument } = await import('@/lib/pdf')
     const doc = buildJobDocument(result, {
-      projectName: project.areas[0]?.name ?? 'Tile job',
+      projectName: project.areas[0]?.name ? areaDisplayName(project.areas[0].name, t) : 'Tile job',
       units: project.units,
     })
-    downloadBlob(doc.output('blob'), fileNameFor(project.areas[0]?.name ?? 'tile job', 'pdf'))
+    const saved = await downloadBlob(
+      doc.output('blob'),
+      fileNameFor(project.areas[0]?.name ?? 'tile job', 'pdf'),
+    )
+    setExportNotice(t('exportedFileNotice', { file: saved }))
   }
 
   const saveList = async () => {
     const { shoppingListCsv } = await import('@/lib/csv')
-    downloadText(
+    const saved = await downloadText(
       shoppingListCsv(result),
       fileNameFor(project.areas[0]?.name ?? 'shopping list', 'csv'),
       'text/csv',
     )
+    setExportNotice(t('exportedFileNotice', { file: saved }))
   }
 
   const cost =
@@ -293,9 +300,15 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
           type="button"
           className="btn btn-ghost mt-2 w-full"
           onClick={() => onNavigate('whatif')}
+          data-testid="open-whatif"
         >
           {t('whatIfPatternBtn')}
         </button>
+        {exportNotice && (
+          <div className="mt-3" data-testid="materials-export-notice">
+            <Callout tone="good">{exportNotice}</Callout>
+          </div>
+        )}
       </Card>
 
       {result.warnings.length > 0 && (
@@ -321,7 +334,7 @@ function AreaBreakdown({ area, units }: { area: AreaResult; units: 'imperial' | 
   const offcutsNote =
     area.offcutsReused > 0 ? t('areaOffcutsSaved', { count: area.offcutsReused }) : ''
   return (
-    <Card title={area.areaName}>
+    <Card title={areaDisplayName(area.areaName, t)}>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile
           label={t('statTilesLabel')}

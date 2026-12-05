@@ -1,0 +1,163 @@
+appId: app.tileplanner.pro
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 20000
+
+# Studio tab (active in default preview/all-free mode)
+- tapOn: "Studio"
+- extendedWaitUntil:
+    visible: "The Studio"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/26_studio_pro_active
+
+# Navigate to Advisor from Studio
+- scrollUntilVisible:
+    element: "Ask the advisor"
+    direction: DOWN
+- tapOn: "Ask the advisor"
+- extendedWaitUntil:
+    visible: "The advisor"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/27_advisor_screen
+
+# Settings screen
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Plan & Pro Features"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/28_settings_top
+
+# Login screen + Create account toggle + Continue offline
+- tapOn: "Sign in / Create account"
+- extendedWaitUntil:
+    visible: "Sign in to Tile Planner Pro"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/29_login_screen
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Full name or crew name"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/30_login_signup_mode
+- scrollUntilVisible:
+    element: "Continue offline without an account"
+    direction: DOWN
+- tapOn: "Continue offline without an account"
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 10000
+
+# Settings -> Preview options -> Switch to Free (3 max)
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "App Preferences"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Preview options"
+    direction: DOWN
+- tapOn: "Preview options"
+- scrollUntilVisible:
+    element: "Free (3 max)"
+    direction: DOWN
+- tapOn: "Free (3 max)"
+- takeScreenshot: maestro-artifacts/buttons/31_settings_tier_free
+
+# Verify Studio paywall in Free preview
+- tapOn: "Studio"
+- extendedWaitUntil:
+    visible: "The Studio is for subscribers"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/32_studio_free_paywall
+
+# Open Subscription Plans from paywall & test Monthly plan + Legal modal
+- tapOn: "View Studio Pro plans"
+- extendedWaitUntil:
+    visible: "Upgrade to Studio Pro"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/33_subscription_plans
+
+- scrollUntilVisible:
+    element: "Monthly"
+    direction: DOWN
+- tapOn: "Monthly"
+- extendedWaitUntil:
+    visible: "Continue with Monthly plan"
+    timeout: 10000
+- tapOn: "Continue with Monthly plan"
+- extendedWaitUntil:
+    visible: ".*launch soon.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/34_subscription_monthly_cta
+
+- scrollUntilVisible:
+    element: "Privacy Policy"
+    direction: DOWN
+- tapOn: "Privacy Policy"
+- extendedWaitUntil:
+    visible: "Local-first calculator:"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/35_legal_privacy_modal
+- tapOn: "Close Privacy Policy"
+
+# Return to Settings & test Theme, Units, Export Backup, Reset Prefs, Licenses
+- scrollUntilVisible:
+    element: "← Back to settings"
+    direction: UP
+- tapOn: "← Back to settings"
+- extendedWaitUntil:
+    visible: "App Preferences"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "Dark"
+    direction: DOWN
+- tapOn: "Dark"
+- takeScreenshot: maestro-artifacts/buttons/36_settings_dark_theme
+- tapOn: "Light"
+- takeScreenshot: maestro-artifacts/buttons/37_settings_light_theme
+
+- scrollUntilVisible:
+    element: "Export JSON backup"
+    direction: DOWN
+- tapOn: "Export JSON backup"
+- extendedWaitUntil:
+    visible: ".*Exported backup to.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/38_settings_export_backup
+
+- tapOn: "Reset app preferences"
+- extendedWaitUntil:
+    visible: "Reset app preferences?"
+    timeout: 10000
+- tapOn: "Reset preferences"
+- extendedWaitUntil:
+    visible: ".*App preferences reset.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/39_settings_reset_prefs
+
+- scrollUntilVisible:
+    element: "Open-source licenses"
+    direction: DOWN
+- tapOn: "Open-source licenses"
+- extendedWaitUntil:
+    visible: ".*MIT License.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/40_settings_licenses_modal
+- tapOn: "Close Open-Source Licenses"
+
+# Restore Studio Pro tier preview and verify Studio unlocked
+- scrollUntilVisible:
+    element: "Preview options"
+    direction: DOWN
+- tapOn: "Preview options"
+- scrollUntilVisible:
+    element: "Studio Pro"
+    direction: DOWN
+- tapOn: "Studio Pro"
+- tapOn: "Studio"
+- extendedWaitUntil:
+    visible: "Three designs"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/41_studio_pro_restored

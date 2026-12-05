@@ -172,6 +172,13 @@ export function SubscriptionPage({
     )
   }
 
+  const selectedPlanLabel =
+    selectedPlan === 'monthly'
+      ? t('planMonthlyName')
+      : selectedPlan === 'yearly'
+        ? t('planYearlyName')
+        : t('planLifetimeName')
+
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -248,7 +255,7 @@ export function SubscriptionPage({
               ? t('openingGooglePlayBtn')
               : isPro
                 ? t('studioProActiveTitle')
-                : t('continueWithPlanBtn', { plan: selectedPlan })}
+                : t('continueWithPlanBtn', { plan: selectedPlanLabel })}
           </button>
 
           <div className="grid gap-2 sm:grid-cols-2">

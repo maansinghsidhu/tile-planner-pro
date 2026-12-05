@@ -1,0 +1,155 @@
+appId: app.tileplanner.pro
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 20000
+- assertVisible: ".*Tile Planner.*"
+- assertVisible: "m/mm"
+- takeScreenshot: maestro-artifacts/buttons/01_calc_initial
+
+# Unit toggle: Imperial -> Metric
+- tapOn: "ft/in"
+- extendedWaitUntil:
+    visible: ".*ft.*"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/02_calc_imperial
+- tapOn: "m/mm"
+- extendedWaitUntil:
+    visible: ".*m.*"
+    timeout: 10000
+
+# Presets: Kitchen, Hall, Shower, Bathroom
+- tapOn: "Kitchen"
+- extendedWaitUntil:
+    visible: "Kitchen floor"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/03_calc_preset_kitchen
+
+- tapOn: "Hall"
+- extendedWaitUntil:
+    visible: "Hall floor"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/04_calc_preset_hall
+
+- tapOn: "Shower"
+- extendedWaitUntil:
+    visible: "Shower floor"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/05_calc_preset_shower
+
+- tapOn: "Bathroom"
+- extendedWaitUntil:
+    visible: "Wall behind the bath"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/06_calc_preset_bathroom
+
+# Custom tile add flow
+- scrollUntilVisible:
+    element: "+ A tile of your own size"
+    direction: DOWN
+- tapOn: "+ A tile of your own size"
+- extendedWaitUntil:
+    visible: "Add this tile"
+    timeout: 10000
+- tapOn: "Add this tile"
+- extendedWaitUntil:
+    visible: "+ A tile of your own size"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/07_calc_custom_tile
+
+# Add & remove area
+- scrollUntilVisible:
+    element: "+ Another area"
+    direction: DOWN
+- tapOn: "+ Another area"
+- extendedWaitUntil:
+    visible: "New area"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/08_calc_add_area
+- tapOn:
+    text: "Remove"
+    index: 0
+- tapOn: "Bathroom"
+- extendedWaitUntil:
+    visible: "Wall behind the bath"
+    timeout: 10000
+
+# Expand inline Materials results on mobile
+- scrollUntilVisible:
+    element: ".*Show results.*"
+    direction: DOWN
+- tapOn: ".*Show results.*"
+- extendedWaitUntil:
+    visible: "Where these numbers came from"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/09_calc_results_expanded
+
+# Materials: Waterproofing & Edge Trim toggles
+- scrollUntilVisible:
+    element: "Waterproofing membrane"
+    direction: DOWN
+- tapOn: "Waterproofing membrane"
+- scrollUntilVisible:
+    element: ".*of membrane.*"
+    direction: DOWN
+- takeScreenshot: maestro-artifacts/buttons/10_materials_waterproof_on
+
+- scrollUntilVisible:
+    element: "Edge trim or bullnose"
+    direction: UP
+- tapOn: "Edge trim or bullnose"
+- scrollUntilVisible:
+    element: ".*of edge.*"
+    direction: DOWN
+- takeScreenshot: maestro-artifacts/buttons/11_materials_trim_on
+
+# Materials: Export PDF document & CSV shopping list
+- scrollUntilVisible:
+    element: "The document"
+    direction: DOWN
+- tapOn: "The document"
+- extendedWaitUntil:
+    visible: "Saved .*\\.pdf.*"
+    timeout: 15000
+- takeScreenshot: maestro-artifacts/buttons/12_materials_export_pdf
+
+- tapOn: "The shopping list"
+- extendedWaitUntil:
+    visible: "Saved .*\\.csv.*"
+    timeout: 15000
+- takeScreenshot: maestro-artifacts/buttons/13_materials_export_csv
+
+# Price Book editor
+- scrollUntilVisible:
+    element: "The price guide"
+    direction: DOWN
+- tapOn:
+    text: "Change"
+    index: 0
+- extendedWaitUntil:
+    visible: "Low"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/14_materials_price_edit
+
+# What If screen + apply pattern
+- scrollUntilVisible:
+    element: "What if I changed the pattern?"
+    direction: UP
+- tapOn: "What if I changed the pattern?"
+- extendedWaitUntil:
+    visible: "What if it was laid differently"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/15_whatif_comparison
+
+- scrollUntilVisible:
+    element: "Apply & see it laid out"
+    direction: DOWN
+- tapOn: "Half offset"
+- tapOn: "Centred"
+- tapOn: "Apply & see it laid out"
+- extendedWaitUntil:
+    visible: "The layout"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/16_whatif_applied_layout

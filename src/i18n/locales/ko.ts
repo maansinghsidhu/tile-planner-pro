@@ -670,4 +670,13 @@ export const ko: Messages = {
   termsSubsLabel: '구독:',
   termsSubsBody: 'Google Play 구독에서 취소하지 않으면 자동 갱신됩니다. Lifetime Studio는 일회성 구매입니다.',
   licensesIntro: '타일 플래너 Pro는 MIT 라이선스로 배포되는 오픈 소스 소프트웨어입니다.',
+  defaultAreaFloor: '바닥',
+  defaultAreaWallBath: '욕조 뒤 벽면',
+  defaultAreaKitchenFloor: '주방 바닥',
+  defaultAreaHallFloor: '복도 바닥',
+  defaultAreaShowerFloor: '샤워실 바닥',
+  canvasWholeTileLabel: '온장 타일',
+  canvasCutTileLabel: '재단 타일',
+  exportedFileNotice: '{file} 저장 완료.',
+  advisorSuggestionAppliedNotice: '제안을 {area}에 적용했습니다.',
 }

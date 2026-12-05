@@ -1,0 +1,87 @@
+appId: app.tileplanner.pro
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 20000
+
+# Navigate to Layout tab
+- tapOn: "Layout"
+- extendedWaitUntil:
+    visible: "The layout"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/17_layout_plan
+
+# Switch 2D -> 3D room view -> back to 2D
+- tapOn: "The room"
+- extendedWaitUntil:
+    visible: "Save the picture"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/18_layout_3d_room
+- tapOn: "From above"
+
+# Save PNG & PDF layout sheet
+- tapOn: "Save the picture"
+- extendedWaitUntil:
+    visible: "Saved .*\\.png.*"
+    timeout: 15000
+- takeScreenshot: maestro-artifacts/buttons/19_layout_save_png
+
+- tapOn: "The layout sheet"
+- extendedWaitUntil:
+    visible: "Saved .*\\.pdf.*"
+    timeout: 15000
+- takeScreenshot: maestro-artifacts/buttons/20_layout_save_pdf
+
+# Navigate to Projects via Save this job
+- tapOn: "Save this job"
+- extendedWaitUntil:
+    visible: "Saved jobs"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/21_projects_screen
+
+# Save a project, load it, then delete it
+- tapOn: "Name"
+- inputText: "Master Bath Audit"
+- hideKeyboard
+- tapOn: "Save it"
+- extendedWaitUntil:
+    visible: "Master Bath Audit"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/22_projects_saved
+
+- tapOn: "Load"
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/23_projects_loaded
+
+- tapOn: "Layout"
+- extendedWaitUntil:
+    visible: "Save this job"
+    timeout: 10000
+- tapOn: "Save this job"
+- extendedWaitUntil:
+    visible: "Delete"
+    timeout: 10000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "Nothing saved yet."
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/24_projects_deleted
+
+# Navigate to Camera tab
+- tapOn: "Camera"
+- extendedWaitUntil:
+    visible: "Count it on this phone"
+    timeout: 10000
+- takeScreenshot: maestro-artifacts/buttons/25_camera_screen
+
+- scrollUntilVisible:
+    element: "Back to the numbers"
+    direction: DOWN
+- tapOn: "Back to the numbers"
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 10000
