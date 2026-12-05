@@ -46,7 +46,7 @@ vi.mock('@backend', () => ({
     isFirebaseConfigured: false,
     tenantId: 'tile-planner-r1hsz',
     databaseId: 'tile',
-    feedbackUrl: 'mailto:support@maani-apps.firebaseapp.com',
+    feedbackUrl: 'mailto:maanindersinghsidhu@gmail.com',
     subscribeAuthState: vi.fn(() => () => {}),
     connectStore: vi.fn(async () => false),
     queryStudioProducts: vi.fn(async () => []),
