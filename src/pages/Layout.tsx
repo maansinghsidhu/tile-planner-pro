@@ -96,6 +96,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
   return (
     <div className="space-y-3">
       <Card
+        key={exportNotice ?? 'layout-idle'}
         title={t('layoutTitle')}
         action={
           <div className="flex items-center gap-2">

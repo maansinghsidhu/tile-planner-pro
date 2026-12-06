@@ -49,7 +49,7 @@ export function PriceBookCard() {
                   const open = editing === entry.id
                   return (
                     <div
-                      key={entry.id}
+                      key={open ? `${entry.id}-open` : entry.id}
                       className="border-b border-ink-800/70 py-2"
                       data-testid={`price-${entry.id}`}
                     >

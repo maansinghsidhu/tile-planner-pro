@@ -197,7 +197,7 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
         </div>
       </Card>
 
-      <Card title={t('wholeJobNeedsTitle')}>
+      <Card key={exportNotice ?? 'materials-idle'} title={t('wholeJobNeedsTitle')}>
         <div className="space-y-2 text-sm">
           <MaterialLine
             label={t('matLabelTile')}

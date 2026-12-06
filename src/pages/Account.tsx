@@ -235,8 +235,10 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
   const currentLanguageLabel = displayNameForLocaleTag(selectedTag, t('languageSystemDefault'))
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      {notice && <Callout tone="good">{notice}</Callout>}
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <div key={notice ?? 'account-no-notice'} className={notice ? undefined : 'hidden'}>
+        {notice && <Callout tone="good">{notice}</Callout>}
+      </div>
       {error && (
         <Callout tone="error">
           <span data-testid="account-error">{error}</span>
@@ -572,7 +574,7 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
 
       {/* 6. Discreet Developer / Preview collapsible section (Play edition only) */}
       {flavor === 'play' && (
-        <Card>
+        <Card key={devOpen ? 'dev-open' : 'dev-closed'}>
           <button
             type="button"
             id="developer-preview-toggle"

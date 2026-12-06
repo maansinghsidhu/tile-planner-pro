@@ -92,6 +92,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
       </Card>
 
       <Card
+        key={`saved-projects-${projects.length}`}
         title={t('savedJobsTitle')}
         action={
           <span className="text-xs text-ink-400">

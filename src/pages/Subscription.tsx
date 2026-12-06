@@ -201,7 +201,7 @@ export function SubscriptionPage({
         badge={<Badge tone={isPro ? 'good' : 'neutral'}>{isPro ? t('proShortBadge') : t('freePlanName')}</Badge>}
       />
 
-      <Card title={t('choosePlanTitle')}>
+      <Card key={notice ?? error ?? 'sub-idle'} title={t('choosePlanTitle')}>
         <div className="space-y-3">
           {!user && (
             <Callout tone="info" title={t('signInRecommendedTitle')}>
