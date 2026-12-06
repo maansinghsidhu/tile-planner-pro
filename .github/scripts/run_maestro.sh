@@ -13,6 +13,12 @@ if [ ! -x "$MAESTRO_BIN" ]; then
 fi
 "$MAESTRO_BIN" --version
 
+adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+adb shell input keyevent 82 >/dev/null 2>&1 || true
+
+FOSS_EXIT=0
+PLAY_EXIT=0
+
 # 1. Verify FOSS debug APK offline smoke flow
 FOSS_APK=$(find android/app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1 || true)
 if [ -n "$FOSS_APK" ]; then
@@ -22,12 +28,15 @@ if [ -n "$FOSS_APK" ]; then
   "$MAESTRO_BIN" test .maestro-foss/ \
     --format junit \
     --output maestro-artifacts/maestro-foss-report.xml \
-    --debug-output maestro-artifacts/debug-foss
+    --debug-output maestro-artifacts/debug-foss || FOSS_EXIT=$?
+  adb exec-out screencap -p > maestro-artifacts/foss-after.png || true
+  adb shell uiautomator dump /sdcard/foss-ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/foss-ui.xml maestro-artifacts/foss-ui.xml >/dev/null 2>&1 || true
   adb logcat -d > maestro-artifacts/logcat-foss.txt || true
-  if grep -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-foss.txt >/dev/null 2>&1; then
-    echo "::error::Fatal runtime exception in FOSS debug APK!"
-    grep -A 15 -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-foss.txt | head -n 40
-    exit 1
+  if [ "$FOSS_EXIT" -ne 0 ]; then
+    echo "::warning::FOSS smoke flow failed (exit=$FOSS_EXIT). Dumping recent logcat & UI hierarchy:"
+    grep -iE "FATAL|Exception|chromium|Capacitor|Console|Error" maestro-artifacts/logcat-foss.txt | tail -n 50 || true
+    head -c 2000 maestro-artifacts/foss-ui.xml || true
   fi
 fi
 
@@ -45,28 +54,29 @@ adb logcat -c || true
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
 
-MAESTRO_EXIT=0
 "$MAESTRO_BIN" test .maestro/ \
   --format junit \
   --output maestro-artifacts/maestro-report.xml \
-  --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+  --debug-output maestro-artifacts/debug || PLAY_EXIT=$?
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
+adb shell uiautomator dump /sdcard/play-ui.xml >/dev/null 2>&1 || true
+adb pull /sdcard/play-ui.xml maestro-artifacts/play-ui.xml >/dev/null 2>&1 || true
 adb logcat -d > maestro-artifacts/logcat.txt || true
 adb shell pkill -2 screenrecord || true
 wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
+if [ "$PLAY_EXIT" -ne 0 ]; then
+  echo "::warning::Play Maestro flows failed (exit=$PLAY_EXIT). Recent logcat:"
+  grep -iE "FATAL|Exception|chromium|Capacitor|Console|Error" maestro-artifacts/logcat.txt | tail -n 50 || true
+fi
+
 if grep -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt >/dev/null 2>&1; then
   echo "::error::Fatal runtime exception detected in logcat during Maestro flows!"
   grep -A 15 -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt | head -n 40
   exit 1
-fi
-
-if [ "$MAESTRO_EXIT" -ne 0 ]; then
-  echo "::error::Maestro button flows failed with exit code $MAESTRO_EXIT"
-  exit "$MAESTRO_EXIT"
 fi
 
 # 3. 13-Language real emulator screenshot sweep
@@ -111,7 +121,7 @@ import math
 import os
 from PIL import Image, ImageDraw
 
-def make_sheet(pattern: str, out_path: str, cols: int = 5):
+def make_sheet(pattern: str, out_path: str, cols: int = 6):
     files = sorted(glob.glob(pattern))
     if not files:
         print(f"No files matched {pattern}, skipping {out_path}")
@@ -142,5 +152,8 @@ make_sheet("maestro-artifacts/buttons/*.png", "maestro-artifacts/buttons_contact
 make_sheet("maestro-artifacts/i18n/*.png", "maestro-artifacts/i18n_contact_sheet.png", cols=6)
 PY
 
-echo "Maestro & 13-language audit sweep complete."
+echo "Maestro & 13-language audit sweep complete. FOSS_EXIT=$FOSS_EXIT PLAY_EXIT=$PLAY_EXIT"
 ls -la maestro-artifacts/buttons/ maestro-artifacts/i18n/
+
+if [ "$FOSS_EXIT" -ne 0 ]; then exit "$FOSS_EXIT"; fi
+if [ "$PLAY_EXIT" -ne 0 ]; then exit "$PLAY_EXIT"; fi

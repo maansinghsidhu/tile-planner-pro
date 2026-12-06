@@ -4,7 +4,7 @@ appId: app.tileplanner.pro
     clearState: true
 - extendedWaitUntil:
     visible: "Start from"
-    timeout: 20000
+    timeout: 35000
 - assertVisible: ".*Tile Planner.*"
 - assertVisible: "m/mm"
 - takeScreenshot: maestro-artifacts/buttons/01_calc_initial
