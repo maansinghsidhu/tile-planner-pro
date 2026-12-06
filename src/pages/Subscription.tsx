@@ -184,6 +184,7 @@ export function SubscriptionPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
+          id="sub-back-to-settings"
           className="btn btn-ghost min-h-11 px-3 text-xs"
           onClick={() => onNavigate('account')}
         >

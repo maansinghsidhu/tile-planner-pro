@@ -127,12 +127,20 @@ appId: app.tileplanner.pro
 
 # Return to Settings & test Theme, Export Backup, Reset Prefs, Licenses
 - scrollUntilVisible:
-    element: "← Back to settings"
+    element:
+      id: "sub-back-to-settings"
     direction: UP
-- tapOn: "← Back to settings"
+- swipe:
+    start: 50%, 35%
+    end: 50%, 60%
+- tapOn:
+    id: "sub-back-to-settings"
 - extendedWaitUntil:
-    visible: "App Preferences"
+    visible: "Plan & Pro Features"
     timeout: 10000
+- scrollUntilVisible:
+    element: "App Preferences"
+    direction: DOWN
 
 - scrollUntilVisible:
     element: "Dark"
