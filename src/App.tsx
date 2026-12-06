@@ -127,7 +127,7 @@ export default function App() {
   return (
     <div className="min-h-dvh">
       {/* header */}
-      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-3">
           <button
             type="button"
@@ -256,7 +256,7 @@ export default function App() {
       </main>
 
       {/* mobile bottom nav */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900 pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="grid grid-cols-5">
           {visibleMobileTabs.map((tabRoute) => {
             const tab = TABS.find((item) => item.route === tabRoute)!

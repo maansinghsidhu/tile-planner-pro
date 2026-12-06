@@ -188,6 +188,9 @@ appId: app.tileplanner.pro
     element:
       id: "open-whatif"
     direction: UP
+- swipe:
+    start: 50%, 35%
+    end: 50%, 60%
 - tapOn:
     id: "open-whatif"
 - extendedWaitUntil:
