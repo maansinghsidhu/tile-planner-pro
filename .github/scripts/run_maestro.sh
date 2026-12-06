@@ -20,26 +20,20 @@ FOSS_EXIT=0
 PLAY_EXIT=0
 
 collect_screenshots() {
-  # Maestro saves bare screenshot names in CWD or ~/.maestro/tests depending on version.
-  find . "$HOME/.maestro" -maxdepth 5 -type f -name "[0-9][0-9]*_*.png" 2>/dev/null | while read -r img; do
+  # Maestro saves screenshots inside --test-output-dir or ~/.maestro/tests/<run>/<flow>/takeScreenshot/ (depth 6+).
+  find maestro-artifacts/raw-foss maestro-artifacts/raw-play "$HOME/.maestro" . -type f -name "[0-9][0-9]*_*.png" 2>/dev/null | while read -r img; do
     base=$(basename "$img")
     cp -f "$img" "maestro-artifacts/buttons/$base"
   done
 }
 
 wait_for_app_ui() {
-  local tries=0
-  while [ "$tries" -lt 10 ]; do
-    adb shell uiautomator dump /sdcard/sweep-ui.xml >/dev/null 2>&1 || true
-    if adb shell cat /sdcard/sweep-ui.xml 2>/dev/null | grep -qE "android.widget.Button|android.widget.ToggleButton"; then
-      sleep 1
-      return 0
-    fi
-    sleep 1
-    tries=$((tries + 1))
-  done
-  sleep 2
+  # am start -W waits for initial Activity resume; give Chromium WebView time to hydrate the DOM.
+  sleep 6
 }
+
+# Increase logcat ring buffer so long Maestro suites retain all runtime logs
+adb logcat -G 4M >/dev/null 2>&1 || true
 
 # 1. Verify FOSS debug APK offline smoke flow
 FOSS_APK=$(find android/app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1 || true)
@@ -50,6 +44,7 @@ if [ -n "$FOSS_APK" ]; then
   "$MAESTRO_BIN" test .maestro-foss/ \
     --format junit \
     --output maestro-artifacts/maestro-foss-report.xml \
+    --test-output-dir maestro-artifacts/raw-foss \
     --debug-output maestro-artifacts/debug-foss || FOSS_EXIT=$?
   collect_screenshots
   adb exec-out screencap -p > maestro-artifacts/foss-after.png || true
@@ -77,6 +72,7 @@ REC_PID=$!
 "$MAESTRO_BIN" test .maestro/ \
   --format junit \
   --output maestro-artifacts/maestro-report.xml \
+  --test-output-dir maestro-artifacts/raw-play \
   --debug-output maestro-artifacts/debug || PLAY_EXIT=$?
 
 collect_screenshots
@@ -92,9 +88,9 @@ if [ "$PLAY_EXIT" -ne 0 ]; then
   grep -iE "FATAL|Exception|chromium|Capacitor|Console|Error" maestro-artifacts/logcat.txt | tail -n 50 || true
 fi
 
-if grep -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt >/dev/null 2>&1; then
-  echo "::error::Fatal runtime exception detected in logcat during Maestro flows!"
-  grep -A 15 -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt | head -n 40
+if grep -E "Process: app\.tileplanner\.pro|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt >/dev/null 2>&1; then
+  echo "::error::Fatal runtime exception detected for app.tileplanner.pro during Maestro flows!"
+  grep -B 2 -A 15 -E "Process: app\.tileplanner\.pro|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat.txt | head -n 40
   exit 1
 fi
 
@@ -122,9 +118,9 @@ done
 
 adb shell cmd locale set-app-locales "$APP_ID" --locales "en" || true
 adb logcat -d > maestro-artifacts/logcat-i18n.txt || true
-if grep -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-i18n.txt >/dev/null 2>&1; then
-  echo "::error::Fatal runtime exception detected during 13-language sweep!"
-  grep -A 15 -E "FATAL EXCEPTION|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-i18n.txt | head -n 40
+if grep -E "Process: app\.tileplanner\.pro|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-i18n.txt >/dev/null 2>&1; then
+  echo "::error::Fatal runtime exception detected for app.tileplanner.pro during 13-language sweep!"
+  grep -B 2 -A 15 -E "Process: app\.tileplanner\.pro|AndroidRuntime.*app\.tileplanner\.pro" maestro-artifacts/logcat-i18n.txt | head -n 40
   exit 1
 fi
 

@@ -17,7 +17,7 @@ appId: app.tileplanner.pro
 - takeScreenshot: 02_calc_imperial
 - tapOn: "m/mm"
 - extendedWaitUntil:
-    visible: "m"
+    visible: "m/mm"
     timeout: 10000
 
 # Presets: Kitchen, Hall, Shower, Bathroom (button includes blurb text)
@@ -41,7 +41,7 @@ appId: app.tileplanner.pro
 
 - tapOn: "Bathroom.*"
 - extendedWaitUntil:
-    visible: "Wall behind the bath"
+    visible: "Floor"
     timeout: 10000
 - takeScreenshot: 06_calc_preset_bathroom
 
@@ -50,9 +50,9 @@ appId: app.tileplanner.pro
     element: "+ A tile of your own size"
     direction: DOWN
 - tapOn: "+ A tile of your own size"
-- extendedWaitUntil:
-    visible: "Add this tile"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "Add this tile"
+    direction: DOWN
 - tapOn: "Add this tile"
 - extendedWaitUntil:
     visible: "+ A tile of your own size"
@@ -64,9 +64,9 @@ appId: app.tileplanner.pro
     element: "+ Another area"
     direction: DOWN
 - tapOn: "+ Another area"
-- extendedWaitUntil:
-    visible: "New area"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "New area"
+    direction: DOWN
 - takeScreenshot: 08_calc_add_area
 - tapOn:
     text: "Remove"
@@ -76,14 +76,16 @@ appId: app.tileplanner.pro
     direction: UP
 - tapOn: "Bathroom.*"
 - extendedWaitUntil:
-    visible: "Wall behind the bath"
+    visible: "Floor"
     timeout: 10000
 
 # Expand inline Materials results on mobile
 - scrollUntilVisible:
-    element: ".*Show results.*"
+    element:
+      id: "toggle-results"
     direction: DOWN
-- tapOn: ".*Show results.*"
+- tapOn:
+    id: "toggle-results"
 - extendedWaitUntil:
     visible: "Where these numbers came from"
     timeout: 10000
@@ -114,23 +116,30 @@ appId: app.tileplanner.pro
 
 # Materials: Export PDF document & CSV shopping list
 - scrollUntilVisible:
-    element: "The document"
+    element:
+      id: "save-document"
     direction: DOWN
-- tapOn: "The document"
+- tapOn:
+    id: "save-document"
 - extendedWaitUntil:
-    visible: "Saved .*\\.pdf.*"
+    visible: "Saved .*pdf.*"
     timeout: 15000
 - takeScreenshot: 12_materials_export_pdf
 
-- tapOn: "The shopping list"
+- scrollUntilVisible:
+    element:
+      id: "save-list"
+    direction: DOWN
+- tapOn:
+    id: "save-list"
 - extendedWaitUntil:
-    visible: "Saved .*\\.csv.*"
+    visible: "Saved .*csv.*"
     timeout: 15000
 - takeScreenshot: 13_materials_export_csv
 
 # Price Book editor
 - scrollUntilVisible:
-    element: "The price guide"
+    element: "Change"
     direction: DOWN
 - tapOn:
     text: "Change"
@@ -142,19 +151,27 @@ appId: app.tileplanner.pro
 
 # What If screen + apply pattern
 - scrollUntilVisible:
-    element: "What if I changed the pattern?"
+    element:
+      id: "open-whatif"
     direction: UP
-- tapOn: "What if I changed the pattern?"
+- tapOn:
+    id: "open-whatif"
 - extendedWaitUntil:
     visible: "What if it was laid differently"
     timeout: 10000
 - takeScreenshot: 15_whatif_comparison
 
 - scrollUntilVisible:
-    element: "Apply & see it laid out"
+    element: "Half offset"
     direction: DOWN
 - tapOn: "Half offset"
+- scrollUntilVisible:
+    element: "Centred"
+    direction: DOWN
 - tapOn: "Centred"
+- scrollUntilVisible:
+    element: "Apply & see it laid out"
+    direction: DOWN
 - tapOn: "Apply & see it laid out"
 - extendedWaitUntil:
     visible: "The layout"

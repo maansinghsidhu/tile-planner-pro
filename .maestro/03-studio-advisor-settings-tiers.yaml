@@ -55,9 +55,16 @@ appId: app.tileplanner.pro
     visible: "App Preferences"
     timeout: 10000
 - scrollUntilVisible:
-    element: "Preview options.*"
+    element: "Open-source licenses"
     direction: DOWN
-- tapOn: "Preview options.*"
+- scroll
+- scrollUntilVisible:
+    element:
+      id: "developer-preview-toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer-preview-toggle"
+- scroll
 - scrollUntilVisible:
     element: "Free (3 max)"
     direction: DOWN
@@ -122,19 +129,22 @@ appId: app.tileplanner.pro
     element: "Export JSON backup"
     direction: DOWN
 - tapOn: "Export JSON backup"
-- extendedWaitUntil:
-    visible: ".*Exported backup to.*"
-    timeout: 10000
+- scrollUntilVisible:
+    element: ".*Exported backup to.*"
+    direction: UP
 - takeScreenshot: 38_settings_export_backup
 
+- scrollUntilVisible:
+    element: "Reset app preferences"
+    direction: DOWN
 - tapOn: "Reset app preferences"
 - extendedWaitUntil:
     visible: "Reset app preferences?"
     timeout: 10000
 - tapOn: "Reset preferences"
-- extendedWaitUntil:
-    visible: ".*App preferences reset.*"
-    timeout: 10000
+- scrollUntilVisible:
+    element: ".*App preferences reset.*"
+    direction: UP
 - takeScreenshot: 39_settings_reset_prefs
 
 - scrollUntilVisible:
@@ -149,9 +159,16 @@ appId: app.tileplanner.pro
 
 # Restore Studio Pro tier preview and verify Studio unlocked
 - scrollUntilVisible:
-    element: "Preview options.*"
+    element: "Open-source licenses"
     direction: DOWN
-- tapOn: "Preview options.*"
+- scroll
+- scrollUntilVisible:
+    element:
+      id: "developer-preview-toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer-preview-toggle"
+- scroll
 - scrollUntilVisible:
     element: "Studio Pro"
     direction: DOWN

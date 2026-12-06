@@ -66,9 +66,48 @@ export async function downloadBlob(blob: Blob, filename: string): Promise<string
 
 /** Save a canvas as a picture. */
 export async function downloadCanvas(canvas: HTMLCanvasElement, filename: string): Promise<string> {
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  const blob = await new Promise<Blob | null>((resolve) => {
+    let settled = false
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true
+        resolve(null)
+      }
+    }, 1500)
+    try {
+      canvas.toBlob((next) => {
+        if (!settled) {
+          settled = true
+          clearTimeout(timer)
+          resolve(next)
+        }
+      }, 'image/png')
+    } catch {
+      if (!settled) {
+        settled = true
+        clearTimeout(timer)
+        resolve(null)
+      }
+    }
+  })
   if (blob) {
     return downloadBlob(blob, filename)
+  }
+  // Synchronous data-URL fallback if WebView canvas.toBlob stalls on software GL.
+  try {
+    const dataUrl = canvas.toDataURL('image/png')
+    const comma = dataUrl.indexOf(',')
+    const base64Data = comma >= 0 ? dataUrl.slice(comma + 1) : ''
+    if (base64Data && Capacitor.isNativePlatform()) {
+      const res = await AppExport.saveFile({
+        filename,
+        mimeType: 'image/png',
+        base64Data,
+      })
+      return res?.filename || filename
+    }
+  } catch {
+    // Fall through cleanly
   }
   return filename
 }
