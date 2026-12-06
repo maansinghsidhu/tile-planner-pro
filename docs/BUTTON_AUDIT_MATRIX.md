@@ -157,16 +157,16 @@
 | 81 | Sync Now / Log Out / Delete Account | `Sync now`, `logout-start`, `delete-account-start` | Cloud sync, logout modal (`logout-confirm`), 2-step + re-auth account deletion | Working | Verified |
 | 82 | Manage Plan & Studio Pro / View Included Features | `data-testid="open-subscription-screen"` | Navigates to `#/subscription` | Working | Verified |
 | 83 | Language Picker Button & Modal | `data-testid="open-language-picker"`, `language-option-system`, `language-option-{tag}` (13 locales) | Opens language sheet, persists locale, updates `dir="rtl"` for `ar` & syncs native `AppLocalePlugin` | Minor overflow risk on narrow phones | Added `flex-wrap` on row + fixed `syncNativeLocaleOnBoot` when native tag is `""` |
-| 84 | Theme Switcher | `SegmentedControl` (`System` / `Light` / `Dark`) | Toggles `.dark`/`.light` class & `theme-color` meta, persists in localStorage | Working | Verified |
+| 84 | Theme Switcher | `SegmentedControl` (`System` / `Light` / `Dark`) | Toggles `.dark`/`.light` class & `theme-color` meta, persists in localStorage | **BROKEN in Dark Mode on API 33 WebView**: `bg-ink-900/95` used `color-mix(in oklab, ...)` unsupported in Chromium 103, leaving sticky `<header>` & `<nav>` white with unreadable white text | Replaced `bg-ink-900/95` with solid `bg-ink-900` (`var(--color-ink-900)`) in `src/App.tsx`; verified in `36_settings_dark_theme.png` |
 | 85 | Measurement Units Switcher | `SegmentedControl` (`Metric (m/mm)` / `Imperial (ft/in)`) | Switches project units | Working | Verified |
 | 86 | Default Spare Allowance | `SegmentedControl` (`5%` / `10%` / `15%`) | Updates preference & `areas[0].wastePct` | Working | Verified |
 | 87 | Tactile Haptics Toggle | `Toggle` (`Tactile haptics`) | Persists haptics preference | Working | Verified |
 | 88 | Export JSON Backup | `Export JSON backup` | Exports local projects, overrides & active state as `.json` | **BROKEN on Android WebView** (`blob:` download silent fail) | Wired through `downloadText` -> `AppExportPlugin` (`MediaStore.Downloads`) |
 | 89 | Import JSON Backup | `Import JSON backup` | Imports & merges `.json` backup into local projects & price book | Working | Verified |
 | 90 | Reset App Preferences + Confirm | `Reset app preferences` -> Modal `Reset preferences` | Resets theme, haptics & default waste without deleting projects | Working | Verified |
-| 91 | Privacy Policy / Terms / Licenses Modals | `Privacy Policy`, `Terms of Service`, `Open-source licenses` | Opens localized reader modals and closes cleanly | Working | Verified |
+| 91 | Privacy Policy / Terms / Licenses Modals | `Privacy Policy`, `Terms of Service`, `Open-source licenses` | Opens localized reader modals and closes cleanly | Missing focus management & Chromium 103 AX subtree sync | Added dialog focus + fresh wrapper key in `ModalSheet` (`src/components/BrandHero.tsx`); verified in `35_legal_privacy_modal.png` & `40_settings_licenses_modal.png` |
 | 92 | Star on GitHub / Rate / Share / Feedback | External links + `Share app` | Opens GitHub/Play/mailto or native share/clipboard fallback | Working | Verified |
-| 93 | Preview Options (Free ↔ Pro Switcher, Play) | `data-testid="developer-preview-toggle"`, `Default` / `Free (3 max)` / `Studio Pro` | Expands collapsible section and switches `tierPreview` live across all screens | Working | Verified |
+| 93 | Preview Options (Free ↔ Pro Switcher, Play) | `id="developer-preview-toggle"`, `tier-preview-{live,free,pro}` (`Default` / `Free (3 max)` / `Studio Pro`) | Expands collapsible section and switches `tierPreview` live across all screens | Card `overflow-hidden` clipped Chromium AX child tree on expand | Removed `overflow-hidden`, added `key` refresh + explicit `id`s on `Account.tsx` & `SegmentedControl`; verified in `31_settings_tier_free.png` & `41_studio_pro_restored.png` |
 
 ---
 
