@@ -17,6 +17,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Ask the advisor"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Ask the advisor"
 - extendedWaitUntil:
     visible: "The advisor"
@@ -44,6 +47,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Continue offline without an account"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Continue offline without an account"
 - extendedWaitUntil:
     visible: "Start from"
@@ -57,14 +63,14 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Open-source licenses"
     direction: DOWN
-- scroll
-- scrollUntilVisible:
-    element:
-      id: "developer-preview-toggle"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
 - tapOn:
     id: "developer-preview-toggle"
-- scroll
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
 - scrollUntilVisible:
     element: "Free (3 max)"
     direction: DOWN
@@ -88,10 +94,16 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Monthly.*"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Monthly.*"
-- extendedWaitUntil:
-    visible: "Continue with Monthly plan"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "Continue with Monthly plan"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Continue with Monthly plan"
 - extendedWaitUntil:
     visible: ".*launch soon.*"
@@ -101,6 +113,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Privacy Policy"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
 - tapOn: "Privacy Policy"
 - extendedWaitUntil:
     visible: "Local-first calculator:.*"
@@ -120,6 +135,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Dark"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Dark"
 - takeScreenshot: 36_settings_dark_theme
 - tapOn: "Light"
@@ -128,6 +146,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Export JSON backup"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Export JSON backup"
 - scrollUntilVisible:
     element: ".*Exported backup to.*"
@@ -137,6 +158,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Reset app preferences"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Reset app preferences"
 - extendedWaitUntil:
     visible: "Reset app preferences?"
@@ -150,6 +174,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Open-source licenses"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
 - tapOn: "Open-source licenses"
 - extendedWaitUntil:
     visible: ".*MIT License.*"
@@ -161,14 +188,14 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Open-source licenses"
     direction: DOWN
-- scroll
-- scrollUntilVisible:
-    element:
-      id: "developer-preview-toggle"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
 - tapOn:
     id: "developer-preview-toggle"
-- scroll
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
 - scrollUntilVisible:
     element: "Studio Pro"
     direction: DOWN

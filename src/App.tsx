@@ -227,6 +227,7 @@ export default function App() {
             <div className="space-y-3">
               <button
                 type="button"
+                id="toggle-results"
                 className="btn btn-primary no-print w-full lg:hidden"
                 data-testid="toggle-results"
                 onClick={() => setShowResults((v) => !v)}

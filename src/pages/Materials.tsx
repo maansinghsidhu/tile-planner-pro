@@ -288,6 +288,7 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
+            id="save-document"
             className="btn btn-primary"
             onClick={() => void saveDocument()}
             data-testid="save-document"
@@ -296,6 +297,7 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
           </button>
           <button
             type="button"
+            id="save-list"
             className="btn btn-ghost"
             onClick={() => void saveList()}
             data-testid="save-list"
@@ -305,6 +307,7 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
         </div>
         <button
           type="button"
+          id="open-whatif"
           className="btn btn-ghost mt-2 w-full"
           onClick={() => onNavigate('whatif')}
           data-testid="open-whatif"

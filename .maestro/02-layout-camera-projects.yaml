@@ -61,9 +61,14 @@ appId: app.tileplanner.pro
 
 # Navigate to Projects via Save this job
 - scrollUntilVisible:
-    element: "Save this job"
+    element:
+      id: "save-this-job"
     direction: DOWN
-- tapOn: "Save this job"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "save-this-job"
 - extendedWaitUntil:
     visible: "Saved jobs"
     timeout: 10000
@@ -88,9 +93,14 @@ appId: app.tileplanner.pro
 
 - tapOn: "Layout"
 - scrollUntilVisible:
-    element: "Save this job"
+    element:
+      id: "save-this-job"
     direction: DOWN
-- tapOn: "Save this job"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "save-this-job"
 - extendedWaitUntil:
     visible: "Delete"
     timeout: 10000
@@ -110,6 +120,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Back to the numbers"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Back to the numbers"
 - extendedWaitUntil:
     visible: "Start from"

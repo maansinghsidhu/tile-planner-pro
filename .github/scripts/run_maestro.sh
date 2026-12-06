@@ -21,9 +21,9 @@ PLAY_EXIT=0
 
 collect_screenshots() {
   # Maestro saves screenshots inside --test-output-dir or ~/.maestro/tests/<run>/<flow>/takeScreenshot/ (depth 6+).
-  (find maestro-artifacts/raw-foss maestro-artifacts/raw-play "$HOME/.maestro" . -type f -name "[0-9][0-9]*_*.png" 2>/dev/null || true) | while read -r img; do
+  (find maestro-artifacts/raw-foss maestro-artifacts/raw-play "$HOME/.maestro" -type f -name "[0-9][0-9]*_*.png" 2>/dev/null || true) | while read -r img; do
     base=$(basename "$img")
-    cp -f "$img" "maestro-artifacts/buttons/$base"
+    cp -f "$img" "maestro-artifacts/buttons/$base" || true
   done
 }
 

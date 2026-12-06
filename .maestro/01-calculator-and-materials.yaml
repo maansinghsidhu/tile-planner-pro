@@ -6,6 +6,7 @@ appId: app.tileplanner.pro
     visible: "Start from"
     timeout: 35000
 - assertVisible: ".*Tile Planner.*"
+- assertVisible: "Bathroom.*"
 - assertVisible: "m/mm"
 - takeScreenshot: 01_calc_initial
 
@@ -49,10 +50,18 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "+ A tile of your own size"
     direction: DOWN
-- tapOn: "+ A tile of your own size"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    text: "+ A tile of your own size"
+    index: 0
 - scrollUntilVisible:
     element: "Add this tile"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Add this tile"
 - extendedWaitUntil:
     visible: "+ A tile of your own size"
@@ -61,9 +70,14 @@ appId: app.tileplanner.pro
 
 # Add & remove area
 - scrollUntilVisible:
-    element: "+ Another area"
+    element:
+      id: "add-area"
     direction: DOWN
-- tapOn: "+ Another area"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "add-area"
 - scrollUntilVisible:
     element: "New area"
     direction: DOWN
@@ -84,6 +98,9 @@ appId: app.tileplanner.pro
     element:
       id: "toggle-results"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn:
     id: "toggle-results"
 - extendedWaitUntil:
@@ -96,6 +113,9 @@ appId: app.tileplanner.pro
     element:
       id: "toggle-waterproof"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn:
     id: "toggle-waterproof"
 - scrollUntilVisible:
@@ -119,6 +139,9 @@ appId: app.tileplanner.pro
     element:
       id: "save-document"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn:
     id: "save-document"
 - extendedWaitUntil:
@@ -130,6 +153,9 @@ appId: app.tileplanner.pro
     element:
       id: "save-list"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn:
     id: "save-list"
 - extendedWaitUntil:
@@ -141,6 +167,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Change"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn:
     text: "Change"
     index: 0
@@ -164,14 +193,23 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "Half offset"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Half offset"
 - scrollUntilVisible:
     element: "Centred"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Centred"
 - scrollUntilVisible:
     element: "Apply & see it laid out"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
 - tapOn: "Apply & see it laid out"
 - extendedWaitUntil:
     visible: "The layout"

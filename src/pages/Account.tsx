@@ -575,6 +575,7 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
         <Card className="overflow-hidden">
           <button
             type="button"
+            id="developer-preview-toggle"
             data-testid="developer-preview-toggle"
             aria-expanded={devOpen}
             onClick={() => setDevOpen((v) => !v)}

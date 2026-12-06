@@ -159,6 +159,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <button
             type="button"
+            id="save-picture"
             className="btn btn-primary"
             onClick={() => void savePicture()}
             data-testid="save-picture"
@@ -167,6 +168,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           </button>
           <button
             type="button"
+            id="save-sheet"
             className="btn btn-ghost"
             onClick={() => void saveSheet()}
             data-testid="save-sheet"
@@ -180,7 +182,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           >
             {t('backToNumbersBtn')}
           </button>
-          <button type="button" className="btn btn-ghost" onClick={() => onNavigate('projects')}>
+          <button type="button" id="save-this-job" className="btn btn-ghost" onClick={() => onNavigate('projects')}>
             {t('saveThisJobBtn')}
           </button>
         </div>
