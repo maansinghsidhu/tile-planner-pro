@@ -165,7 +165,7 @@ appId: app.tileplanner.pro
     end: 50%, 50%
 - tapOn: "Reset app preferences"
 - extendedWaitUntil:
-    visible: "Reset app preferences.*"
+    visible: "Reset preferences"
     timeout: 10000
 - tapOn: "Reset preferences"
 - scrollUntilVisible:

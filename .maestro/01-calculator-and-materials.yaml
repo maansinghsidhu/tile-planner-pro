@@ -8,6 +8,8 @@ appId: app.tileplanner.pro
 - assertVisible: ".*Tile Planner.*"
 - assertVisible: "Bathroom.*"
 - assertVisible: "m/mm"
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: 01_calc_initial
 
 # Unit toggle: Imperial -> Metric
@@ -81,6 +83,9 @@ appId: app.tileplanner.pro
 - scrollUntilVisible:
     element: "New area"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - takeScreenshot: 08_calc_add_area
 - tapOn:
     text: "Remove"
