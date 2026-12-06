@@ -151,7 +151,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
         </div>
 
         {exportNotice && (
-          <div className="mt-3" data-testid="layout-export-notice">
+          <div id="layout-export-notice" className="mt-3" data-testid="layout-export-notice">
             <Callout tone="good">{exportNotice}</Callout>
           </div>
         )}

@@ -572,7 +572,7 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
 
       {/* 6. Discreet Developer / Preview collapsible section (Play edition only) */}
       {flavor === 'play' && (
-        <Card className="overflow-hidden">
+        <Card>
           <button
             type="button"
             id="developer-preview-toggle"
@@ -597,9 +597,9 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
                   setTierPreview(next)
                 }}
                 options={[
-                  { value: 'live', label: t('tierDefault') },
-                  { value: 'free', label: t('tierFree3Max') },
-                  { value: 'pro', label: t('studioProName') },
+                  { value: 'live', label: t('tierDefault'), id: 'tier-preview-live' },
+                  { value: 'free', label: t('tierFree3Max'), id: 'tier-preview-free' },
+                  { value: 'pro', label: t('studioProName'), id: 'tier-preview-pro' },
                 ]}
               />
             </div>

@@ -342,7 +342,7 @@ export function SegmentedControl<T extends string>({
 }: {
   value: T
   onChange: (v: T) => void
-  options: { value: T; label: string }[]
+  options: { value: T; label: string; id?: string }[]
   label?: string
   size?: 'sm' | 'md'
 }) {
@@ -359,6 +359,7 @@ export function SegmentedControl<T extends string>({
           return (
             <button
               key={o.value}
+              id={o.id}
               type="button"
               role="radio"
               aria-checked={active}
@@ -490,10 +491,19 @@ export function Callout({
     error: 'border-alert-600/50 bg-alert-600/15',
     good: 'border-meadow-600/40 bg-meadow-600/10',
   }
+  const isPrimitive = typeof children === 'string' || typeof children === 'number'
   return (
-    <div className={`rounded-xl border px-3 py-2.5 text-xs leading-relaxed ${tones[tone]}`}>
+    <div
+      role={tone === 'error' ? 'alert' : 'status'}
+      aria-live={tone === 'error' ? 'assertive' : 'polite'}
+      className={`rounded-xl border px-3 py-2.5 text-xs leading-relaxed ${tones[tone]}`}
+    >
       {title && <p className="mb-1 font-semibold text-ink-100">{title}</p>}
-      <div className="text-ink-300">{children}</div>
+      {isPrimitive ? (
+        <p className="text-ink-300">{children}</p>
+      ) : (
+        <div className="text-ink-300">{children}</div>
+      )}
     </div>
   )
 }

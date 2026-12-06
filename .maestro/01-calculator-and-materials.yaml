@@ -103,9 +103,9 @@ appId: app.tileplanner.pro
     end: 50%, 50%
 - tapOn:
     id: "toggle-results"
-- extendedWaitUntil:
-    visible: "Where these numbers came from"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "Where these numbers came from"
+    direction: DOWN
 - takeScreenshot: 09_calc_results_expanded
 
 # Materials: Waterproofing & Edge Trim toggles
@@ -173,9 +173,9 @@ appId: app.tileplanner.pro
 - tapOn:
     text: "Change"
     index: 0
-- extendedWaitUntil:
-    visible: "Low"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "LOW|Low"
+    direction: DOWN
 - takeScreenshot: 14_materials_price_edit
 
 # What If screen + apply pattern

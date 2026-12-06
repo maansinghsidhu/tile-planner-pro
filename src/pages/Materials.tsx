@@ -281,7 +281,7 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
         </div>
         <p className="mt-3 text-xs leading-relaxed text-ink-400">{t('budgetGuideNote')}</p>
         {exportNotice && (
-          <div className="mt-3" data-testid="materials-export-notice">
+          <div id="materials-export-notice" className="mt-3" data-testid="materials-export-notice">
             <Callout tone="good">{exportNotice}</Callout>
           </div>
         )}

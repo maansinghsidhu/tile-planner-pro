@@ -72,9 +72,11 @@ appId: app.tileplanner.pro
     start: 50%, 70%
     end: 50%, 45%
 - scrollUntilVisible:
-    element: "Free (3 max)"
+    element:
+      id: "tier-preview-free"
     direction: DOWN
-- tapOn: "Free (3 max)"
+- tapOn:
+    id: "tier-preview-free"
 - takeScreenshot: 31_settings_tier_free
 
 # Verify Studio paywall in Free preview
@@ -163,7 +165,7 @@ appId: app.tileplanner.pro
     end: 50%, 50%
 - tapOn: "Reset app preferences"
 - extendedWaitUntil:
-    visible: "Reset app preferences?"
+    visible: "Reset app preferences.*"
     timeout: 10000
 - tapOn: "Reset preferences"
 - scrollUntilVisible:
@@ -197,11 +199,16 @@ appId: app.tileplanner.pro
     start: 50%, 70%
     end: 50%, 45%
 - scrollUntilVisible:
-    element: "Studio Pro"
+    element:
+      id: "tier-preview-pro"
     direction: DOWN
-- tapOn: "Studio Pro"
+- tapOn:
+    id: "tier-preview-pro"
 - tapOn: "Studio"
 - extendedWaitUntil:
-    visible: "Three designs"
+    visible: "The Studio"
     timeout: 10000
+- scrollUntilVisible:
+    element: "Three designs"
+    direction: DOWN
 - takeScreenshot: 41_studio_pro_restored
