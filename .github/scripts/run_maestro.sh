@@ -4,7 +4,7 @@ set -euo pipefail
 APP_ID="app.tileplanner.pro"
 LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
 
-mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n
+mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n maestro-artifacts/raw-foss maestro-artifacts/raw-play
 
 MAESTRO_BIN="${HOME}/.maestro/bin/maestro"
 if [ ! -x "$MAESTRO_BIN" ]; then
@@ -21,7 +21,7 @@ PLAY_EXIT=0
 
 collect_screenshots() {
   # Maestro saves screenshots inside --test-output-dir or ~/.maestro/tests/<run>/<flow>/takeScreenshot/ (depth 6+).
-  find maestro-artifacts/raw-foss maestro-artifacts/raw-play "$HOME/.maestro" . -type f -name "[0-9][0-9]*_*.png" 2>/dev/null | while read -r img; do
+  (find maestro-artifacts/raw-foss maestro-artifacts/raw-play "$HOME/.maestro" . -type f -name "[0-9][0-9]*_*.png" 2>/dev/null || true) | while read -r img; do
     base=$(basename "$img")
     cp -f "$img" "maestro-artifacts/buttons/$base"
   done
