@@ -7,21 +7,21 @@ appId: app.tileplanner.pro
     timeout: 35000
 - assertVisible: ".*Tile Planner.*"
 - assertNotVisible: "Studio"
-- takeScreenshot: maestro-artifacts/buttons/00_foss_calculator
+- takeScreenshot: 00_foss_calculator
 
 - tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Offline & Open-Source Build"
     timeout: 10000
 - assertVisible: "FOSS Edition"
-- assertNotVisible: "Preview options"
-- takeScreenshot: maestro-artifacts/buttons/00_foss_settings
+- assertNotVisible: "Preview options.*"
+- takeScreenshot: 00_foss_settings
 
 - tapOn: "View included features"
 - extendedWaitUntil:
     visible: "Included in FOSS edition"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/00_foss_features
+- takeScreenshot: 00_foss_features
 
 - tapOn: "Back to settings"
 - extendedWaitUntil:

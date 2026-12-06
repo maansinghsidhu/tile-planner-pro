@@ -70,6 +70,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (r: string) => void }
     <div className="space-y-3">
       <Card title={t('saveThisJobTitle')}>
         <TextField
+          id="project-name-input"
           label={t('areaNameLabel')}
           value={name}
           onChange={setName}

@@ -11,7 +11,7 @@ appId: app.tileplanner.pro
 - extendedWaitUntil:
     visible: "The Studio"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/26_studio_pro_active
+- takeScreenshot: 26_studio_pro_active
 
 # Navigate to Advisor from Studio
 - scrollUntilVisible:
@@ -21,26 +21,26 @@ appId: app.tileplanner.pro
 - extendedWaitUntil:
     visible: "The advisor"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/27_advisor_screen
+- takeScreenshot: 27_advisor_screen
 
 # Settings screen
 - tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Plan & Pro Features"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/28_settings_top
+- takeScreenshot: 28_settings_top
 
 # Login screen + Create account toggle + Continue offline
 - tapOn: "Sign in / Create account"
 - extendedWaitUntil:
     visible: "Sign in to Tile Planner Pro"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/29_login_screen
+- takeScreenshot: 29_login_screen
 - tapOn: "Create account"
 - extendedWaitUntil:
     visible: "Full name or crew name"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/30_login_signup_mode
+- takeScreenshot: 30_login_signup_mode
 - scrollUntilVisible:
     element: "Continue offline without an account"
     direction: DOWN
@@ -55,33 +55,33 @@ appId: app.tileplanner.pro
     visible: "App Preferences"
     timeout: 10000
 - scrollUntilVisible:
-    element: "Preview options"
+    element: "Preview options.*"
     direction: DOWN
-- tapOn: "Preview options"
+- tapOn: "Preview options.*"
 - scrollUntilVisible:
     element: "Free (3 max)"
     direction: DOWN
 - tapOn: "Free (3 max)"
-- takeScreenshot: maestro-artifacts/buttons/31_settings_tier_free
+- takeScreenshot: 31_settings_tier_free
 
 # Verify Studio paywall in Free preview
 - tapOn: "Studio"
 - extendedWaitUntil:
     visible: "The Studio is for subscribers"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/32_studio_free_paywall
+- takeScreenshot: 32_studio_free_paywall
 
 # Open Subscription Plans from paywall & test Monthly plan + Legal modal
 - tapOn: "View Studio Pro plans"
 - extendedWaitUntil:
     visible: "Upgrade to Studio Pro"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/33_subscription_plans
+- takeScreenshot: 33_subscription_plans
 
 - scrollUntilVisible:
-    element: "Monthly"
+    element: "Monthly.*"
     direction: DOWN
-- tapOn: "Monthly"
+- tapOn: "Monthly.*"
 - extendedWaitUntil:
     visible: "Continue with Monthly plan"
     timeout: 10000
@@ -89,19 +89,19 @@ appId: app.tileplanner.pro
 - extendedWaitUntil:
     visible: ".*launch soon.*"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/34_subscription_monthly_cta
+- takeScreenshot: 34_subscription_monthly_cta
 
 - scrollUntilVisible:
     element: "Privacy Policy"
     direction: DOWN
 - tapOn: "Privacy Policy"
 - extendedWaitUntil:
-    visible: "Local-first calculator:"
+    visible: "Local-first calculator:.*"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/35_legal_privacy_modal
+- takeScreenshot: 35_legal_privacy_modal
 - tapOn: "Close Privacy Policy"
 
-# Return to Settings & test Theme, Units, Export Backup, Reset Prefs, Licenses
+# Return to Settings & test Theme, Export Backup, Reset Prefs, Licenses
 - scrollUntilVisible:
     element: "← Back to settings"
     direction: UP
@@ -114,9 +114,9 @@ appId: app.tileplanner.pro
     element: "Dark"
     direction: DOWN
 - tapOn: "Dark"
-- takeScreenshot: maestro-artifacts/buttons/36_settings_dark_theme
+- takeScreenshot: 36_settings_dark_theme
 - tapOn: "Light"
-- takeScreenshot: maestro-artifacts/buttons/37_settings_light_theme
+- takeScreenshot: 37_settings_light_theme
 
 - scrollUntilVisible:
     element: "Export JSON backup"
@@ -125,7 +125,7 @@ appId: app.tileplanner.pro
 - extendedWaitUntil:
     visible: ".*Exported backup to.*"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/38_settings_export_backup
+- takeScreenshot: 38_settings_export_backup
 
 - tapOn: "Reset app preferences"
 - extendedWaitUntil:
@@ -135,7 +135,7 @@ appId: app.tileplanner.pro
 - extendedWaitUntil:
     visible: ".*App preferences reset.*"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/39_settings_reset_prefs
+- takeScreenshot: 39_settings_reset_prefs
 
 - scrollUntilVisible:
     element: "Open-source licenses"
@@ -144,14 +144,14 @@ appId: app.tileplanner.pro
 - extendedWaitUntil:
     visible: ".*MIT License.*"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/40_settings_licenses_modal
+- takeScreenshot: 40_settings_licenses_modal
 - tapOn: "Close Open-Source Licenses"
 
 # Restore Studio Pro tier preview and verify Studio unlocked
 - scrollUntilVisible:
-    element: "Preview options"
+    element: "Preview options.*"
     direction: DOWN
-- tapOn: "Preview options"
+- tapOn: "Preview options.*"
 - scrollUntilVisible:
     element: "Studio Pro"
     direction: DOWN
@@ -160,4 +160,4 @@ appId: app.tileplanner.pro
 - extendedWaitUntil:
     visible: "Three designs"
     timeout: 10000
-- takeScreenshot: maestro-artifacts/buttons/41_studio_pro_restored
+- takeScreenshot: 41_studio_pro_restored

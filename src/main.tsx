@@ -8,22 +8,29 @@ import { PreferencesProvider } from './state/PreferencesContext'
 import { syncNativeLocaleOnBoot } from './i18n'
 import './index.css'
 
-void syncNativeLocaleOnBoot()
-
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element not found')
 
-createRoot(root).render(
-  <StrictMode>
-    <PreferencesProvider>
-      <AuthProvider>
-        <ProjectProvider>
-          <App />
-        </ProjectProvider>
-      </AuthProvider>
-    </PreferencesProvider>
-  </StrictMode>,
-)
+function renderApp() {
+  createRoot(root!).render(
+    <StrictMode>
+      <PreferencesProvider>
+        <AuthProvider>
+          <ProjectProvider>
+            <App />
+          </ProjectProvider>
+        </AuthProvider>
+      </PreferencesProvider>
+    </StrictMode>,
+  )
+}
+
+if (Capacitor.isNativePlatform()) {
+  const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 400))
+  void Promise.race([syncNativeLocaleOnBoot(), timeout]).then(renderApp)
+} else {
+  renderApp()
+}
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   if (Capacitor.isNativePlatform()) {

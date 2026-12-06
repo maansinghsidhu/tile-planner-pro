@@ -77,7 +77,7 @@ export function AreaCard({
         id={`area-kind-${area.id}`}
       />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 items-end gap-3">
         <LengthField
           label={isWall ? t('wallLengthLabel') : t('roomLengthLabel')}
           canonicalMm={area.lengthMm}

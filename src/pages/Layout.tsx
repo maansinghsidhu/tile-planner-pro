@@ -101,6 +101,7 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           <div className="flex items-center gap-2">
             {result.areas.length > 1 && (
               <select
+                id="layout-surface-select"
                 className="field w-auto py-1 text-xs"
                 value={areaIndex}
                 onChange={(e) => setAreaIndex(Number(e.target.value))}
@@ -149,6 +150,12 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
           )}
         </div>
 
+        {exportNotice && (
+          <div className="mt-3" data-testid="layout-export-notice">
+            <Callout tone="good">{exportNotice}</Callout>
+          </div>
+        )}
+
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <button
             type="button"
@@ -177,11 +184,6 @@ export function LayoutPage({ onNavigate }: { onNavigate: (r: string) => void }) 
             {t('saveThisJobBtn')}
           </button>
         </div>
-        {exportNotice && (
-          <div className="mt-3" data-testid="layout-export-notice">
-            <Callout tone="good">{exportNotice}</Callout>
-          </div>
-        )}
       </Card>
 
       {extraWall && (

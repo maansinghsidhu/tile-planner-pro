@@ -19,6 +19,28 @@ adb shell input keyevent 82 >/dev/null 2>&1 || true
 FOSS_EXIT=0
 PLAY_EXIT=0
 
+collect_screenshots() {
+  # Maestro saves bare screenshot names in CWD or ~/.maestro/tests depending on version.
+  find . "$HOME/.maestro" -maxdepth 5 -type f -name "[0-9][0-9]*_*.png" 2>/dev/null | while read -r img; do
+    base=$(basename "$img")
+    cp -f "$img" "maestro-artifacts/buttons/$base"
+  done
+}
+
+wait_for_app_ui() {
+  local tries=0
+  while [ "$tries" -lt 10 ]; do
+    adb shell uiautomator dump /sdcard/sweep-ui.xml >/dev/null 2>&1 || true
+    if adb shell cat /sdcard/sweep-ui.xml 2>/dev/null | grep -qE "android.widget.Button|android.widget.ToggleButton"; then
+      sleep 1
+      return 0
+    fi
+    sleep 1
+    tries=$((tries + 1))
+  done
+  sleep 2
+}
+
 # 1. Verify FOSS debug APK offline smoke flow
 FOSS_APK=$(find android/app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1 || true)
 if [ -n "$FOSS_APK" ]; then
@@ -29,14 +51,12 @@ if [ -n "$FOSS_APK" ]; then
     --format junit \
     --output maestro-artifacts/maestro-foss-report.xml \
     --debug-output maestro-artifacts/debug-foss || FOSS_EXIT=$?
+  collect_screenshots
   adb exec-out screencap -p > maestro-artifacts/foss-after.png || true
-  adb shell uiautomator dump /sdcard/foss-ui.xml >/dev/null 2>&1 || true
-  adb pull /sdcard/foss-ui.xml maestro-artifacts/foss-ui.xml >/dev/null 2>&1 || true
   adb logcat -d > maestro-artifacts/logcat-foss.txt || true
   if [ "$FOSS_EXIT" -ne 0 ]; then
-    echo "::warning::FOSS smoke flow failed (exit=$FOSS_EXIT). Dumping recent logcat & UI hierarchy:"
+    echo "::warning::FOSS smoke flow failed (exit=$FOSS_EXIT)."
     grep -iE "FATAL|Exception|chromium|Capacitor|Console|Error" maestro-artifacts/logcat-foss.txt | tail -n 50 || true
-    head -c 2000 maestro-artifacts/foss-ui.xml || true
   fi
 fi
 
@@ -59,9 +79,8 @@ REC_PID=$!
   --output maestro-artifacts/maestro-report.xml \
   --debug-output maestro-artifacts/debug || PLAY_EXIT=$?
 
+collect_screenshots
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
-adb shell uiautomator dump /sdcard/play-ui.xml >/dev/null 2>&1 || true
-adb pull /sdcard/play-ui.xml maestro-artifacts/play-ui.xml >/dev/null 2>&1 || true
 adb logcat -d > maestro-artifacts/logcat.txt || true
 adb shell pkill -2 screenrecord || true
 wait "$REC_PID" || true
@@ -90,14 +109,14 @@ for LOCALE in "${LOCALES[@]}"; do
 
   # Screen 1: Calculator / Home
   adb shell am force-stop "$APP_ID"
-  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 4
+  adb shell am start -W -n "${APP_ID}/.MainActivity" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER >/dev/null 2>&1
+  wait_for_app_ui
   adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
 
   # Screen 2: Settings
   adb shell am force-stop "$APP_ID"
   adb shell am start -W -n "${APP_ID}/.MainActivity" -a android.intent.action.VIEW --es tpp_route account >/dev/null 2>&1
-  sleep 4
+  wait_for_app_ui
   adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
 done
 
@@ -155,5 +174,17 @@ PY
 echo "Maestro & 13-language audit sweep complete. FOSS_EXIT=$FOSS_EXIT PLAY_EXIT=$PLAY_EXIT"
 ls -la maestro-artifacts/buttons/ maestro-artifacts/i18n/
 
+BUTTON_COUNT=$(find maestro-artifacts/buttons -name "*.png" | wc -l)
+I18N_COUNT=$(find maestro-artifacts/i18n -name "*.png" | wc -l)
+echo "Captured $BUTTON_COUNT button screenshots and $I18N_COUNT i18n screenshots."
+
 if [ "$FOSS_EXIT" -ne 0 ]; then exit "$FOSS_EXIT"; fi
 if [ "$PLAY_EXIT" -ne 0 ]; then exit "$PLAY_EXIT"; fi
+if [ "$BUTTON_COUNT" -lt 10 ]; then
+  echo "::error::Expected button screenshots in maestro-artifacts/buttons/, found $BUTTON_COUNT"
+  exit 1
+fi
+if [ "$I18N_COUNT" -lt 26 ]; then
+  echo "::error::Expected 26 i18n screenshots across 13 locales, found $I18N_COUNT"
+  exit 1
+fi

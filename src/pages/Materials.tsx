@@ -181,12 +181,14 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
             />
           </div>
           <Toggle
+            id="toggle-waterproof"
             label={t('waterproofingLabel')}
             checked={project.materials.waterproof}
             onChange={(waterproof) => setMaterials({ waterproof })}
             hint={t('waterproofingHint')}
           />
           <Toggle
+            id="toggle-trim"
             label={t('edgeTrimLabel')}
             checked={project.materials.edgeTrim}
             onChange={(edgeTrim) => setMaterials({ edgeTrim })}
@@ -278,6 +280,11 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
           )}
         </div>
         <p className="mt-3 text-xs leading-relaxed text-ink-400">{t('budgetGuideNote')}</p>
+        {exportNotice && (
+          <div className="mt-3" data-testid="materials-export-notice">
+            <Callout tone="good">{exportNotice}</Callout>
+          </div>
+        )}
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -304,11 +311,6 @@ export function MaterialsPage({ onNavigate }: { onNavigate: (r: string) => void 
         >
           {t('whatIfPatternBtn')}
         </button>
-        {exportNotice && (
-          <div className="mt-3" data-testid="materials-export-notice">
-            <Callout tone="good">{exportNotice}</Callout>
-          </div>
-        )}
       </Card>
 
       {result.warnings.length > 0 && (

@@ -386,12 +386,14 @@ export function Toggle({
   onChange,
   hint,
   disabled,
+  id,
 }: {
   label: string
   checked: boolean
   onChange: (v: boolean) => void
   hint?: string
   disabled?: boolean
+  id?: string
 }) {
   return (
     <div className="flex items-start justify-between gap-4">
@@ -400,6 +402,7 @@ export function Toggle({
         {hint && <p className="mt-0.5 text-xs leading-relaxed text-ink-400">{hint}</p>}
       </div>
       <button
+        id={id}
         type="button"
         role="switch"
         dir="ltr"
