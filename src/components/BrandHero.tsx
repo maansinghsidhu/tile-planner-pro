@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useI18n } from '@/i18n'
 
 /**
@@ -206,8 +206,10 @@ export function ModalSheet({
   children: ReactNode
 }) {
   const { t } = useI18n()
+  const dialogRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
+    dialogRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
@@ -215,43 +217,47 @@ export function ModalSheet({
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  if (!open) return null
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 pt-[env(safe-area-inset-top)] backdrop-blur-xs sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={onClose}
-    >
-      <div
-        className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-ink-700 bg-ink-900 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-5"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-3 flex items-center justify-between gap-3 border-b border-ink-800 pb-3">
-          <h2 className="min-w-0 flex-1 text-base font-bold text-ink-100 break-words">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('closeModalAria', { title })}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-ink-700 text-ink-300 hover:border-ink-600 hover:text-ink-100"
+    <div key={open ? `modal-open-${title}` : 'modal-closed'} className={open ? undefined : 'hidden'}>
+      {open && (
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 pt-[env(safe-area-inset-top)] backdrop-blur-xs sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          onClick={onClose}
+        >
+          <div
+            className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-ink-700 bg-ink-900 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-5"
+            onClick={(e) => e.stopPropagation()}
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
-          </button>
+            <div className="mb-3 flex items-center justify-between gap-3 border-b border-ink-800 pb-3">
+              <h2 className="min-w-0 flex-1 text-base font-bold text-ink-100 break-words">{title}</h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t('closeModalAria', { title })}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-ink-700 text-ink-300 hover:border-ink-600 hover:text-ink-100"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            </div>
+            {children}
+          </div>
         </div>
-        {children}
-      </div>
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { ftToMm, inToMm, mmToFt, mmToIn, mmToM, toCanonicalMm, type UnitSystem } from '@/engine'
+import { useI18n } from '@/i18n'
 
 function roundDisplay(value: number): number {
   return Math.round(value * 10000) / 10000
@@ -263,6 +264,7 @@ export function ColorField({
 }) {
   const generatedId = useId()
   const inputId = id ?? generatedId
+  const { t } = useI18n()
   return (
     <Labeled label={label} hint={hint} htmlFor={inputId}>
       <div className="flex flex-wrap items-center gap-2">
@@ -280,7 +282,7 @@ export function ColorField({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          aria-label={`${label} as a hex colour`}
+          aria-label={t('hexColourAria', { label })}
         />
       </div>
     </Labeled>
@@ -340,7 +342,7 @@ export function SegmentedControl<T extends string>({
 }: {
   value: T
   onChange: (v: T) => void
-  options: { value: T; label: string }[]
+  options: { value: T; label: string; id?: string }[]
   label?: string
   size?: 'sm' | 'md'
 }) {
@@ -357,6 +359,7 @@ export function SegmentedControl<T extends string>({
           return (
             <button
               key={o.value}
+              id={o.id}
               type="button"
               role="radio"
               aria-checked={active}
@@ -384,12 +387,14 @@ export function Toggle({
   onChange,
   hint,
   disabled,
+  id,
 }: {
   label: string
   checked: boolean
   onChange: (v: boolean) => void
   hint?: string
   disabled?: boolean
+  id?: string
 }) {
   return (
     <div className="flex items-start justify-between gap-4">
@@ -398,6 +403,7 @@ export function Toggle({
         {hint && <p className="mt-0.5 text-xs leading-relaxed text-ink-400">{hint}</p>}
       </div>
       <button
+        id={id}
         type="button"
         role="switch"
         dir="ltr"
@@ -485,10 +491,19 @@ export function Callout({
     error: 'border-alert-600/50 bg-alert-600/15',
     good: 'border-meadow-600/40 bg-meadow-600/10',
   }
+  const isPrimitive = typeof children === 'string' || typeof children === 'number'
   return (
-    <div className={`rounded-xl border px-3 py-2.5 text-xs leading-relaxed ${tones[tone]}`}>
+    <div
+      role={tone === 'error' ? 'alert' : 'status'}
+      aria-live={tone === 'error' ? 'assertive' : 'polite'}
+      className={`rounded-xl border px-3 py-2.5 text-xs leading-relaxed ${tones[tone]}`}
+    >
       {title && <p className="mb-1 font-semibold text-ink-100">{title}</p>}
-      <div className="text-ink-300">{children}</div>
+      {isPrimitive ? (
+        <p className="text-ink-300">{children}</p>
+      ) : (
+        <div className="text-ink-300">{children}</div>
+      )}
     </div>
   )
 }

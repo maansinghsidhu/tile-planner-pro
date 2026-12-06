@@ -156,3 +156,16 @@ export function warningMessage(warning: Warning, t: Translator): string {
   const key = WARNING_CODE_KEYS[warning.code]
   return key ? t(key) : warning.message
 }
+
+const DEFAULT_AREA_NAME_KEYS: Record<string, MessageKey> = {
+  Floor: 'defaultAreaFloor',
+  'Wall behind the bath': 'defaultAreaWallBath',
+  'Kitchen floor': 'defaultAreaKitchenFloor',
+  'Hall floor': 'defaultAreaHallFloor',
+  'Shower floor': 'defaultAreaShowerFloor',
+}
+
+export function areaDisplayName(name: string, t: Translator): string {
+  const key = DEFAULT_AREA_NAME_KEYS[name]
+  return key ? t(key) : name
+}

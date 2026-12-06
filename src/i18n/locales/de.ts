@@ -698,4 +698,13 @@ export const de: Messages = {
   termsSubsLabel: 'Abonnements:',
   termsSubsBody: 'Verlängerung über Google Play bis zur Kündigung. Lifetime Studio ist ein Einmalkauf.',
   licensesIntro: 'Fliesenplaner Pro ist Open-Source-Software unter der MIT-Lizenz.',
+  defaultAreaFloor: 'Boden',
+  defaultAreaWallBath: 'Wand hinter der Wanne',
+  defaultAreaKitchenFloor: 'Küchenboden',
+  defaultAreaHallFloor: 'Flurboden',
+  defaultAreaShowerFloor: 'Duschboden',
+  canvasWholeTileLabel: 'ganze Fliese',
+  canvasCutTileLabel: 'geschnitten',
+  exportedFileNotice: '{file} gespeichert.',
+  advisorSuggestionAppliedNotice: 'Vorschlag auf {area} angewendet.',
 }

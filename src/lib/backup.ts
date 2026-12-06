@@ -1,3 +1,4 @@
+import { downloadText } from '@/lib/download'
 import type { TileProjectState } from '@/data/presets'
 import {
   listLocalProjects,
@@ -60,15 +61,7 @@ export function downloadBackupJson(currentProject?: TileProjectState): string {
   const json = JSON.stringify(payload, null, 2)
   const filename = `tile-planner-backup-${new Date().toISOString().slice(0, 10)}.json`
 
-  const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  void downloadText(json, filename, 'application/json')
 
   return filename
 }

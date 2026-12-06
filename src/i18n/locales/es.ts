@@ -720,4 +720,13 @@ export const es: Messages = {
   termsSubsBody:
     'Los planes se renuevan vía Google Play salvo cancelación en Suscripciones de Google Play. Lifetime Studio es una compra única.',
   licensesIntro: 'Planificador de Azulejos Pro es software libre bajo licencia MIT.',
+  defaultAreaFloor: 'Suelo',
+  defaultAreaWallBath: 'Pared tras la bañera',
+  defaultAreaKitchenFloor: 'Suelo de cocina',
+  defaultAreaHallFloor: 'Suelo de pasillo',
+  defaultAreaShowerFloor: 'Suelo de ducha',
+  canvasWholeTileLabel: 'pieza entera',
+  canvasCutTileLabel: 'pieza cortada',
+  exportedFileNotice: 'Guardado: {file}.',
+  advisorSuggestionAppliedNotice: 'Sugerencia aplicada a {area}.',
 }

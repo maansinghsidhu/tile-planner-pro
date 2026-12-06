@@ -692,4 +692,13 @@ export const it: Messages = {
   termsSubsLabel: 'Abbonamenti:',
   termsSubsBody: 'Rinnovo tramite Google Play salvo annullamento. Lifetime Studio è acquisto singolo.',
   licensesIntro: 'Pianificatore Piastrelle Pro è software open source con licenza MIT.',
+  defaultAreaFloor: 'Pavimento',
+  defaultAreaWallBath: 'Parete dietro la vasca',
+  defaultAreaKitchenFloor: 'Pavimento cucina',
+  defaultAreaHallFloor: 'Pavimento corridoio',
+  defaultAreaShowerFloor: 'Pavimento doccia',
+  canvasWholeTileLabel: 'piastrella intera',
+  canvasCutTileLabel: 'taglio',
+  exportedFileNotice: 'Salvato: {file}.',
+  advisorSuggestionAppliedNotice: 'Suggerimento applicato a {area}.',
 }

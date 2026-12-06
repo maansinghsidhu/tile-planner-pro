@@ -90,9 +90,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x android/gradlew
 
-      - name: Build Dual-Flavor R8 Release APKs & FossDebug APK
+      - name: Build Dual-Flavor R8 Release APKs & Debug APKs
         working-directory: android
-        run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
+        run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug assemblePlayDebug --no-daemon
 
       - name: Verify FOSS APK Binary Purity
         run: |
@@ -133,7 +133,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash tools/run-maestro-ci.sh
+          script: bash .github/scripts/run_maestro.sh
 
       - name: Upload Maestro Screenshots, Videos & Release APKs
         if: always()

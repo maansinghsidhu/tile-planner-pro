@@ -235,8 +235,10 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
   const currentLanguageLabel = displayNameForLocaleTag(selectedTag, t('languageSystemDefault'))
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      {notice && <Callout tone="good">{notice}</Callout>}
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <div key={notice ?? 'account-no-notice'} className={notice ? undefined : 'hidden'}>
+        {notice && <Callout tone="good">{notice}</Callout>}
+      </div>
       {error && (
         <Callout tone="error">
           <span data-testid="account-error">{error}</span>
@@ -400,7 +402,7 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
       {/* 3. App Preferences */}
       <Card title={t('appPreferencesTitle')}>
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-800 bg-ink-850 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-800 bg-ink-850 px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-medium text-ink-100">{t('languageLabel')}</p>
               <p className="mt-0.5 text-xs text-ink-400">{t('languageHint')}</p>
@@ -572,9 +574,10 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
 
       {/* 6. Discreet Developer / Preview collapsible section (Play edition only) */}
       {flavor === 'play' && (
-        <Card className="overflow-hidden">
+        <Card key={devOpen ? 'dev-open' : 'dev-closed'}>
           <button
             type="button"
+            id="developer-preview-toggle"
             data-testid="developer-preview-toggle"
             aria-expanded={devOpen}
             onClick={() => setDevOpen((v) => !v)}
@@ -596,9 +599,9 @@ export function AccountPage({ onNavigate }: { onNavigate?: (r: Route) => void })
                   setTierPreview(next)
                 }}
                 options={[
-                  { value: 'live', label: t('tierDefault') },
-                  { value: 'free', label: t('tierFree3Max') },
-                  { value: 'pro', label: t('studioProName') },
+                  { value: 'live', label: t('tierDefault'), id: 'tier-preview-live' },
+                  { value: 'free', label: t('tierFree3Max'), id: 'tier-preview-free' },
+                  { value: 'pro', label: t('studioProName'), id: 'tier-preview-pro' },
                 ]}
               />
             </div>

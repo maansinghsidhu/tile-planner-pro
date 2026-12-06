@@ -4,7 +4,7 @@ import { useProject } from '@/state/ProjectContext'
 import { useAuth } from '@/auth/AuthContext'
 import { usePreferences } from '@/state/PreferencesContext'
 import { triggerHaptic } from '@/lib/haptics'
-import { useI18n, type MessageKey } from '@/i18n'
+import { consumeNativeLaunchRoute, useI18n, type MessageKey } from '@/i18n'
 import { Badge } from '@/components/ui'
 import { ModalSheet } from '@/components/BrandHero'
 import { CalculatorPage } from '@/pages/Calculator'
@@ -102,6 +102,21 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }, [route])
 
+  useEffect(() => {
+    void consumeNativeLaunchRoute().then((launchRoute) => {
+      if (
+        launchRoute === 'calculator' ||
+        launchRoute === 'layout' ||
+        launchRoute === 'camera' ||
+        launchRoute === 'account'
+      ) {
+        navigate(launchRoute)
+      }
+    })
+    // Run once on mount to apply cold-start Android App Shortcut routes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const tiles = result.totals.tiles
   const visibleTabs = flavor === 'foss' ? TABS.filter((tab) => tab.route !== 'studio' && tab.route !== 'advisor') : TABS
   const visibleMobileTabs =
@@ -112,7 +127,7 @@ export default function App() {
   return (
     <div className="min-h-dvh">
       {/* header */}
-      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-3">
           <button
             type="button"
@@ -212,6 +227,7 @@ export default function App() {
             <div className="space-y-3">
               <button
                 type="button"
+                id="toggle-results"
                 className="btn btn-primary no-print w-full lg:hidden"
                 data-testid="toggle-results"
                 onClick={() => setShowResults((v) => !v)}
@@ -240,7 +256,7 @@ export default function App() {
       </main>
 
       {/* mobile bottom nav */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900 pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="grid grid-cols-5">
           {visibleMobileTabs.map((tabRoute) => {
             const tab = TABS.find((item) => item.route === tabRoute)!

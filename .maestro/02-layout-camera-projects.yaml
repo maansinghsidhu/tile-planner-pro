@@ -1,0 +1,129 @@
+appId: app.tileplanner.pro
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 35000
+
+# Navigate to Layout tab
+- tapOn: "Layout"
+- extendedWaitUntil:
+    visible: "The layout"
+    timeout: 10000
+- takeScreenshot: 17_layout_plan
+
+# Switch surface select (Floor -> Wall behind the bath -> Floor)
+- tapOn:
+    id: "layout-surface-select"
+- extendedWaitUntil:
+    visible: "Wall behind the bath"
+    timeout: 10000
+- tapOn: "Wall behind the bath"
+- extendedWaitUntil:
+    visible: "Stack"
+    timeout: 10000
+- takeScreenshot: 17b_layout_wall_surface
+- tapOn:
+    id: "layout-surface-select"
+- tapOn: "Floor"
+- extendedWaitUntil:
+    visible: "Herringbone"
+    timeout: 10000
+
+# Switch 2D -> 3D room view -> back to 2D
+- tapOn: "The room"
+- extendedWaitUntil:
+    visible:
+      id: "save-picture"
+    timeout: 10000
+- takeScreenshot: 18_layout_3d_room
+- tapOn: "From above"
+- scrollUntilVisible:
+    element:
+      id: "save-picture"
+    direction: DOWN
+
+# Save PNG & PDF layout sheet
+- tapOn:
+    id: "save-picture"
+- extendedWaitUntil:
+    visible: "Saved .*png.*"
+    timeout: 15000
+- takeScreenshot: 19_layout_save_png
+
+- tapOn:
+    id: "save-sheet"
+- extendedWaitUntil:
+    visible: "Saved .*pdf.*"
+    timeout: 15000
+- takeScreenshot: 20_layout_save_pdf
+
+# Navigate to Projects via Save this job
+- scrollUntilVisible:
+    element:
+      id: "save-this-job"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "save-this-job"
+- extendedWaitUntil:
+    visible: "Saved jobs"
+    timeout: 10000
+- takeScreenshot: 21_projects_screen
+
+# Save a project, load it, then delete it
+- tapOn:
+    id: "project-name-input"
+- inputText: "Master Bath Audit"
+- hideKeyboard
+- tapOn: "Save it"
+- extendedWaitUntil:
+    visible: "Master Bath Audit"
+    timeout: 10000
+- takeScreenshot: 22_projects_saved
+
+- tapOn: "Load"
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 10000
+- takeScreenshot: 23_projects_loaded
+
+- tapOn: "Layout"
+- scrollUntilVisible:
+    element:
+      id: "save-this-job"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "save-this-job"
+- extendedWaitUntil:
+    visible: "Delete"
+    timeout: 10000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "Nothing saved yet."
+    timeout: 10000
+- takeScreenshot: 24_projects_deleted
+
+# Navigate to Camera tab
+- tapOn: "Camera"
+- extendedWaitUntil:
+    visible: "Count it on this phone"
+    timeout: 10000
+- takeScreenshot: 25_camera_screen
+
+- scrollUntilVisible:
+    element: "Back to the numbers"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn: "Back to the numbers"
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 10000

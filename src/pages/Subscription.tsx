@@ -172,11 +172,19 @@ export function SubscriptionPage({
     )
   }
 
+  const selectedPlanLabel =
+    selectedPlan === 'monthly'
+      ? t('planMonthlyName')
+      : selectedPlan === 'yearly'
+        ? t('planYearlyName')
+        : t('planLifetimeName')
+
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
+          id="sub-back-to-settings"
           className="btn btn-ghost min-h-11 px-3 text-xs"
           onClick={() => onNavigate('account')}
         >
@@ -194,7 +202,7 @@ export function SubscriptionPage({
         badge={<Badge tone={isPro ? 'good' : 'neutral'}>{isPro ? t('proShortBadge') : t('freePlanName')}</Badge>}
       />
 
-      <Card title={t('choosePlanTitle')}>
+      <Card key={notice ?? error ?? 'sub-idle'} title={t('choosePlanTitle')}>
         <div className="space-y-3">
           {!user && (
             <Callout tone="info" title={t('signInRecommendedTitle')}>
@@ -248,7 +256,7 @@ export function SubscriptionPage({
               ? t('openingGooglePlayBtn')
               : isPro
                 ? t('studioProActiveTitle')
-                : t('continueWithPlanBtn', { plan: selectedPlan })}
+                : t('continueWithPlanBtn', { plan: selectedPlanLabel })}
           </button>
 
           <div className="grid gap-2 sm:grid-cols-2">

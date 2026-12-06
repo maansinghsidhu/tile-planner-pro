@@ -711,4 +711,13 @@ export const fr: Messages = {
   termsSubsBody:
     'Renouvellement via Google Play sauf résiliation. Lifetime Studio est un achat unique.',
   licensesIntro: 'Planificateur Carrelage Pro est un logiciel libre sous licence MIT.',
+  defaultAreaFloor: 'Sol',
+  defaultAreaWallBath: 'Mur derrière la baignoire',
+  defaultAreaKitchenFloor: 'Sol de cuisine',
+  defaultAreaHallFloor: 'Sol de couloir',
+  defaultAreaShowerFloor: 'Sol de douche',
+  canvasWholeTileLabel: 'carreau entier',
+  canvasCutTileLabel: 'carreau coupé',
+  exportedFileNotice: 'Enregistré : {file}.',
+  advisorSuggestionAppliedNotice: 'Suggestion appliquée à {area}.',
 }

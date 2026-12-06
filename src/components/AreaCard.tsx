@@ -1,7 +1,7 @@
 import type { Area, TileSpec } from '@/engine'
 import { allPatterns } from '@/engine'
 import { useI18n } from '@/i18n'
-import { patternBlurb, patternName } from '@/i18n/engineDisplay'
+import { areaDisplayName, patternBlurb, patternName } from '@/i18n/engineDisplay'
 import { TilePicker } from './TilePicker'
 import { LengthField, NumberField, SegmentedControl, SelectField, TextField } from './ui'
 
@@ -40,7 +40,7 @@ export function AreaCard({
         <div className="flex-1">
           <TextField
             label={t('areaNameLabel')}
-            value={area.name}
+            value={areaDisplayName(area.name, t)}
             onChange={(name) => onChange({ name })}
             id={`area-name-${area.id}`}
           />
@@ -77,7 +77,7 @@ export function AreaCard({
         id={`area-kind-${area.id}`}
       />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 items-end gap-3">
         <LengthField
           label={isWall ? t('wallLengthLabel') : t('roomLengthLabel')}
           canonicalMm={area.lengthMm}

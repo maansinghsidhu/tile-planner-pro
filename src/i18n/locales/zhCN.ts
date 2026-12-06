@@ -660,4 +660,13 @@ export const zhCN: Messages = {
   termsSubsLabel: '订阅说明：',
   termsSubsBody: '除非在 Google Play 订阅中取消，否则到期自动续订；Lifetime Studio 为一次性买断。',
   licensesIntro: '瓷砖铺贴规划 Pro 是基于 MIT 协议发布的开源软件。',
+  defaultAreaFloor: '地面',
+  defaultAreaWallBath: '浴缸后墙面',
+  defaultAreaKitchenFloor: '厨房地面',
+  defaultAreaHallFloor: '走廊地面',
+  defaultAreaShowerFloor: '淋浴区地面',
+  canvasWholeTileLabel: '整砖',
+  canvasCutTileLabel: '切割砖',
+  exportedFileNotice: '已保存 {file}。',
+  advisorSuggestionAppliedNotice: '已将建议应用到{area}。',
 }

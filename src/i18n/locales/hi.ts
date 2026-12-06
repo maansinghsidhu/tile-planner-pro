@@ -666,4 +666,13 @@ export const hi: Messages = {
   termsSubsLabel: 'सब्सक्रिप्शन:',
   termsSubsBody: 'Google Play में रद्द करने तक प्लान नवीनीकृत होते हैं। Lifetime Studio एकमुश्त खरीद है।',
   licensesIntro: 'टाइल प्लानर Pro MIT लाइसेंस के तहत ओपन-सोर्स सॉफ़्टवेयर है।',
+  defaultAreaFloor: 'फ़र्श',
+  defaultAreaWallBath: 'बाथटब के पीछे की दीवार',
+  defaultAreaKitchenFloor: 'रसोई का फ़र्श',
+  defaultAreaHallFloor: 'हॉल का फ़र्श',
+  defaultAreaShowerFloor: 'शॉवर का फ़र्श',
+  canvasWholeTileLabel: 'पूरी टाइल',
+  canvasCutTileLabel: 'कटी टाइल',
+  exportedFileNotice: '{file} सहेजा गया।',
+  advisorSuggestionAppliedNotice: 'सुझाव {area} पर लागू किया गया।',
 }

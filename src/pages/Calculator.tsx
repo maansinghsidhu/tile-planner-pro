@@ -2,7 +2,7 @@ import type { Area, TileSpec } from '@/engine'
 import { useProject } from '@/state/ProjectContext'
 import { PROJECT_PRESETS } from '@/data/presets'
 import { useI18n } from '@/i18n'
-import { presetBlurb, presetLabel } from '@/i18n/engineDisplay'
+import { presetBlurb, presetLabel, areaDisplayName } from '@/i18n/engineDisplay'
 import { AreaCard } from '@/components/AreaCard'
 import { Card, Callout } from '@/components/ui'
 
@@ -74,7 +74,7 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
       {project.areas.map((area) => (
         <Card
           key={area.id}
-          title={area.name}
+          title={areaDisplayName(area.name, t)}
           testId={`area-card-${area.id}`}
           action={
             <button
@@ -100,7 +100,7 @@ export function CalculatorPage({ onNavigate }: { onNavigate: (r: string) => void
         </Card>
       ))}
 
-      <button type="button" className="btn btn-ghost w-full" onClick={addAnother} data-testid="add-area">
+      <button type="button" id="add-area" className="btn btn-ghost w-full" onClick={addAnother} data-testid="add-area">
         {t('calcAddAreaBtn')}
       </button>
 

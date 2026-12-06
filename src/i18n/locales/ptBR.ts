@@ -713,4 +713,13 @@ export const ptBR: Messages = {
   termsSubsBody:
     'Planos renovam pelo Google Play até cancelamento. Lifetime Studio é compra única.',
   licensesIntro: 'Planejador de Pisos Pro é software livre sob licença MIT.',
+  defaultAreaFloor: 'Piso',
+  defaultAreaWallBath: 'Parede atrás da banheira',
+  defaultAreaKitchenFloor: 'Piso da cozinha',
+  defaultAreaHallFloor: 'Piso do corredor',
+  defaultAreaShowerFloor: 'Piso do box',
+  canvasWholeTileLabel: 'peça inteira',
+  canvasCutTileLabel: 'peça cortada',
+  exportedFileNotice: 'Salvo: {file}.',
+  advisorSuggestionAppliedNotice: 'Sugestão aplicada em {area}.',
 }

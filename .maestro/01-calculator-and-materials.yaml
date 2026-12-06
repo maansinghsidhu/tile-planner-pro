@@ -1,0 +1,225 @@
+appId: app.tileplanner.pro
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start from"
+    timeout: 35000
+- assertVisible: ".*Tile Planner.*"
+- assertVisible: "Bathroom.*"
+- assertVisible: "m/mm"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 01_calc_initial
+
+# Unit toggle: Imperial -> Metric
+- tapOn: "ft/in"
+- extendedWaitUntil:
+    visible: ".*ft.*"
+    timeout: 10000
+- takeScreenshot: 02_calc_imperial
+- tapOn: "m/mm"
+- extendedWaitUntil:
+    visible: "m/mm"
+    timeout: 10000
+
+# Presets: Kitchen, Hall, Shower, Bathroom (button includes blurb text)
+- tapOn: "Kitchen.*"
+- extendedWaitUntil:
+    visible: "Kitchen floor"
+    timeout: 10000
+- takeScreenshot: 03_calc_preset_kitchen
+
+- tapOn: "Hall.*"
+- extendedWaitUntil:
+    visible: "Hall floor"
+    timeout: 10000
+- takeScreenshot: 04_calc_preset_hall
+
+- tapOn: "Shower.*"
+- extendedWaitUntil:
+    visible: "Shower floor"
+    timeout: 10000
+- takeScreenshot: 05_calc_preset_shower
+
+- tapOn: "Bathroom.*"
+- extendedWaitUntil:
+    visible: "Floor"
+    timeout: 10000
+- takeScreenshot: 06_calc_preset_bathroom
+
+# Custom tile add flow
+- scrollUntilVisible:
+    element: "+ A tile of your own size"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    text: "+ A tile of your own size"
+    index: 0
+- scrollUntilVisible:
+    element: "Add this tile"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn: "Add this tile"
+- extendedWaitUntil:
+    visible: "+ A tile of your own size"
+    timeout: 10000
+- takeScreenshot: 07_calc_custom_tile
+
+# Add & remove area
+- scrollUntilVisible:
+    element:
+      id: "add-area"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "add-area"
+- scrollUntilVisible:
+    element: "New area"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
+- takeScreenshot: 08_calc_add_area
+- tapOn:
+    text: "Remove"
+    index: 0
+- scrollUntilVisible:
+    element: "Bathroom.*"
+    direction: UP
+- tapOn: "Bathroom.*"
+- extendedWaitUntil:
+    visible: "Floor"
+    timeout: 10000
+
+# Expand inline Materials results on mobile
+- scrollUntilVisible:
+    element:
+      id: "toggle-results"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "toggle-results"
+- scrollUntilVisible:
+    element: "Where these numbers came from"
+    direction: DOWN
+- takeScreenshot: 09_calc_results_expanded
+
+# Materials: Waterproofing & Edge Trim toggles
+- scrollUntilVisible:
+    element:
+      id: "toggle-waterproof"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "toggle-waterproof"
+- scrollUntilVisible:
+    element: ".*of membrane.*"
+    direction: DOWN
+- takeScreenshot: 10_materials_waterproof_on
+
+- scrollUntilVisible:
+    element:
+      id: "toggle-trim"
+    direction: UP
+- tapOn:
+    id: "toggle-trim"
+- scrollUntilVisible:
+    element: ".*of edge.*"
+    direction: DOWN
+- takeScreenshot: 11_materials_trim_on
+
+# Materials: Export PDF document & CSV shopping list
+- scrollUntilVisible:
+    element:
+      id: "save-document"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "save-document"
+- extendedWaitUntil:
+    visible: "Saved .*pdf.*"
+    timeout: 15000
+- takeScreenshot: 12_materials_export_pdf
+
+- scrollUntilVisible:
+    element:
+      id: "save-list"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    id: "save-list"
+- extendedWaitUntil:
+    visible: "Saved .*csv.*"
+    timeout: 15000
+- takeScreenshot: 13_materials_export_csv
+
+# Price Book editor
+- scrollUntilVisible:
+    element: "Change"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn:
+    text: "Change"
+    index: 0
+- scrollUntilVisible:
+    element: "LOW|Low"
+    direction: DOWN
+- takeScreenshot: 14_materials_price_edit
+
+# What If screen + apply pattern
+- scrollUntilVisible:
+    element:
+      id: "open-whatif"
+    direction: UP
+- swipe:
+    start: 50%, 35%
+    end: 50%, 60%
+- tapOn:
+    id: "open-whatif"
+- extendedWaitUntil:
+    visible: "What if it was laid differently"
+    timeout: 10000
+- takeScreenshot: 15_whatif_comparison
+
+- scrollUntilVisible:
+    element: "Half offset"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn: "Half offset"
+- scrollUntilVisible:
+    element: "Centred"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn: "Centred"
+- scrollUntilVisible:
+    element: "Apply & see it laid out"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 50%
+- tapOn: "Apply & see it laid out"
+- extendedWaitUntil:
+    visible: "The layout"
+    timeout: 10000
+- takeScreenshot: 16_whatif_applied_layout

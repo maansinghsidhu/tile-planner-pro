@@ -740,6 +740,15 @@ export const en = {
   termsSubsBody:
     'Plans renew via Google Play unless cancelled in Google Play Subscriptions. Lifetime Studio is a single one-time purchase.',
   licensesIntro: 'Tile Planner Pro is open-source software licensed under the MIT License.',
+  defaultAreaFloor: 'Floor',
+  defaultAreaWallBath: 'Wall behind the bath',
+  defaultAreaKitchenFloor: 'Kitchen floor',
+  defaultAreaHallFloor: 'Hall floor',
+  defaultAreaShowerFloor: 'Shower floor',
+  canvasWholeTileLabel: 'whole tile',
+  canvasCutTileLabel: 'cut tile',
+  exportedFileNotice: 'Saved {file}.',
+  advisorSuggestionAppliedNotice: 'Applied the advisor suggestion to {area}.',
 } as const
 
 export type MessageKey = keyof typeof en
